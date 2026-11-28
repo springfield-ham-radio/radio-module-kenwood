@@ -1,3 +1,9 @@
+## [2.26.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.25.0...v2.26.0) (2026-11-28)
+
+### Features
+
+* **th-d74:** map DV menus 610-645 ([#69](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/69)) ([f97dd42](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/f97dd429145a0e4f4589669a8d2a6983aa64f742))
+
 ## [2.25.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.24.0...v2.25.0) (2026-11-28)
 
 ### Features
