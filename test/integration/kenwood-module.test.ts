@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.32.0');
+    expect(radioConfig.version).toBe('1.33.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -316,6 +316,15 @@ describe('Kenwood TH-D74 module', () => {
     contents[0x1908] = 0xa5;
     writeAscii(contents, 0x02b1, 'W1AW', 8, 0x20);
     writeAscii(contents, 0x02b9, 'HT', 4, 0x20);
+    contents[0x02b0] = 0;
+    contents.fill(0, 0x02bd, 0x02f9);
+    for (const offset of [
+      0x1a00, 0x1a01, 0x1a02, 0x1a03, 0x1a04, 0x1a05, 0x1a06, 0x1a0a, 0x1a0b, 0x1a0c, 0x1a0d, 0x1a0e, 0x1a0f, 0x1a10, 0x1a11,
+      0x1a12, 0x1a60,
+    ]) {
+      contents[offset] = offset === 0x1a03 ? 0x19 : 0;
+    }
+    contents.fill(0, 0x1a61, 0x1a61 + 100);
 
     const original = Uint8Array.from(contents);
     const decoded = codec.decode({ contents, radioModel: modelId });
@@ -430,7 +439,7 @@ describe('Kenwood TH-D74 module', () => {
       others: true,
     });
     expect(asRecord(settings.aprsBulletinGroup).codes).toBe('CQ,BLN1');
-    expect(asRecord(settings.dstarMyCall)).toMatchObject({ callsign: 'W1AW', memo: 'HT' });
+    expect(asRecord(asList(settings.dstarMyCall)[0])).toMatchObject({ callsign: 'W1AW', memo: 'HT' });
 
     const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
     const mappedRanges: Array<[number, number]> = [
@@ -438,7 +447,11 @@ describe('Kenwood TH-D74 module', () => {
       [0x0100, 0xa0],
       [0x0200, 0x50],
       [0x0250, 0x50],
-      [0x02b1, 12],
+      [0x02b0, 73],
+      [0x1a00, 7],
+      [0x1a0a, 9],
+      [0x1a60, 1],
+      [0x1a61, 100],
       [0x1000, 1],
       [0x1001, 1],
       [0x1002, 1],

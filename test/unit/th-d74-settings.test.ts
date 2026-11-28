@@ -48,12 +48,25 @@ function parseSeek(seek: string | number): number {
   return Number.parseInt(seek, seek.trim().toLowerCase().startsWith('0x') ? 16 : 10);
 }
 
+const DIGITAL_SCALAR_SEEDS = [
+  0x02b0, 0x1a00, 0x1a01, 0x1a02, 0x1a03, 0x1a04, 0x1a05, 0x1a06, 0x1a0a, 0x1a0b, 0x1a0c, 0x1a0d, 0x1a0e, 0x1a0f,
+  0x1a10, 0x1a11, 0x1a12, 0x1a60,
+] as const;
+
+function primeDigitalMenuScalars(contents: Uint8Array): void {
+  for (const offset of DIGITAL_SCALAR_SEEDS) {
+    contents[offset] = offset === 0x1a03 ? 0x19 : 0;
+  }
+  contents.fill(0, 0x02bd, 0x02f9);
+  contents.fill(0, 0x1a61, 0x1a61 + 100);
+}
+
 describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.32.0');
-    expect(memoryMap.version).toBe('1.16.0');
+    expect(version).toBe('1.33.0');
+    expect(memoryMap.version).toBe('1.17.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -77,7 +90,9 @@ describe('TH-D74 menu settings', () => {
         { from: 540, to: 549, section: 'APRS', order: 5, subgroup: 'waypoint', label: 'Waypoint' },
         { from: 550, to: 559, section: 'APRS', order: 5, subgroup: 'packet-filter', label: 'Packet Filter' },
         { from: 580, to: 589, section: 'APRS', order: 5, subgroup: 'others', label: 'Others' },
-        { from: 610, to: 619, section: 'Digital', order: 6, subgroup: 'tx-rx', label: 'TX/RX' },
+        { from: 610, to: 618, section: 'Digital', order: 6, subgroup: 'tx-rx', label: 'TX/RX' },
+        { from: 630, to: 632, section: 'Digital', order: 6, subgroup: 'gps-data-tx', label: 'GPS Data TX' },
+        { from: 640, to: 645, section: 'Digital', order: 6, subgroup: 'rx-notification', label: 'RX Notification' },
         { from: 900, to: 909, section: 'Configuration', order: 9, subgroup: 'display', label: 'Display' },
         { from: 910, to: 919, section: 'Configuration', order: 9, subgroup: 'audio', label: 'Audio' },
         { from: 920, to: 929, section: 'Configuration', order: 9, subgroup: 'battery', label: 'Battery' },
@@ -189,7 +204,7 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(530)).toBe('APRS / SmartBeaconing');
     expect(seen.get(532)).toBe('APRS / SmartBeaconing');
     expect(seen.get(535)).toBe('APRS / SmartBeaconing');
-    expect(seen.size).toBe(75);
+    expect(seen.size).toBe(92);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -211,7 +226,9 @@ describe('TH-D74 menu settings', () => {
     writeAscii(contents, 0x0250, 'HBEL164', 8, 0);
     contents.fill(0x00, 0x0258, 0x02a0);
     contents[0x01ea] = 0x01;
-    contents[0x02b0] = 0xa5;
+    contents[0x02af] = 0xa5;
+    contents[0x02b0] = 0;
+    contents.fill(0, 0x02bd, 0x02f9);
 
     const decoded = codec.decode({ contents, radioModel: modelId });
     const settings = asRecord(decoded.settings);
@@ -241,7 +258,8 @@ describe('TH-D74 menu settings', () => {
     }
 
     expect(roundTrip.contents[0x01ea]).toBe(0x01);
-    expect(roundTrip.contents[0x02b0]).toBe(0xa5);
+    expect(roundTrip.contents[0x02af]).toBe(0xa5);
+    expect(roundTrip.contents[0x02b0]).toBe(0);
 
     const edited = codec.encode(
       {
@@ -276,7 +294,8 @@ describe('TH-D74 menu settings', () => {
       [0x00e0, 0x0100],
       [0x01a0, 0x01ea],
       [0x01eb, 0x0200],
-      [0x02a0, 0x02b0],
+      [0x02a0, 0x02af],
+      [0x02f9, 0x1000],
     ];
 
     for (const [start, end] of gaps) {
@@ -284,13 +303,15 @@ describe('TH-D74 menu settings', () => {
     }
 
     expect(edited.contents[0x01ea]).toBe(0x01);
-    expect(edited.contents[0x02b0]).toBe(0xa5);
+    expect(edited.contents[0x02af]).toBe(0xa5);
+    expect(edited.contents[0x02b0]).toBe(0);
     expect(edited.contents[0x02b1]).toBe(0xff);
     expect([...edited.contents.subarray(0x0050, 0x00e0)].every((byte) => byte === 0x00)).toBe(true);
 
     const lowStructs = memoryMap.structs.filter((struct) => parseSeek(struct.seek) < 0x1000);
     expect(lowStructs.map((struct) => struct.id).sort()).toEqual([
       'dstarMyCall',
+      'dstarMyCallSelect',
       'dtmfMemoryCodes',
       'dtmfMemoryNames',
       'echoLinkMemoryCodes',
@@ -1624,6 +1645,7 @@ describe('TH-D74 menu settings', () => {
     for (const base of [0x1900, 0x1940, 0x1980]) {
       contents.fill(0, base + 0x09, base + 0x40);
     }
+    primeDigitalMenuScalars(contents);
 
     const powerOn = Buffer.from('HELLO !!', 'ascii');
     powerOn.copy(contents, 0x10c0);
@@ -1654,7 +1676,7 @@ describe('TH-D74 menu settings', () => {
     const settings = asRecord(decoded.settings);
 
     expect(asRecord(settings.powerOnMessage).message).toBe('HELLO !!');
-    expect(asRecord(settings.dstarMyCall)).toMatchObject({ callsign: 'W1AW', memo: 'HT' });
+    expect(asRecord(asList(settings.dstarMyCall)[0])).toMatchObject({ callsign: 'W1AW', memo: 'HT' });
     expect(asRecord(settings.aprsMyCall)).toMatchObject({ callsign: 'W1AW', ssid: '-7' });
 
     const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
@@ -1671,7 +1693,7 @@ describe('TH-D74 menu settings', () => {
         settings: {
           ...decoded.settings,
           powerOnMessage: { message: 'CQ CQ' },
-          dstarMyCall: { callsign: 'W1AW', memo: 'MOB' },
+          dstarMyCall: [{ callsign: 'W1AW', memo: 'MOB' }],
         },
       },
       { contents: Uint8Array.from(original), radioModel: modelId },
@@ -1681,5 +1703,196 @@ describe('TH-D74 menu settings', () => {
     expect([...edited.contents.subarray(0x10c5, 0x10d0)].every((byte) => byte === 0x00)).toBe(true);
     expect(Buffer.from(edited.contents.subarray(0x02b9, 0x02bd)).toString('ascii')).toBe('MOB ');
     expect(edited.contents[0x02bc]).toBe(0x20);
+  });
+
+  it('encodes and decodes measured Digital menus 610 through 645', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(500480).fill(0xff);
+    contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
+    primeDigitalMenuScalars(contents);
+    contents[0x038c] = 0x5a;
+    contents[0x0309] = 0xa5;
+
+    const boolSamples: Array<{ offset: number; structId: string; raw: number; expected: boolean }> = [
+      { offset: 0x1a00, structId: 'dstarDirectReply', raw: 0, expected: false },
+      { offset: 0x1a00, structId: 'dstarDirectReply', raw: 1, expected: true },
+      { offset: 0x1a04, structId: 'dstarRxAfc', raw: 0, expected: false },
+      { offset: 0x1a04, structId: 'dstarRxAfc', raw: 1, expected: true },
+      { offset: 0x1a05, structId: 'dstarFmAutoDetect', raw: 0, expected: false },
+      { offset: 0x1a05, structId: 'dstarFmAutoDetect', raw: 1, expected: true },
+      { offset: 0x1a0a, structId: 'dstarGpsInfoInFrame', raw: 0, expected: false },
+      { offset: 0x1a0a, structId: 'dstarGpsInfoInFrame', raw: 1, expected: true },
+      { offset: 0x1a12, structId: 'dstarStandbyBeep', raw: 0, expected: false },
+      { offset: 0x1a12, structId: 'dstarStandbyBeep', raw: 1, expected: true },
+    ];
+
+    for (const sample of boolSamples) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(asRecord(asRecord(decoded.settings)[sample.structId]).enabled, sample.structId).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+      expect(encoded.contents[0x038c]).toBe(0x5a);
+    }
+
+    const enumSamples: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
+      { offset: 0x1a01, raw: 0, structId: 'dstarAutoReplyTiming', field: 'timing', expected: 'Immediate' },
+      { offset: 0x1a01, raw: 2, structId: 'dstarAutoReplyTiming', field: 'timing', expected: '10 sec' },
+      { offset: 0x1a01, raw: 1, structId: 'dstarAutoReplyTiming', field: 'timing', expected: '5 sec' },
+      { offset: 0x1a02, raw: 0, structId: 'dstarDataTxEndTiming', field: 'timing', expected: 'Off' },
+      { offset: 0x1a02, raw: 3, structId: 'dstarDataTxEndTiming', field: 'timing', expected: '1.5 sec' },
+      { offset: 0x1a06, raw: 0, structId: 'dstarDataFrameOutput', field: 'output', expected: 'All' },
+      { offset: 0x1a06, raw: 2, structId: 'dstarDataFrameOutput', field: 'output', expected: 'DATA Mode' },
+      { offset: 0x1a0c, raw: 0, structId: 'dstarAutoTx', field: 'interval', expected: 'Off' },
+      { offset: 0x1a0c, raw: 3, structId: 'dstarAutoTx', field: 'interval', expected: '1 min' },
+      { offset: 0x1a0d, raw: 1, structId: 'dstarDisplayMethod', field: 'method', expected: 'All' },
+      { offset: 0x1a0d, raw: 3, structId: 'dstarDisplayMethod', field: 'method', expected: 'My Station Only' },
+      { offset: 0x1a0e, raw: 0, structId: 'dstarSingleDisplaySize', field: 'size', expected: 'Half' },
+      { offset: 0x1a0e, raw: 1, structId: 'dstarSingleDisplaySize', field: 'size', expected: 'Entire' },
+      { offset: 0x1a0f, raw: 0, structId: 'dstarDualDisplaySize', field: 'size', expected: 'Half' },
+      { offset: 0x1a0f, raw: 1, structId: 'dstarDualDisplaySize', field: 'size', expected: 'Entire' },
+      { offset: 0x1a10, raw: 3, structId: 'dstarDisplayHoldTime', field: 'hold', expected: '10 sec' },
+      { offset: 0x1a10, raw: 5, structId: 'dstarDisplayHoldTime', field: 'hold', expected: '30 sec' },
+      { offset: 0x1a11, raw: 0, structId: 'dstarCallsignAnnounce', field: 'announce', expected: 'Off' },
+      { offset: 0x1a11, raw: 4, structId: 'dstarCallsignAnnounce', field: 'announce', expected: 'All' },
+      { offset: 0x02b0, raw: 0, structId: 'dstarMyCallSelect', field: 'registration', expected: 'Registration 1' },
+      { offset: 0x02b0, raw: 5, structId: 'dstarMyCallSelect', field: 'registration', expected: 'Registration 6' },
+      { offset: 0x1a60, raw: 0, structId: 'dstarTxMessage', field: 'selected', expected: 'Off' },
+      { offset: 0x1a60, raw: 1, structId: 'dstarTxMessage', field: 'selected', expected: 'Message 1' },
+    ];
+
+    for (const sample of enumSamples) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field])).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+    }
+
+    contents[0x1a03] = 0x19;
+    const vol25 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(vol25.settings).dstarEmrVolume).level).toBe(25);
+    contents[0x1a03] = 0x1e;
+    const vol30 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(vol30.settings).dstarEmrVolume).level).toBe(30);
+    contents[0x1a03] = 1;
+    const vol1 = codec.decode({ contents, radioModel: modelId });
+    const vol50 = codec.encode(
+      { ...vol1, settings: { ...vol1.settings, dstarEmrVolume: { level: 50 } } },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(vol50.contents[0x1a03]).toBe(50);
+
+    writeAscii(contents, 0x02b1, 'W1AW', 8, 0x20);
+    contents[0x02b9] = 'H'.charCodeAt(0);
+    contents[0x02ba] = 'T'.charCodeAt(0);
+    contents[0x02bb] = 0x20;
+    contents[0x02bc] = 0x00;
+    const slot1 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(slot1.settings.dstarMyCall)[0])).toMatchObject({ callsign: 'W1AW', memo: 'HT' });
+    const slot1RoundTrip = codec.encode(slot1, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(slot1RoundTrip.contents[0x02bc]).toBe(0x00);
+
+    writeAscii(contents, 0x02bd, 'K5FAR', 8, 0x20);
+    const slot2 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(slot2.settings.dstarMyCall)[1]).callsign).toBe('K5FAR');
+    const zeroSlots = codec.encode(slot2, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect([...zeroSlots.contents.subarray(0x02c9, 0x02f9)].every((byte) => byte === 0)).toBe(true);
+
+    writeAscii(contents, 0x1a61, 'CQ', 20, 0);
+    const txMsg = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(txMsg.settings.dstarTxMessageText)[0]).text).toBe('CQ');
+    expect([...contents.subarray(0x1a63, 0x1a75)].every((byte) => byte === 0)).toBe(true);
+
+    contents[0x1a0b] = 0x01;
+    const gpgga = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(gpgga.settings).dstarSentence).gpgga).toBe(true);
+    contents[0x1a0b] = 0x10;
+    const gprmc = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(gprmc.settings).dstarSentence).gprmc).toBe(true);
+
+    contents[0x1a0b] = 0xd1;
+    const withReserved = codec.decode({ contents, radioModel: modelId });
+    const keptReserved = codec.encode(withReserved, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(keptReserved.contents[0x1a0b]).toBe(0xd1);
+
+    const toggled = codec.encode(
+      {
+        ...withReserved,
+        settings: {
+          ...withReserved.settings,
+          dstarSentence: {
+            gpgga: true,
+            gpgll: true,
+            gpgsa: false,
+            gpgsv: false,
+            gprmc: true,
+            gpvtg: false,
+          },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(toggled.contents[0x1a0b]).toBe(0xd3);
+
+    const clearedGga = codec.encode(
+      {
+        ...withReserved,
+        settings: {
+          ...withReserved.settings,
+          dstarSentence: {
+            gpgga: false,
+            gpgll: true,
+            gpgsa: false,
+            gpgsv: false,
+            gprmc: true,
+            gpvtg: false,
+          },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(clearedGga.contents[0x1a0b]).toBe(0xd2);
+
+    contents[0x1a0b] = 0xff;
+    const allBits = codec.decode({ contents, radioModel: modelId });
+    const keptAll = codec.encode(allBits, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(keptAll.contents[0x1a0b]).toBe(0xff);
+
+  // Manual allows at most four sentences; the map does not enforce that limit on write.
+    for (const mask of [0x02, 0x04, 0x08, 0x20, 0x3f] as const) {
+      contents[0x1a0b] = mask;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[0x1a0b]).toBe(mask);
+    }
+
+    const gapOffsets = [0x1a07, 0x1a08, 0x1a09, 0x1a13, 0x1a5f, 0x02f9, 0x1ac5, 0x0309, 0x038c] as const;
+    for (const gap of gapOffsets) {
+      contents[gap] = 0xa5;
+    }
+    primeDigitalMenuScalars(contents);
+    for (const gap of gapOffsets) {
+      contents[gap] = 0xa5;
+    }
+    contents[0x1a04] = 1;
+    const gapEdit = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          dstarRxAfc: { enabled: false },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    for (const gap of gapOffsets) {
+      expect(gapEdit.contents[gap], `gap 0x${gap.toString(16)}`).toBe(0xa5);
+    }
   });
 });

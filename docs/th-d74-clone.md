@@ -76,8 +76,26 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 
 | Menu | Section | Offset | Storage |
 | --- | --- | --- | --- |
-| 610 D-STAR My Callsign | Digital - TX/RX | `0x2B1` | 8 ASCII, space-padded |
-| 610 callsign memo | Digital - TX/RX | `0x2B9` | 4 ASCII. Edited text is space-padded. A clone image stored NUL at `0x2BC`; an unchanged write keeps that byte. The radio shows `CALL/MEMO` |
+| 610 My Callsign (in use) | Digital - TX/RX | `0x2B0` | `0` Registration 1 through `5` Registration 6 |
+| 610 My Callsign records | Digital - TX/RX | `0x2B1`–`0x2F8` | Six registrations, 12 bytes each: 8 ASCII callsign space-padded, then 4 ASCII memo space-padded. Slot 1 at `0x2B1`. Unused slot is 12 zero bytes. `0x2F9` is `0xFF` filler |
+| 611 TX Message | Digital - TX/RX | `0x1A60` | `0` Off, `1`–`5` Message 1 through Message 5 |
+| 611 TX Message text | Digital - TX/RX | `0x1A61`–`0x1AC4` | Five 20-byte ASCII records, stride 20, NUL-padded. Empty is 20 zero bytes |
+| 612 Direct Reply | Digital - TX/RX | `0x1A00` | `0` Off, `1` On |
+| 613 Auto Reply Timing | Digital - TX/RX | `0x1A01` | `0` Immediate, `1` 5 sec, `2` 10 sec, `3` 20 sec, `4` 30 sec, `5` 60 sec. Measured `0` and `2` |
+| 614 Data TX End Timing | Digital - TX/RX | `0x1A02` | `0` Off, `1` 0.5 sec, `2` 1 sec, `3` 1.5 sec, `4` 2 sec. Measured `0` and `3` |
+| 615 EMR Volume Level | Digital - TX/RX | `0x1A03` | Raw `1`–`50`. Measured 25 = `0x19`, 30 = `0x1E` |
+| 616 RX AFC | Digital - TX/RX | `0x1A04` | `0` Off, `1` On |
+| 617 FM Auto Det. on DV | Digital - TX/RX | `0x1A05` | `0` Off, `1` On |
+| 618 Data Frame Output | Digital - TX/RX | `0x1A06` | `0` All, `1` Related to DSQ, `2` DATA Mode. Measured `0` and `2` |
+| 630 GPS Info. in Frame | Digital - GPS Data TX | `0x1A0A` | `0` Off, `1` On |
+| 631 Sentence | Digital - GPS Data TX | `0x1A0B` | NMEA sentence bitfield. See the bit table below |
+| 632 Auto TX | Digital - GPS Data TX | `0x1A0C` | `0` Off, then index into 0.2, 0.5, 1, 2, 3, 5, 10, 20, 30, 60 min. Measured `0` and `3` (1 min) |
+| 640 Display Method | Digital - RX Notification | `0x1A0D` | `0` Off, `1` All, `2` Related to DSQ, `3` My Station Only. Measured `1` and `3` |
+| 641 Single Display Size | Digital - RX Notification | `0x1A0E` | `0` Half, `1` Entire. Both measured |
+| 642 Dual Display Size | Digital - RX Notification | `0x1A0F` | `0` Half, `1` Entire. Both measured |
+| 643 Display Hold Time | Digital - RX Notification | `0x1A10` | `0` 0 sec, `1` 3 sec, `2` 5 sec, `3` 10 sec, `4` 20 sec, `5` 30 sec, `6` 60 sec, `7` Infinite. Measured `3` = 10 sec and `5` = 30 sec |
+| 644 Callsign Announce | Digital - RX Notification | `0x1A11` | `0` Off, `1` Kerchunk, `2` Except Kerchunk, `3` My Station Only, `4` All. Measured `0` and `4` |
+| 645 Standby Beep | Digital - RX Notification | `0x1A12` | `0` Off, `1` On |
 | 101 Beat Shift | TX/RX - RX | `0x1000` | index `0..7` = Type 1 through Type 8 |
 | 102 Detect Out Select | TX/RX - RX | `0x1002` | `0` Off (AF), `1` IF, `2` Detect. `0` and `2` measured; `1` follows manual order. IF and Detect are only selectable and functional in Single Band mode with Band B as the operating band |
 | 105 WX Alert | TX/RX - RX | `0x1007` | `0` Off, `1` On. TH-D74A only (USA/Canada). Measured on hardware |
@@ -105,7 +123,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 161 Pause Time | TX/RX - DTMF | `0x1020` | index `0..6` = 100, 250, 500, 750, 1000, 1500, 2000 ms |
 | 162 DTMF TX Hold | TX/RX - DTMF | `0x1021` | `0` Off, `1` On |
 | 163 DTMF Memory | TX/RX - DTMF | `0x0040` / `0x0100` | 10 channels 0–9. Codes at `0x0040`–`0x00DF`, 10 × 16-byte ASCII NUL-padded (0–9, A–D, `*`, `#`, space pause). Names at `0x0100`–`0x019F`, 10 × 16-byte ASCII NUL-padded. Empty is all `0x00`. `0x00E0`–`0x00FF` is `0xFF` filler and is not mapped. Channel 0 verified (code `123`, name `TEST`). Channels 1–9 use the 16-byte stride inferred from the block |
-| 164 EchoLink Memory | TX/RX - DTMF | `0x0200` / `0x0250` | 10 channels 0–9. Codes at `0x0200`–`0x024F`, 8-byte ASCII NUL-padded. Names at `0x0250`–`0x029F`, 8-byte ASCII NUL-padded. Empty is all `0x00`. `0x01A0`–`0x01FF` and `0x02A0`–`0x02B0` are not mapped (`0x01EA` holds a clone framing byte in test images). Channel 0 verified (code `999999`, name `HBEL164`). Channels 1–9 use the 8-byte stride inferred from the block |
+| 164 EchoLink Memory | TX/RX - DTMF | `0x0200` / `0x0250` | 10 channels 0–9. Codes at `0x0200`–`0x024F`, 8-byte ASCII NUL-padded. Names at `0x0250`–`0x029F`, 8-byte ASCII NUL-padded. Empty is all `0x00`. `0x01A0`–`0x01FF` and `0x02A0`–`0x02AF` are not mapped (`0x01EA` holds a clone framing byte in test images). Menu 610 selector is at `0x02B0`. Channel 0 verified (code `999999`, name `HBEL164`). Channels 1–9 use the 8-byte stride inferred from the block |
 | 170 CW Pitch | TX/RX - CW | `0x1024` | `0x01` 500 Hz, `0x04` 800 Hz, and `0x06` 1000 Hz measured. That confirms 100 Hz steps from 400 Hz (`0x00`). The remaining steps follow that confirmed pattern |
 | 171 CW Reverse | TX/RX - CW | `0x1026` | `0` Normal, `1` Reverse |
 | 180 QSO Log | TX/RX - Others | `0x1027` | `0` Off, `1` On |
@@ -156,6 +174,24 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 585 Bulletin Group Code | APRS - Others | `0x183B` | 35 ASCII, NUL-padded. Empty is 35 zero bytes. Up to 6 codes of 5 characters, separated by commas |
 
 `0x120E`, the byte between DCD Sense (`0x120D`) and TX Delay (`0x120F`), stays unmapped.
+
+Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
+
+Menu 610 My Callsign is the in-use registration at `0x2B0` plus six records of 12 bytes starting at `0x2B1`. Registration 1 uses `0x2B1`–`0x2BC` (the original single callsign/memo mapping). Registration 2 is at `0x2BD`, stride 12, through registration 6 at `0x2ED`–`0x2F8`. Unused registration storage is 12 zero bytes. Bytes from `0x2F9` are `0xFF` filler and stay unmapped.
+
+Menu 611 TX Message is the in-use selector at `0x1A60` plus five 20-byte ASCII texts at `0x1A61`, stride 20, through `0x1AC4`. Empty text is 20 zero bytes. Edited text is NUL-padded. Bytes `0x1A07` through `0x1A09`, `0x1A13` through `0x1A5F`, and after `0x1AC4` stay unmapped.
+
+Menu 631 bits, from the manual list $GPGGA, $GPGLL, $GPGSA, $GPGSV, $GPRMC, $GPVTG. Turning $GPGGA and $GPRMC on measured `0x01` and `0x10`. The other four masks follow the same order and were not measured on their own. Bits 6 and 7 are left unchanged. The manual allows at most four sentences at once; the map does not enforce that on write.
+
+| Bit | Mask | Sentence | Source |
+| --- | --- | --- | --- |
+| 0 | `0x01` | $GPGGA | Measured |
+| 1 | `0x02` | $GPGLL | Assumed |
+| 2 | `0x04` | $GPGSA | Assumed |
+| 3 | `0x08` | $GPGSV | Assumed |
+| 4 | `0x10` | $GPRMC | Measured |
+| 5 | `0x20` | $GPVTG | Assumed |
+| 6–7 | `0xC0` | Reserved | Left unchanged |
 
 Pri priority memory is not mapped in this module. For a possible follow-up, the special index 1100 record sits at `0xF750`, its flags at `0x3130`, and its name at `0x144C0` (outside regular memories 0–999).
 
@@ -219,6 +255,9 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 
 | Menu | Manual name | Manual choices | Why it is not mapped |
 | --- | --- | --- | --- |
+| 619 | Break Call | Per manual | Volatile; does not persist in the clone image |
+| 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
+| 621 | — | Per-band | Same operating-state window as menu 620 |
 | 901 | Backlight Timer | 3–60 seconds, default 10 | The body text is a range, not the three printed samples. No measured image byte |
 | 904 | Single Band Display | Off / GPS(Altitude) / GPS(GS) / Date | Stored order is unmeasured. Backlight and speed already disagree with the manual's printed order |
 | 911 | TX/RX EQ | RX EQ, TX EQ (FM, NFM), TX EQ (DV), each on or off | This is not beep volume. Three checkboxes, no measured image byte |
