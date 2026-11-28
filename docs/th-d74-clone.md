@@ -179,7 +179,7 @@ Digital menus **610** through **618**, **630** through **632**, and **640** thro
 
 Menu 610 My Callsign is the in-use registration at `0x2B0` plus six records of 12 bytes starting at `0x2B1`. Registration 1 uses `0x2B1`–`0x2BC` (the original single callsign/memo mapping). Registration 2 is at `0x2BD`, stride 12, through registration 6 at `0x2ED`–`0x2F8`. Unused registration storage is 12 zero bytes. Bytes from `0x2F9` are `0xFF` filler and stay unmapped.
 
-Menu 611 TX Message is the in-use selector at `0x1A60` plus five 20-byte ASCII texts at `0x1A61`, stride 20, through `0x1AC4`. Empty text is 20 zero bytes. Edited text is NUL-padded. Bytes from `0x1A65` through `0x1A09`, `0x1A13` through `0x1A5F`, and after `0x1AC4` stay unmapped.
+Menu 611 TX Message is the in-use selector at `0x1A60` plus five 20-byte ASCII texts at `0x1A61`, stride 20, through `0x1AC4`. Empty text is 20 zero bytes. Edited text is NUL-padded. Bytes `0x1A07` through `0x1A09`, `0x1A13` through `0x1A5F`, and after `0x1AC4` stay unmapped.
 
 Menu 631 bits, from the manual list $GPGGA, $GPGLL, $GPGSA, $GPGSV, $GPRMC, $GPVTG. Turning $GPGGA and $GPRMC on measured `0x01` and `0x10`. The other four masks follow the same order and were not measured on their own. Bits 6 and 7 are left unchanged. The manual allows at most four sentences at once; the map does not enforce that on write.
 
