@@ -1,5 +1,5 @@
 {
-  "version": "1.16.0",
+  "version": "1.17.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -114,7 +114,17 @@
         {
           "id": "tx-rx",
           "label": "TX/RX",
-          "description": "Menu 610 is an 8-character callsign at 0x2B1 and a 4-character memo at 0x2B9, both space-padded. The radio shows them as CALL/MEMO."
+          "description": "Menus 610 through 618. Menu 610 is the in-use selector at 0x2B0 and six registration records of 12 bytes at 0x2B1 through 0x2F8. Each record is an 8-character callsign and a 4-character memo, both space-padded. Unused slots are 12 zero bytes. 0x2F9 is 0xFF filler. Menu 611 is the TX message selector and five 20-byte NUL-padded texts at 0x1A61."
+        },
+        {
+          "id": "gps-data-tx",
+          "label": "GPS Data TX",
+          "description": "Menus 630 through 632 at 0x1A0A through 0x1A0C. Menu 631 is a sentence bitfield at 0x1A0B. The manual allows at most four of the six NMEA sentences at once. The map stores each sentence as its own bit."
+        },
+        {
+          "id": "rx-notification",
+          "label": "RX Notification",
+          "description": "Menus 640 through 645 at 0x1A0D through 0x1A12."
         }
       ]
     },
@@ -6721,8 +6731,45 @@
       ]
     },
     {
+      "id": "dstarMyCallSelect",
+      "seek": "0x02B0",
+      "fields": [
+        {
+          "id": "registration",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Registration 1",
+              "Registration 2",
+              "Registration 3",
+              "Registration 4",
+              "Registration 5",
+              "Registration 6"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "My Callsign",
+            "widget": "select",
+            "menu": {
+              "number": 610,
+              "code": "My Callsign"
+            },
+            "description": "Which of the six D-STAR My Callsign registrations is in use. Stored as 0 through 5 for Registration 1 through Registration 6.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61000
+          }
+        }
+      ]
+    },
+    {
       "id": "dstarMyCall",
       "seek": "0x02B1",
+      "count": 6,
+      "stride": 12,
       "fields": [
         {
           "id": "callsign",
@@ -6741,10 +6788,10 @@
               "number": 610,
               "code": "My Callsign"
             },
-            "description": "D-STAR My Callsign, up to 8 characters. Stored space-padded. The radio shows it with the memo as CALL/MEMO.",
+            "description": "D-STAR My Callsign registration, up to 8 characters. Stored space-padded. The radio shows it with the memo as CALL/MEMO. Unused registration storage is 12 zero bytes. Edited text is space-padded. An unchanged write keeps a stored trailing NUL.",
             "section": "Digital",
             "sectionOrder": 6,
-            "order": 61000
+            "order": 61001
           }
         },
         {
@@ -6764,10 +6811,691 @@
               "number": 610,
               "code": "My Callsign"
             },
-            "description": "Four-character note stored immediately after My Callsign. The radio shows the pair as CALL/MEMO. Edited text is space-padded.",
+            "description": "Four-character note stored immediately after My Callsign in the same 12-byte registration. The radio shows the pair as CALL/MEMO. Edited text is space-padded. An unchanged write keeps a stored trailing NUL at the end of the 4-byte memo.",
             "section": "Digital",
             "sectionOrder": 6,
-            "order": 61000
+            "order": 61002
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarTxMessage",
+      "seek": "0x1A60",
+      "fields": [
+        {
+          "id": "selected",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "Message 1",
+              "Message 2",
+              "Message 3",
+              "Message 4",
+              "Message 5"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "TX Message",
+            "widget": "select",
+            "menu": {
+              "number": 611,
+              "code": "TX Message"
+            },
+            "description": "Which TX message is in use. 0 is Off. 1 through 5 select Message 1 through Message 5 at 0x1A61.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61100
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarTxMessageText",
+      "seek": "0x1A61",
+      "count": 5,
+      "stride": 20,
+      "fields": [
+        {
+          "id": "text",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 20,
+            "pad": 0
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "TX message",
+            "widget": "text",
+            "menu": {
+              "number": 611,
+              "code": "TX Message"
+            },
+            "description": "Menu 611 TX message text. Up to 20 ASCII characters. Empty storage is 20 zero bytes. Edited text is NUL-padded. Five records at 0x1A61 with 20-byte stride through 0x1AC4.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61101
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDirectReply",
+      "seek": "0x1A00",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "Direct Reply",
+            "widget": "switch",
+            "menu": {
+              "number": 612,
+              "code": "Direct Reply"
+            },
+            "description": "Turns direct reply on. 0 is Off and 1 is On.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61200
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarAutoReplyTiming",
+      "seek": "0x1A01",
+      "fields": [
+        {
+          "id": "timing",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Immediate",
+              "5 sec",
+              "10 sec",
+              "20 sec",
+              "30 sec",
+              "60 sec"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "Auto Reply Timing",
+            "widget": "select",
+            "menu": {
+              "number": 613,
+              "code": "Auto Reply Timing"
+            },
+            "description": "How long the radio waits before auto reply. Measured on the radio: 0 is Immediate and 2 is 10 sec. 5 sec, 20 sec, 30 sec, and 60 sec follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61300
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDataTxEndTiming",
+      "seek": "0x1A02",
+      "fields": [
+        {
+          "id": "timing",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "0.5 sec",
+              "1 sec",
+              "1.5 sec",
+              "2 sec"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "Data TX End Timing",
+            "widget": "select",
+            "menu": {
+              "number": 614,
+              "code": "Data TX End Timing"
+            },
+            "description": "How long the radio waits after data TX ends. Measured on the radio: 0 is Off and 3 is 1.5 sec. 0.5 sec, 1 sec, and 2 sec follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61400
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarEmrVolume",
+      "seek": "0x1A03",
+      "fields": [
+        {
+          "id": "level",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 1,
+            "max": 50
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "EMR Volume Level",
+            "widget": "integer",
+            "menu": {
+              "number": 615,
+              "code": "EMR Volume Level"
+            },
+            "description": "EMR volume level from 1 through 50. Measured on the radio: 25 is 0x19 and 30 is 0x1E.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61500
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarRxAfc",
+      "seek": "0x1A04",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "RX AFC",
+            "widget": "switch",
+            "menu": {
+              "number": 616,
+              "code": "RX AFC"
+            },
+            "description": "Turns RX AFC on. 0 is Off and 1 is On.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61600
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarFmAutoDetect",
+      "seek": "0x1A05",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "FM Auto Det. on DV",
+            "widget": "switch",
+            "menu": {
+              "number": 617,
+              "code": "FM Auto Det. on DV"
+            },
+            "description": "Turns FM auto detect on DV on. 0 is Off and 1 is On.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61700
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDataFrameOutput",
+      "seek": "0x1A06",
+      "fields": [
+        {
+          "id": "output",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "All",
+              "Related to DSQ",
+              "DATA Mode"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "tx-rx",
+            "label": "Data Frame Output",
+            "widget": "select",
+            "menu": {
+              "number": 618,
+              "code": "Data Frame Output"
+            },
+            "description": "Which data frames are output. Measured on the radio: 0 is All and 2 is DATA Mode. Related to DSQ follows that order and was not measured on its own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 61800
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarGpsInfoInFrame",
+      "seek": "0x1A0A",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "GPS Info. in Frame",
+            "widget": "switch",
+            "menu": {
+              "number": 630,
+              "code": "GPS Info. in Frame"
+            },
+            "description": "Includes GPS information in the data frame. 0 is Off and 1 is On.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 63000
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarSentence",
+      "seek": "0x1A0B",
+      "fields": [
+        {
+          "id": "_reserved",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
+        {
+          "id": "gpvtg",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPVTG",
+            "widget": "switch",
+            "order": 63106,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPVTG sentence. Bit 5 (0x20), assumed from the manual list. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        },
+        {
+          "id": "gprmc",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPRMC",
+            "widget": "switch",
+            "order": 63105,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPRMC sentence. Bit 4 (0x10). Measured on the radio. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        },
+        {
+          "id": "gpgsv",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPGSV",
+            "widget": "switch",
+            "order": 63104,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPGSV sentence. Bit 3 (0x08), assumed from the manual list. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        },
+        {
+          "id": "gpgsa",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPGSA",
+            "widget": "switch",
+            "order": 63103,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPGSA sentence. Bit 2 (0x04), assumed from the manual list. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        },
+        {
+          "id": "gpgll",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPGLL",
+            "widget": "switch",
+            "order": 63102,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPGLL sentence. Bit 1 (0x02), assumed from the manual list. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        },
+        {
+          "id": "gpgga",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "$GPGGA",
+            "widget": "switch",
+            "order": 63101,
+            "menu": {
+              "number": 631,
+              "code": "Sentence"
+            },
+            "description": "Transmits the $GPGGA sentence. Bit 0 (0x01). Measured on the radio. The manual allows at most four sentences at once. Bits 6 and 7 stay as they were.",
+            "section": "Digital",
+            "sectionOrder": 6
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarAutoTx",
+      "seek": "0x1A0C",
+      "fields": [
+        {
+          "id": "interval",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "0.2 min",
+              "0.5 min",
+              "1 min",
+              "2 min",
+              "3 min",
+              "5 min",
+              "10 min",
+              "20 min",
+              "30 min",
+              "60 min"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "gps-data-tx",
+            "label": "Auto TX",
+            "widget": "select",
+            "menu": {
+              "number": 632,
+              "code": "Auto TX"
+            },
+            "description": "Automatic GPS data transmit interval. Measured on the radio: 0 is Off and 3 is 1 min. 0.2 min, 0.5 min, 2 min, 3 min, 5 min, 10 min, 20 min, 30 min, and 60 min follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 63200
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDisplayMethod",
+      "seek": "0x1A0D",
+      "fields": [
+        {
+          "id": "method",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "All",
+              "Related to DSQ",
+              "My Station Only"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Display Method",
+            "widget": "select",
+            "menu": {
+              "number": 640,
+              "code": "Display Method"
+            },
+            "description": "How received callsigns are displayed. Measured on the radio: 1 is All and 3 is My Station Only. Off and Related to DSQ follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64000
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarSingleDisplaySize",
+      "seek": "0x1A0E",
+      "fields": [
+        {
+          "id": "size",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Half",
+              "Entire"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Single Display Size",
+            "widget": "select",
+            "menu": {
+              "number": 641,
+              "code": "Single Display Size"
+            },
+            "description": "Single-band display size. Measured on the radio: 0 is Half and 1 is Entire.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64100
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDualDisplaySize",
+      "seek": "0x1A0F",
+      "fields": [
+        {
+          "id": "size",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Half",
+              "Entire"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Dual Display Size",
+            "widget": "select",
+            "menu": {
+              "number": 642,
+              "code": "Dual Display Size"
+            },
+            "description": "Dual-band display size. Measured on the radio: 0 is Half and 1 is Entire.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64200
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarDisplayHoldTime",
+      "seek": "0x1A10",
+      "fields": [
+        {
+          "id": "hold",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "0 sec",
+              "3 sec",
+              "5 sec",
+              "10 sec",
+              "20 sec",
+              "30 sec",
+              "60 sec",
+              "Infinite"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Display Hold Time",
+            "widget": "select",
+            "menu": {
+              "number": 643,
+              "code": "Display Hold Time"
+            },
+            "description": "How long received information stays on the display. Measured on the radio: 3 is 10 sec and 5 is 30 sec. 0 sec, 3 sec, 5 sec, 20 sec, 60 sec, and Infinite follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64300
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarCallsignAnnounce",
+      "seek": "0x1A11",
+      "fields": [
+        {
+          "id": "announce",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "Kerchunk",
+              "Except Kerchunk",
+              "My Station Only",
+              "All"
+            ]
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Callsign Announce",
+            "widget": "select",
+            "menu": {
+              "number": 644,
+              "code": "Callsign Announce"
+            },
+            "description": "When the radio announces callsigns. Measured on the radio: 0 is Off and 4 is All. Kerchunk, Except Kerchunk, and My Station Only follow that order and were not measured on their own.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64400
+          }
+        }
+      ]
+    },
+    {
+      "id": "dstarStandbyBeep",
+      "seek": "0x1A12",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "digital",
+            "subgroup": "rx-notification",
+            "label": "Standby Beep",
+            "widget": "switch",
+            "menu": {
+              "number": 645,
+              "code": "Standby Beep"
+            },
+            "description": "Turns the standby beep on. 0 is Off and 1 is On.",
+            "section": "Digital",
+            "sectionOrder": 6,
+            "order": 64500
           }
         }
       ]
