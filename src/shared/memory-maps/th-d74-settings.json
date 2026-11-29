@@ -1,5 +1,5 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -101,8 +101,19 @@
           "label": "Packet Filter"
         },
         {
+          "id": "message",
+          "label": "Message",
+          "description": "Menus 560 through 564. User phrases at 0x1500 with 32-byte stride through 0x1760. Auto reply fields at 0x14B0 through 0x14E3. Reply To is at 0x14F5. Bytes 0x14E4 through 0x14F4 and 0x14FE through 0x14FF stay unmapped."
+        },
+        {
+          "id": "notification",
+          "label": "Notification",
+          "description": "Menus 570 through 575. RX beep, display interrupt, and APRS voice. RX beep and display area use EEPROM order reversed from the manual menu list. Bytes at 0x185E through 0x186A sit between bulletin group codes and the object records."
+        },
+        {
           "id": "others",
-          "label": "Others"
+          "label": "Others",
+          "description": "Menus 580 through 585. PC output and network type at 0x1216 and 0x1460. Voice alert and VA frequency at 0x121A and 0x121B. Message group code at 0x1800 through 0x183A precedes bulletin group at 0x183B."
         }
       ]
     },
@@ -6256,6 +6267,67 @@
       ]
     },
     {
+      "id": "aprsWaypointLength",
+      "seek": "0x1214",
+      "fields": [
+        {
+          "id": "length",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 6,
+            "max": 9
+          },
+          "ui": {
+            "group": "aprs",
+            "subgroup": "waypoint",
+            "label": "Waypoint Length",
+            "widget": "integer",
+            "menu": {
+              "number": 541,
+              "code": "Length"
+            },
+            "description": "Waypoint name length in characters (not a menu index). Measured on the radio: 6 is 6-Char and 7 is 7-Char. 9 is 9-Char. 8-Char is 8 and was not measured on its own.",
+            "section": "APRS",
+            "sectionOrder": 5,
+            "order": 54100
+          }
+        }
+      ]
+    },
+    {
+      "id": "aprsWaypointOutput",
+      "seek": "0x1215",
+      "fields": [
+        {
+          "id": "output",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "All",
+              "Local",
+              "Filtered"
+            ]
+          },
+          "ui": {
+            "group": "aprs",
+            "subgroup": "waypoint",
+            "label": "Waypoint Output",
+            "widget": "select",
+            "menu": {
+              "number": 542,
+              "code": "Output"
+            },
+            "description": "Which waypoints are sent to the PC. Measured on the radio: 0 is All, 1 is Local, and 2 is Filtered.",
+            "section": "APRS",
+            "sectionOrder": 5,
+            "order": 54200
+          }
+        }
+      ]
+    },
+    {
       "id": "aprsPositionLimit",
       "seek": "0x1365",
       "fields": [
@@ -6701,6 +6773,569 @@
         }
       ]
     },
+
+    {
+        "id": "aprsUserPhrase",
+        "seek": "0x1500",
+        "count": 20,
+        "stride": 32,
+        "fields": [
+            {
+                "id": "phrase",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 32,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "message",
+                    "label": "User Phrase",
+                    "widget": "text",
+                    "menu": {
+                        "number": 560,
+                        "code": "User Phrase"
+                    },
+                    "description": "Menu 560 user phrase for radio channels 0–19. Up to 32 ASCII characters. Empty storage is 32 zero bytes. Edited text is NUL-padded. Phrase 1 is at 0x1500; phrase 20 is at 0x1760. A full 32-character phrase has no terminator.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 56000
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsAutoReply",
+        "seek": "0x14B0",
+        "fields": [
+            {
+                "id": "enabled",
+                "type": "u8",
+                "value": {
+                    "kind": "boolean"
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "message",
+                    "label": "Auto Reply",
+                    "widget": "switch",
+                    "menu": {
+                        "number": 561,
+                        "code": "Auto Reply"
+                    },
+                    "description": "Turns automatic message reply on. Measured on the radio: 0 is Off and 1 is On.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 56100
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsReplyTo",
+        "seek": "0x14F5",
+        "fields": [
+            {
+                "id": "callsign",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 9,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "message",
+                    "label": "Reply To",
+                    "widget": "text",
+                    "menu": {
+                        "number": 562,
+                        "code": "Reply To"
+                    },
+                    "description": "Callsign to match for automatic reply, up to 9 ASCII characters. The manual allows a wildcard asterisk. Empty storage is 9 zero bytes. Edited text is NUL-padded.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 56200
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsReplyDelay",
+        "seek": "0x14B1",
+        "fields": [
+            {
+                "id": "delay",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "0 sec",
+                        "10 sec",
+                        "20 sec",
+                        "30 sec",
+                        "60 sec"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "message",
+                    "label": "Reply Delay Time",
+                    "widget": "select",
+                    "menu": {
+                        "number": 563,
+                        "code": "Reply Delay Time"
+                    },
+                    "description": "How long the radio waits before sending the automatic reply. Measured on the radio: 1 is 10 sec and 4 is 60 sec. 0 sec, 20 sec, and 30 sec follow that order and were not measured on their own.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 56300
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsReplyMessage",
+        "seek": "0x14B2",
+        "fields": [
+            {
+                "id": "text",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 50,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "message",
+                    "label": "Reply Message Text",
+                    "widget": "text",
+                    "menu": {
+                        "number": 564,
+                        "code": "Reply Message Text"
+                    },
+                    "description": "Automatic reply message at 0x14B2 through 0x14E3. Up to 50 ASCII characters. Empty storage is 50 zero bytes. Edited text is NUL-padded. A full 50-character message has no terminator. Bytes at 0x14E4 through 0x14F4 stay unmapped.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 56400
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsRxBeep",
+        "seek": "0x185E",
+        "fields": [
+            {
+                "id": "beep",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "All",
+                        "All New",
+                        "Mine",
+                        "Message Only",
+                        "Off"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "RX Beep",
+                    "widget": "select",
+                    "menu": {
+                        "number": 570,
+                        "code": "RX Beep"
+                    },
+                    "description": "When the radio beeps on received APRS traffic. The manual menu order is Off, Message Only, Mine, All New, All. EEPROM uses the reverse: 0 is All, 3 is Message Only, and 4 is Off, all measured on the radio. All New and Mine follow that EEPROM order and were not measured on their own.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57000
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsTxBeep",
+        "seek": "0x185F",
+        "fields": [
+            {
+                "id": "enabled",
+                "type": "u8",
+                "value": {
+                    "kind": "boolean"
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "TX Beep",
+                    "widget": "switch",
+                    "menu": {
+                        "number": 571,
+                        "code": "TX Beep"
+                    },
+                    "description": "Turns the transmit beep on. Measured on the radio: 0 is Off and 1 is On.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57100
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsSpecialCall",
+        "seek": "0x1860",
+        "fields": [
+            {
+                "id": "callsign",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 9,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "Special Call",
+                    "widget": "text",
+                    "menu": {
+                        "number": 572,
+                        "code": "Special Call"
+                    },
+                    "description": "Special callsign for notification sounds, up to 9 ASCII NUL-padded characters. Empty storage is 9 zero bytes.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57200
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsDisplayArea",
+        "seek": "0x1869",
+        "fields": [
+            {
+                "id": "area",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "One Line",
+                        "Entire Display",
+                        "Entire Always"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "Display Area",
+                    "widget": "select",
+                    "menu": {
+                        "number": 573,
+                        "code": "Display Area"
+                    },
+                    "description": "How much of the display an APRS interrupt uses. The manual menu order is Entire Always, Entire Display, One Line. EEPROM uses the reverse. Measured on the radio: 0 is One Line, 1 is Entire Display, and 2 is Entire Always.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57300
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsInterruptTime",
+        "seek": "0x186A",
+        "fields": [
+            {
+                "id": "time",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "3 sec",
+                        "5 sec",
+                        "10 sec",
+                        "20 sec",
+                        "30 sec",
+                        "60 sec",
+                        "Infinite"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "Interrupt Time",
+                    "widget": "select",
+                    "menu": {
+                        "number": 574,
+                        "code": "Interrupt Time"
+                    },
+                    "description": "How long an APRS interrupt stays on screen. Measured on the radio: 0 is 3 sec, 2 is 10 sec, and 6 is Infinite. 5 sec, 20 sec, 30 sec, and 60 sec follow that order and were not measured on their own.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57400
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsVoice",
+        "seek": "0x1219",
+        "fields": [
+            {
+                "id": "enabled",
+                "type": "u8",
+                "value": {
+                    "kind": "boolean"
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "notification",
+                    "label": "APRS Voice",
+                    "widget": "switch",
+                    "menu": {
+                        "number": 575,
+                        "code": "APRS Voice"
+                    },
+                    "description": "Turns APRS voice on. Measured on the radio: 0 is Off and 1 is On.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 57500
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsPcOutput",
+        "seek": "0x1216",
+        "fields": [
+            {
+                "id": "output",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "Off",
+                        "Raw Packets",
+                        "Waypoints"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "PC Output",
+                    "widget": "select",
+                    "menu": {
+                        "number": 580,
+                        "code": "PC Output"
+                    },
+                    "description": "What the radio sends to the PC port. Measured on the radio: 0 is Off, 1 is Raw Packets, and 2 is Waypoints.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58000
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsNetwork",
+        "seek": "0x1460",
+        "fields": [
+            {
+                "id": "type",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "APRS[APK004]",
+                        "Altnet"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "Network",
+                    "widget": "select",
+                    "menu": {
+                        "number": 581,
+                        "code": "Network"
+                    },
+                    "description": "APRS network type. Measured on the radio: 0 is APRS[APK004] and 1 is Altnet. Altnet text is the next field.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58100
+                }
+            },
+            {
+                "id": "altnetText",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 6,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "Altnet",
+                    "widget": "text",
+                    "menu": {
+                        "number": 581,
+                        "code": "Network"
+                    },
+                    "description": "Altnet suffix text at 0x1461 through 0x1466, up to 6 ASCII characters, NUL-padded. Measured on the radio when Altnet is selected with empty text. The radio seeds A when Altnet is selected while the text is empty; switching back to APRS[APK004] leaves the text in place. This driver does not seed A on write.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58101
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsVoiceAlert",
+        "seek": "0x121A",
+        "fields": [
+            {
+                "id": "mode",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "Off",
+                        "On",
+                        "RX Only"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "Voice Alert",
+                    "widget": "select",
+                    "menu": {
+                        "number": 582,
+                        "code": "Voice Alert"
+                    },
+                    "description": "Voice Alert mode. Measured on the radio: 0 is Off, 1 is On, and 2 is RX Only.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58200
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsVaFrequency",
+        "seek": "0x121B",
+        "fields": [
+            {
+                "id": "frequency",
+                "type": "u8",
+                "value": {
+                    "kind": "enum",
+                    "values": [
+                        "67.0 Hz",
+                        "69.3 Hz",
+                        "71.9 Hz",
+                        "74.4 Hz",
+                        "77.0 Hz",
+                        "79.7 Hz",
+                        "82.5 Hz",
+                        "85.4 Hz",
+                        "88.5 Hz",
+                        "91.5 Hz",
+                        "94.8 Hz",
+                        "97.4 Hz",
+                        "100.0 Hz",
+                        "103.5 Hz",
+                        "107.2 Hz",
+                        "110.9 Hz",
+                        "114.8 Hz",
+                        "118.8 Hz",
+                        "123.0 Hz",
+                        "127.3 Hz",
+                        "131.8 Hz",
+                        "136.5 Hz",
+                        "141.3 Hz",
+                        "146.2 Hz",
+                        "151.4 Hz",
+                        "156.7 Hz",
+                        "159.8 Hz",
+                        "162.2 Hz",
+                        "165.5 Hz",
+                        "167.9 Hz",
+                        "171.3 Hz",
+                        "173.8 Hz",
+                        "177.3 Hz",
+                        "179.9 Hz",
+                        "183.5 Hz",
+                        "186.2 Hz",
+                        "189.9 Hz",
+                        "192.8 Hz",
+                        "196.6 Hz",
+                        "199.5 Hz",
+                        "203.5 Hz",
+                        "206.5 Hz",
+                        "210.7 Hz",
+                        "218.1 Hz",
+                        "225.7 Hz",
+                        "229.1 Hz",
+                        "233.6 Hz",
+                        "241.8 Hz",
+                        "250.3 Hz",
+                        "254.1 Hz"
+                    ]
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "VA Frequency",
+                    "widget": "select",
+                    "menu": {
+                        "number": 583,
+                        "code": "VA Frequency"
+                    },
+                    "description": "Voice Alert CTCSS frequency. Index 0 is 67.0 Hz, index 12 is 100.0 Hz, and index 49 is 254.1 Hz, all measured on the radio. The other steps follow the standard 50-tone table in manual tone-number order minus 1 and were not measured on their own.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58300
+                }
+            }
+        ]
+    },
+    {
+        "id": "aprsMessageGroup",
+        "seek": "0x1800",
+        "fields": [
+            {
+                "id": "codes",
+                "type": "u8",
+                "value": {
+                    "kind": "ascii",
+                    "length": 59,
+                    "pad": 0
+                },
+                "ui": {
+                    "group": "aprs",
+                    "subgroup": "others",
+                    "label": "Message Group Code",
+                    "widget": "text",
+                    "menu": {
+                        "number": 584,
+                        "code": "Message Group Code"
+                    },
+                    "description": "Message group codes, up to 6 codes of 9 characters, comma-separated, NUL-padded in 59 bytes at 0x1800 through 0x183A. The byte at 0x183B is bulletin group and is not part of this field. Factory pattern is ALL,QST,CQ,KWD. The 59-byte width follows adjacency to menu 585 and was not measured on its own. Empty storage is 59 zero bytes.",
+                    "section": "APRS",
+                    "sectionOrder": 5,
+                    "order": 58400
+                }
+            }
+        ]
+    }
+,
     {
       "id": "aprsBulletinGroup",
       "seek": "0x183B",

@@ -169,11 +169,41 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 534 Turn Slope | APRS - SmartBeaconing | `0x1373` | Raw count, manual range 1–255 in units of 10 degrees per speed unit (default 26). Baseline `0x1A` matches the default. This byte was not measured |
 | 535 Turn Time | APRS - SmartBeaconing | `0x1374` | Raw seconds, manual range 5–180 (default 60). Baseline `0x3C` matches the default. This byte was not measured |
 | 540 Waypoint Format | APRS - Waypoint | `0x1213` | `0` NMEA, `1` MAGELLAN, `2` KENWOOD. `0` and `2` were measured; `1` follows the manual order |
+| 541 Waypoint Length | APRS - Waypoint | `0x1214` | Stores the character count (not a menu index): 6-Char = `6`, 7-Char = `7`, 8-Char = `8` (inferred), 9-Char = `9` |
+| 542 Waypoint Output | APRS - Waypoint | `0x1215` | `0` All, `1` Local, `2` Filtered, all measured |
 | 550 Position Limit | APRS - Packet Filter | `0x1365` | Tens of miles. `0` Off, `248` = 2480 mi. Manual steps Off, then 10 through 2500 |
 | 551 Filter Type | APRS - Packet Filter | `0x1366` | Seven checkboxes in bits 0–6. All on is `0x7F`. Bit 7 is unused. See the bit table below |
+| 560 User Phrase | APRS - Message | `0x1500` | 20 records, stride 32 bytes (entry 20 at `0x1760`). 32 ASCII each, NUL-padded; empty is all NUL; a full 32 characters has no terminator |
+| 561 Auto Reply | APRS - Message | `0x14B0` | `0` Off, `1` On, both measured |
+| 562 Reply To | APRS - Message | `0x14F5`–`0x14FD` | 9 ASCII NUL-padded; callsign with wildcard `*` allowed |
+| 563 Reply Delay Time | APRS - Message | `0x14B1` | `0` 0 s (inferred), `1` 10 s, `2` 20 s (inferred), `3` 30 s (inferred), `4` 60 s |
+| 564 Reply Message Text | APRS - Message | `0x14B2`–`0x14E3` | 50 ASCII NUL-padded; no terminator at full length |
+| 570 RX Beep | APRS - Notification | `0x185E` | REVERSED from manual list: `0` All, `1` All New (inferred), `2` Mine (inferred), `3` Message Only, `4` Off |
+| 571 TX Beep | APRS - Notification | `0x185F` | `0` Off, `1` On, both measured |
+| 572 Special Call | APRS - Notification | `0x1860`–`0x1868` | 9 ASCII NUL-padded |
+| 573 Display Area | APRS - Notification | `0x1869` | REVERSED: `0` One Line, `1` Entire Display, `2` Entire Always, all measured |
+| 574 Interrupt Time | APRS - Notification | `0x186A` | `0` 3 s, `1` 5 s (inferred), `2` 10 s, `3` 20 s (inferred), `4` 30 s (inferred), `5` 60 s (inferred), `6` Infinite |
+| 575 APRS Voice | APRS - Notification | `0x1219` | `0` Off, `1` On, both measured |
+| 580 PC Output | APRS - Others | `0x1216` | `0` Off, `1` Raw Packets, `2` Waypoints, all measured |
+| 581 Network | APRS - Others | `0x1460` | `0` APRS[APK004], `1` Altnet. Altnet text: `0x1461`–`0x1466`, 6 ASCII NUL-padded (measured). Radio seeds `A` when Altnet is selected with empty text; switching back to APRS leaves the text |
+| 582 Voice Alert | APRS - Others | `0x121A` | `0` Off, `1` On, `2` RX Only, all measured |
+| 583 VA Frequency | APRS - Others | `0x121B` | 0-based index into the 50-tone CTCSS table (67.0=`0`, 100.0=`12`, 254.1=`49` measured; rest inferred as tone number minus 1) |
+| 584 Message Group Code | APRS - Others | `0x1800`–`0x183A` | Comma-separated ASCII, NUL-padded, 59 bytes (inferred; ends before 585 at `0x183B`). Factory `ALL,QST,CQ,KWD` |
 | 585 Bulletin Group Code | APRS - Others | `0x183B` | 35 ASCII, NUL-padded. Empty is 35 zero bytes. Up to 6 codes of 5 characters, separated by commas |
 
-`0x120E`, the byte between DCD Sense (`0x120D`) and TX Delay (`0x120F`), stays unmapped.
+`0x120E`, the byte between DCD Sense (`0x120D`) and TX Delay (`0x120F`), stays unmapped. So do `0x1217`–`0x1218`, `0x14E4`–`0x14F4` (zeros between reply message and reply-to), `0x14FE`–`0x14FF` and `0x1780`–`0x17FF` (`0xFF` filler after user phrases), `0x1467`–`0x146B`, and `0x038C` (volatile counter). Menu 580 Raw Packets output for passive USB monitoring is described under APRS and Packet (KISS) above; persistent PC output is menu 580 at `0x1216`.
+
+Menu 541 Length stores the waypoint name size as a raw character count at `0x1214`, not as a zero-based menu index. Measured images use `6`, `7`, and `9` for 6-Char, 7-Char, and 9-Char. `8` for 8-Char follows that pattern and was not measured on its own.
+
+Menu 560 User Phrase is 20 records of 32 bytes at `0x1500`, stride 32, through phrase 20 at `0x1760`. Empty phrase storage is 32 zero bytes. Edited text is NUL-padded. A full 32-character phrase occupies the slot with no NUL terminator.
+
+Menu 561 Auto Reply is `0x14B0`. Reply delay is `0x14B1`. Reply message text is 50 bytes at `0x14B2` through `0x14E3`. Reply To callsign is nine bytes at `0x14F5` through `0x14FD`. Bytes between message and callsign (`0x14E4`–`0x14F4`) and after callsign (`0x14FE`–`0x14FF`) stay unmapped.
+
+Menus 570 RX Beep and 573 Display Area store EEPROM values in the reverse of the manual’s on-screen choice order. Menu 574 Interrupt Time measured `0` = 3 s, `2` = 10 s, and `6` = Infinite; the other steps follow manual order and were not measured on their own.
+
+Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `0x1461` through `0x1466` and does not share the type byte. The radio may seed `A` when Altnet is selected with empty text; switching back to APRS leaves the stored text unchanged.
+
+Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, ending immediately before bulletin group at `0x183B`. The width is inferred from that adjacency. Factory text is `ALL,QST,CQ,KWD`.
 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
 
