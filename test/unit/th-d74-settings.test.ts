@@ -65,8 +65,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.35.0');
-    expect(memoryMap.version).toBe('1.19.0');
+    expect(version).toBe('1.36.0');
+    expect(memoryMap.version).toBe('1.20.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -83,6 +83,8 @@ describe('TH-D74 menu settings', () => {
         { from: 180, to: 189, section: 'TX/RX', order: 1, subgroup: 'others', label: 'Others' },
         { from: 200, to: 209, section: 'Memory', order: 2, subgroup: 'memory-channel', label: 'Memory Channel' },
         { from: 310, to: 319, section: 'Audio File', order: 3, subgroup: 'voice-message', label: 'Voice Message' },
+        { from: 400, to: 406, section: 'GPS', order: 4, subgroup: 'basic-settings', label: 'Basic Settings' },
+        { from: 410, to: 414, section: 'GPS', order: 4, subgroup: 'track-log', label: 'Track Log' },
         { from: 500, to: 509, section: 'APRS', order: 5, subgroup: 'basic-settings', label: 'Basic Settings' },
         { from: 510, to: 516, section: 'APRS', order: 5, subgroup: 'beacon-tx', label: 'Beacon TX Control' },
         { from: 520, to: 529, section: 'APRS', order: 5, subgroup: 'qsy', label: 'QSY Information' },
@@ -219,7 +221,11 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(971)).toBe('Configuration / Units');
     expect(seen.get(972)).toBe('Configuration / Units');
     expect(seen.get(973)).toBe('Configuration / Units');
-    expect(seen.size).toBe(117);
+    expect(seen.get(400)).toBe('GPS / Basic Settings');
+    expect(seen.get(401)).toBe('GPS / Basic Settings');
+    expect(seen.get(406)).toBe('GPS / Basic Settings');
+    expect(seen.get(410)).toBe('GPS / Track Log');
+    expect(seen.size).toBe(126);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -1867,7 +1873,7 @@ describe('TH-D74 menu settings', () => {
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
     // Scalar menus must already be legal values. 0xFF decodes as the first option and would be rewritten.
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1067, 0x1071, 0x1072, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x1089, 0x108a, 0x108b, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1067, 0x1071, 0x1072, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x1089, 0x108a, 0x108b, 0x1100, 0x1101, 0x1103, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     contents.fill(0, 0x1367, 0x1369);
@@ -2250,6 +2256,338 @@ describe('TH-D74 menu settings', () => {
     );
     for (const gap of gapOffsets) {
       expect(gapEdit.contents[gap], `gap 0x${gap.toString(16)}`).toBe(0xa5);
+    }
+  });
+
+  it('groups menu 401 My Position records for the settings layout', () => {
+    const expectedOrder = [
+      ['name', 40101],
+      ['latitudeDegrees', 40104],
+      ['latitudeMinutes', 40105],
+      ['latitudeFraction', 40106],
+      ['latitudeHemisphere', 40107],
+      ['longitudeDegrees', 40108],
+      ['longitudeMinutes', 40109],
+      ['longitudeFraction', 40110],
+      ['longitudeHemisphere', 40111],
+      ['altitudeMeters', 40120],
+    ] as const;
+
+    for (const index of [1, 2, 3, 4, 5]) {
+      const struct = memoryMap.structs.find((entry) => entry.id === `myPosition${index}`);
+      expect(struct?.seek).toBe(`0x${(0x1120 + (index - 1) * 0x20).toString(16).toUpperCase()}`);
+      expect(struct?.count).toBeUndefined();
+      expect(struct?.fields.some((field) => field.id === '_hemisphereHi' && field.value?.kind === 'integer')).toBe(true);
+      expect(struct?.fields.some((field) => field.id === '_hemisphereLo' && field.value?.kind === 'integer')).toBe(true);
+
+      const visible = (struct?.fields ?? []).filter((field) => field.ui);
+      const byOrder = [...visible].sort((left, right) => (left.ui?.order ?? 0) - (right.ui?.order ?? 0));
+      expect(byOrder.map((field) => [field.id, field.ui?.order])).toEqual(expectedOrder.map(([id, order]) => [id, order]));
+      for (const field of visible) {
+        expect(field.ui?.record).toEqual({ id: 'gps-my-position', index, label: `My Position ${index}` });
+      }
+      expect(visible.find((field) => field.id === 'latitudeHemisphere')?.ui?.composite).toEqual({
+        id: `mypos${index}-lat`,
+        kind: 'coordinate',
+        axis: 'lat',
+        part: 'hemisphere',
+        fractionScale: 10000,
+        label: 'Latitude',
+      });
+      expect(visible.find((field) => field.id === 'longitudeHemisphere')?.ui?.composite).toEqual({
+        id: `mypos${index}-lon`,
+        kind: 'coordinate',
+        axis: 'lon',
+        part: 'hemisphere',
+        fractionScale: 10000,
+        label: 'Longitude',
+      });
+    }
+
+    const selector = memoryMap.structs.find((entry) => entry.id === 'myPosition');
+    expect(selector?.seek).toBe('0x11C0');
+    expect(selector?.fields.every((field) => !field.ui?.record)).toBe(true);
+  });
+
+  it('decodes and encodes GPS menu 401 My Position hemisphere bits', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(500480).fill(0xff);
+    for (const sample of [
+      { raw: 0x0b, latitudeHemisphere: 'N', longitudeHemisphere: 'W' },
+      { raw: 0x0f, latitudeHemisphere: 'S', longitudeHemisphere: 'W' },
+      { raw: 0x07, latitudeHemisphere: 'S', longitudeHemisphere: 'E' },
+    ]) {
+      contents[0x112c] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      const record = asRecord(asRecord(decoded.settings).myPosition1);
+      expect(record.latitudeHemisphere).toBe(sample.latitudeHemisphere);
+      expect(record.longitudeHemisphere).toBe(sample.longitudeHemisphere);
+    }
+
+    const measured = new Uint8Array(500480).fill(0xff);
+    measured[0x112c] = 0x0b;
+    const decodedMeasured = codec.decode({ contents: measured, radioModel: modelId });
+    const south = codec.encode(
+      {
+        ...decodedMeasured,
+        settings: {
+          ...decodedMeasured.settings,
+          myPosition1: {
+            ...asRecord(decodedMeasured.settings.myPosition1),
+            latitudeHemisphere: 'S',
+          },
+        },
+      },
+      { contents: Uint8Array.from(measured), radioModel: modelId },
+    );
+    expect(south.contents[0x112c]).toBe(0x0f);
+
+    const east = codec.encode(
+      {
+        ...decodedMeasured,
+        settings: {
+          ...decodedMeasured.settings,
+          myPosition1: {
+            ...asRecord(decodedMeasured.settings.myPosition1),
+            latitudeHemisphere: 'S',
+            longitudeHemisphere: 'E',
+          },
+        },
+      },
+      { contents: Uint8Array.from(measured), radioModel: modelId },
+    );
+    expect(east.contents[0x112c]).toBe(0x07);
+    expect(east.contents[0x112c] & 0x03).toBe(0x03);
+    expect(east.contents[0x112c] & 0xf0).toBe(0x00);
+
+    measured[0x112c] = 0xa5;
+    const decodedHi = codec.decode({ contents: measured, radioModel: modelId });
+    const roundTrip = codec.encode(decodedHi, { contents: Uint8Array.from(measured), radioModel: modelId });
+    expect(roundTrip.contents[0x112c]).toBe(0xa5);
+  });
+
+  it('decodes and encodes measured GPS menu 400-414 bytes', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(500480).fill(0xff);
+    for (const gap of [0x1102, 0x1104, 0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f, 0x1114, 0x1115, 0x1116, 0x1117, 0x1118, 0x1119, 0x111a, 0x111b] as const) {
+      contents[gap] = 0xa5;
+    }
+    const position = [0x31, 0x01, 0x00, 0x00, 0x1e, 0x0c, 0x48, 0x0d, 0x61, 0x38, 0x78, 0x1e];
+    position.forEach((byte, index) => {
+      contents[0x1120 + index] = byte;
+    });
+    contents[0x112c] = 0x0b;
+    contents[0x112d] = 0x5a;
+    Buffer.from('TEST', 'ascii').copy(contents, 0x112e);
+    contents.fill(0, 0x1132, 0x1136);
+    contents.fill(0xff, 0x1136, 0x1140);
+    contents[0x1105] = 0x11;
+    contents[0x1110] = 0x0a;
+    contents[0x1111] = 0;
+    contents[0x1112] = 0x01;
+    contents[0x1113] = 0;
+
+    for (const sample of [
+      { raw: 0x0b, latitudeHemisphere: 'N', longitudeHemisphere: 'W' },
+      { raw: 0x0f, latitudeHemisphere: 'S', longitudeHemisphere: 'W' },
+      { raw: 0x07, latitudeHemisphere: 'S', longitudeHemisphere: 'E' },
+    ]) {
+      contents[0x112c] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      const record = asRecord(asRecord(decoded.settings).myPosition1);
+      expect(record.latitudeHemisphere).toBe(sample.latitudeHemisphere);
+      expect(record.longitudeHemisphere).toBe(sample.longitudeHemisphere);
+    }
+
+    const measured = Uint8Array.from(contents);
+    measured[0x112c] = 0x0b;
+    const decodedMeasured = codec.decode({ contents: measured, radioModel: modelId });
+    expect(asRecord(asRecord(decodedMeasured.settings).myPosition1)).toMatchObject({
+      altitudeMeters: 305,
+      latitudeDegrees: 30,
+      latitudeMinutes: 12,
+      latitudeFraction: 3400,
+      latitudeHemisphere: 'N',
+      longitudeDegrees: 97,
+      longitudeMinutes: 56,
+      longitudeFraction: 7800,
+      longitudeHemisphere: 'W',
+      name: 'TEST',
+    });
+
+    const encodedNew = codec.encode(decodedMeasured, { contents: Uint8Array.from(measured), radioModel: modelId });
+    expect([...encodedNew.contents.subarray(0x1120, 0x112c)]).toEqual(position);
+    expect(encodedNew.contents[0x112c]).toBe(0x0b);
+    expect(Buffer.from(encodedNew.contents.subarray(0x112e, 0x1136)).toString('ascii')).toBe('TEST\0\0\0\0');
+
+    measured[0x112c] = 0xa5;
+    const decodedHi = codec.decode({ contents: measured, radioModel: modelId });
+    const roundTrip = codec.encode(decodedHi, { contents: Uint8Array.from(measured), radioModel: modelId });
+    expect(roundTrip.contents[0x112c]).toBe(0xa5);
+
+    const gpsScalars: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
+      { offset: 0x1100, raw: 0, structId: 'builtInGps', field: 'enabled', expected: 'false' },
+      { offset: 0x1100, raw: 1, structId: 'builtInGps', field: 'enabled', expected: 'true' },
+      { offset: 0x1101, raw: 0, structId: 'positionAmbiguity', field: 'mode', expected: 'Off' },
+      { offset: 0x1101, raw: 1, structId: 'positionAmbiguity', field: 'mode', expected: '1-Digit' },
+      { offset: 0x1101, raw: 2, structId: 'positionAmbiguity', field: 'mode', expected: '2-Digit' },
+      { offset: 0x1101, raw: 3, structId: 'positionAmbiguity', field: 'mode', expected: '3-Digit' },
+      { offset: 0x1101, raw: 4, structId: 'positionAmbiguity', field: 'mode', expected: '4-Digit' },
+      { offset: 0x1103, raw: 0, structId: 'gpsBatterySaver', field: 'saver', expected: 'Off' },
+      { offset: 0x1103, raw: 1, structId: 'gpsBatterySaver', field: 'saver', expected: '1 min' },
+      { offset: 0x1103, raw: 2, structId: 'gpsBatterySaver', field: 'saver', expected: '2 min' },
+      { offset: 0x1103, raw: 3, structId: 'gpsBatterySaver', field: 'saver', expected: '4 min' },
+      { offset: 0x1103, raw: 4, structId: 'gpsBatterySaver', field: 'saver', expected: '8 min' },
+      { offset: 0x1103, raw: 5, structId: 'gpsBatterySaver', field: 'saver', expected: 'Auto' },
+      { offset: 0x11c0, raw: 0, structId: 'myPosition', field: 'source', expected: 'My Position 1' },
+      { offset: 0x11c0, raw: 1, structId: 'myPosition', field: 'source', expected: 'My Position 2' },
+      { offset: 0x11c0, raw: 2, structId: 'myPosition', field: 'source', expected: 'My Position 3' },
+      { offset: 0x11c0, raw: 3, structId: 'myPosition', field: 'source', expected: 'My Position 4' },
+      { offset: 0x11c0, raw: 4, structId: 'myPosition', field: 'source', expected: 'My Position 5' },
+      { offset: 0x11c0, raw: 5, structId: 'myPosition', field: 'source', expected: 'GPS' },
+      { offset: 0x1106, raw: 0, structId: 'trackLog', field: 'enabled', expected: 'false' },
+      { offset: 0x1106, raw: 1, structId: 'trackLog', field: 'enabled', expected: 'true' },
+      { offset: 0x1108, raw: 0, structId: 'trackLogRecordMethod', field: 'method', expected: 'Time' },
+      { offset: 0x1108, raw: 1, structId: 'trackLogRecordMethod', field: 'method', expected: 'Distance' },
+      { offset: 0x1108, raw: 2, structId: 'trackLogRecordMethod', field: 'method', expected: 'Beacon' },
+    ];
+
+    for (const sample of gpsScalars) {
+      contents[sample.offset] = sample.raw;
+      const settings = asRecord(codec.decode({ contents, radioModel: modelId }).settings);
+      expect(String(asRecord(settings[sample.structId])[sample.field])).toBe(sample.expected);
+    }
+
+    expect(asRecord(asRecord(codec.decode({ contents, radioModel: modelId }).settings).gpsSentence)).toMatchObject({
+      gpgga: true,
+      gpgll: false,
+      gpgsa: false,
+      gpgsv: false,
+      gprmc: true,
+      gpvtg: false,
+    });
+
+    contents[0x1105] = 0xd1;
+    const withReserved = codec.decode({ contents, radioModel: modelId });
+    expect(codec.encode(withReserved, { contents: Uint8Array.from(contents), radioModel: modelId }).contents[0x1105]).toBe(0xd1);
+    const gllOn = codec.encode(
+      {
+        ...withReserved,
+        settings: {
+          ...withReserved.settings,
+          gpsSentence: {
+            ...asRecord(withReserved.settings.gpsSentence),
+            gpgll: true,
+          },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(gllOn.contents[0x1105]).toBe(0xd3);
+
+  // Record-level reserved bytes and post-name filler stay unmapped on encode.
+    contents[0x1122] = 0x5a;
+    contents[0x1123] = 0x5a;
+    contents[0x112d] = 0x5a;
+    const beforeHoles = Uint8Array.from(contents);
+    const renamed = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          myPosition1: {
+            ...asRecord(codec.decode({ contents, radioModel: modelId }).settings.myPosition1),
+            name: 'ALTNAME',
+          },
+        },
+      },
+      { contents: beforeHoles, radioModel: modelId },
+    );
+    expect(renamed.contents[0x1122]).toBe(0x5a);
+    expect(renamed.contents[0x1123]).toBe(0x5a);
+    expect(renamed.contents[0x112d]).toBe(0x5a);
+    for (const offset of [0x1136, 0x1137, 0x1138, 0x1139, 0x113a, 0x113b, 0x113c, 0x113d, 0x113e, 0x113f] as const) {
+      expect(renamed.contents[offset]).toBe(0xff);
+    }
+
+    contents[0x1110] = 0x02;
+    contents[0x1111] = 0x00;
+    const interval2 = codec.decode({ contents, radioModel: modelId });
+    expect(codec.encode(interval2, { contents: Uint8Array.from(contents), radioModel: modelId }).contents.subarray(0x1110, 0x1112)).toEqual(
+      Uint8Array.from([0x02, 0x00]),
+    );
+    contents[0x1110] = 0xf1;
+    contents[0x1111] = 0x03;
+    const interval1009 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(interval1009.settings).trackLogInterval).seconds).toBe(1009);
+    expect(codec.encode(interval1009, { contents: Uint8Array.from(contents), radioModel: modelId }).contents.subarray(0x1110, 0x1112)).toEqual(
+      Uint8Array.from([0xf1, 0x03]),
+    );
+    contents[0x1110] = 0x08;
+    contents[0x1111] = 0x07;
+    const interval1800 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(interval1800.settings).trackLogInterval).seconds).toBe(1800);
+    expect(codec.encode(interval1800, { contents: Uint8Array.from(contents), radioModel: modelId }).contents.subarray(0x1110, 0x1112)).toEqual(
+      Uint8Array.from([0x08, 0x07]),
+    );
+
+    contents[0x1112] = 0xf4;
+    contents[0x1113] = 0x01;
+    const distance500 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(distance500.settings).trackLogDistance).hundredths).toBe(500);
+    expect(codec.encode(distance500, { contents: Uint8Array.from(contents), radioModel: modelId }).contents.subarray(0x1112, 0x1114)).toEqual(
+      Uint8Array.from([0xf4, 0x01]),
+    );
+    contents[0x1112] = 0xe7;
+    contents[0x1113] = 0x03;
+    const distance999 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(distance999.settings).trackLogDistance).hundredths).toBe(999);
+    expect(codec.encode(distance999, { contents: Uint8Array.from(contents), radioModel: modelId }).contents.subarray(0x1112, 0x1114)).toEqual(
+      Uint8Array.from([0xe7, 0x03]),
+    );
+
+    for (const base of [0x1140, 0x1160, 0x1180, 0x11a0]) {
+      contents.fill(0, base, base + 0x16);
+      contents[base + 0x0c] = 0x0b;
+    }
+    const strideRoundTrip = codec.encode(codec.decode({ contents, radioModel: modelId }), { contents: Uint8Array.from(contents), radioModel: modelId });
+    for (const base of [0x1140, 0x1160, 0x1180, 0x11a0]) {
+      expect(strideRoundTrip.contents[base + 0x0c]).toBe(0x0b);
+    }
+
+    const gapOffsets = [0x1102, 0x1104, 0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f] as const;
+    for (const gap of gapOffsets) {
+      contents[gap] = 0xa5;
+    }
+    const gapBase = Uint8Array.from(contents);
+    const builtInOn = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          builtInGps: { enabled: true },
+        },
+      },
+      { contents: gapBase, radioModel: modelId },
+    );
+    expect(builtInOn.contents[0x1100]).toBe(1);
+    for (const gap of gapOffsets) {
+      expect(builtInOn.contents[gap], `gap 0x${gap.toString(16)}`).toBe(0xa5);
+    }
+    for (const gap of [0x1114, 0x1115, 0x1116, 0x1117, 0x1118] as const) {
+      expect(
+        codec.encode(codec.decode({ contents, radioModel: modelId }), { contents: Uint8Array.from(contents), radioModel: modelId }).contents[gap],
+      ).toBe(0xa5);
     }
   });
 });

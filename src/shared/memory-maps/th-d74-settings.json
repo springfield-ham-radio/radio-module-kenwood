@@ -1,5 +1,5 @@
 {
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -65,6 +65,23 @@
         {
           "id": "voice-message",
           "label": "Voice Message"
+        }
+      ]
+    },
+    {
+      "id": "gps",
+      "label": "GPS",
+      "icon": "i-lucide-locate",
+      "groups": [
+        {
+          "id": "basic-settings",
+          "label": "Basic Settings",
+          "description": "Menus 400, 401 (in-use source and five records), 402, 404, and 406 from the 29 Nov 2026 sessions A–C. Menu 403 Operating Mode, 405 PC Output, and $GPZDA are not mapped. My Position records are at 0x1120, 0x1140, 0x1160, 0x1180, and 0x11A0. The 32-byte stride is inferred from five identical factory records and the in-use selector at 0x11C0; only record 1 was edited. Bytes 0x1102, 0x1104, 0x1107, record +0x02-+0x03, +0x0D, and the 0xFF filler after each name stay unmapped."
+        },
+        {
+          "id": "track-log",
+          "label": "Track Log",
+          "description": "Menus 410, 412, 413, and 414 from the 29 Nov 2026 session A capture. Menu 411 Clear Track Log is an action and is not mapped. Interval at 0x1110 is a little-endian uint16 of raw seconds. Distance at 0x1112 is a little-endian uint16 in hundredths of the Menu 970 unit. The 0xFF filler at 0x1109–0x110F and after 0x1113 stays unmapped."
         }
       ]
     },
@@ -1969,6 +1986,2341 @@
             "section": "Audio File",
             "sectionOrder": 3,
             "order": 31100
+          }
+        }
+      ]
+    },
+    {
+      "id": "builtInGps",
+      "seek": "0x1100",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Built-in GPS",
+            "widget": "switch",
+            "menu": {
+              "number": 400,
+              "code": "Built-in GPS"
+            },
+            "description": "Turns the built-in GPS receiver on or off. Measured on the radio: 0 is Off and 1 is On.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40000
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition",
+      "seek": "0x11C0",
+      "fields": [
+        {
+          "id": "source",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "My Position 1",
+              "My Position 2",
+              "My Position 3",
+              "My Position 4",
+              "My Position 5",
+              "GPS"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "My Position",
+            "widget": "select",
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "description": "Which position source is in use. The stored byte is not the manual's printed order (GPS first). Measured on the radio: 0 is My Position 1, 4 is My Position 5, and 5 is GPS. 1 My Position 2, 2 My Position 3, and 3 My Position 4 follow that order and were not measured on their own.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40100
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition1",
+      "seek": "0x1120",
+      "fields": [
+        {
+          "id": "altitudeMeters",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Altitude",
+            "widget": "integer",
+            "order": 40120,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "description": "Stored altitude in meters as a little-endian uint16, even when Menu 971 is set to feet. Measured on My Position 1: 102 ft displayed stored as 0x001F (31 m), and 1001 ft displayed stored as 0x0131 (305 m, which is 1000.7 ft). Bytes at +0x02 and +0x03 stayed 0 and are not mapped."
+          }
+        },
+        {
+          "id": "_altitudePad",
+          "type": "u16",
+          "reserved": true
+        },
+        {
+          "id": "latitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Degrees",
+            "widget": "integer",
+            "order": 40104,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "My Position latitude degrees. Measured on the radio: 30 is stored as 0x1E."
+          }
+        },
+        {
+          "id": "latitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Minutes",
+            "widget": "integer",
+            "order": 40105,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Whole minutes of My Position latitude. Measured on the radio: 12 is stored as 0x0C."
+          }
+        },
+        {
+          "id": "latitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Fraction",
+            "widget": "integer",
+            "order": 40106,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Fractional minutes of My Position latitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x0D48 is 3400, which is 0.34 minute."
+          }
+        },
+        {
+          "id": "longitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Degrees",
+            "widget": "integer",
+            "order": 40108,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "My Position longitude degrees. Measured on the radio: 97 is stored as 0x61."
+          }
+        },
+        {
+          "id": "longitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Minutes",
+            "widget": "integer",
+            "order": 40109,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Whole minutes of My Position longitude. Measured on the radio: 56 is stored as 0x38."
+          }
+        },
+        {
+          "id": "longitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Fraction",
+            "widget": "integer",
+            "order": 40110,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Fractional minutes of My Position longitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x1E78 is 7800, which is 0.78 minute."
+          }
+        },
+        {
+          "id": "_hemisphereHi",
+          "type": "bits",
+          "width": 4,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          }
+        },
+        {
+          "id": "longitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "E",
+              "W"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Hemisphere",
+            "widget": "select",
+            "order": 40111,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "East or west longitude. Bit 0x08 (1 = W, 0 = E). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N/W) became 0x0F when set to S, then 0x07 when set to E. Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "latitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "N",
+              "S"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Hemisphere",
+            "widget": "select",
+            "order": 40107,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "composite": {
+              "id": "mypos1-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "North or south latitude. Bit 0x04 (1 = S, 0 = N). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N) became 0x0F (S). Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "_hemisphereLo",
+          "type": "bits",
+          "width": 2,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 3
+          }
+        },
+        {
+          "id": "_unknown0d",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 8,
+            "pad": 0
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Name",
+            "widget": "text",
+            "order": 40101,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 1,
+              "label": "My Position 1"
+            },
+            "description": "My Position name, up to 8 characters. Edited text is NUL-padded. Empty storage is 8 zero bytes. Measured on My Position 1: TEST is 54 45 53 54 plus four NULs. The 10 bytes after the name are 0xFF filler and are not mapped."
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition2",
+      "seek": "0x1140",
+      "fields": [
+        {
+          "id": "altitudeMeters",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Altitude",
+            "widget": "integer",
+            "order": 40120,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "description": "Stored altitude in meters as a little-endian uint16, even when Menu 971 is set to feet. Measured on My Position 1: 102 ft displayed stored as 0x001F (31 m), and 1001 ft displayed stored as 0x0131 (305 m, which is 1000.7 ft). Bytes at +0x02 and +0x03 stayed 0 and are not mapped."
+          }
+        },
+        {
+          "id": "_altitudePad",
+          "type": "u16",
+          "reserved": true
+        },
+        {
+          "id": "latitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Degrees",
+            "widget": "integer",
+            "order": 40104,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "My Position latitude degrees. Measured on the radio: 30 is stored as 0x1E."
+          }
+        },
+        {
+          "id": "latitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Minutes",
+            "widget": "integer",
+            "order": 40105,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Whole minutes of My Position latitude. Measured on the radio: 12 is stored as 0x0C."
+          }
+        },
+        {
+          "id": "latitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Fraction",
+            "widget": "integer",
+            "order": 40106,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Fractional minutes of My Position latitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x0D48 is 3400, which is 0.34 minute."
+          }
+        },
+        {
+          "id": "longitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Degrees",
+            "widget": "integer",
+            "order": 40108,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "My Position longitude degrees. Measured on the radio: 97 is stored as 0x61."
+          }
+        },
+        {
+          "id": "longitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Minutes",
+            "widget": "integer",
+            "order": 40109,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Whole minutes of My Position longitude. Measured on the radio: 56 is stored as 0x38."
+          }
+        },
+        {
+          "id": "longitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Fraction",
+            "widget": "integer",
+            "order": 40110,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Fractional minutes of My Position longitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x1E78 is 7800, which is 0.78 minute."
+          }
+        },
+        {
+          "id": "_hemisphereHi",
+          "type": "bits",
+          "width": 4,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          }
+        },
+        {
+          "id": "longitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "E",
+              "W"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Hemisphere",
+            "widget": "select",
+            "order": 40111,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "East or west longitude. Bit 0x08 (1 = W, 0 = E). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N/W) became 0x0F when set to S, then 0x07 when set to E. Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "latitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "N",
+              "S"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Hemisphere",
+            "widget": "select",
+            "order": 40107,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "composite": {
+              "id": "mypos2-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "North or south latitude. Bit 0x04 (1 = S, 0 = N). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N) became 0x0F (S). Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "_hemisphereLo",
+          "type": "bits",
+          "width": 2,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 3
+          }
+        },
+        {
+          "id": "_unknown0d",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 8,
+            "pad": 0
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Name",
+            "widget": "text",
+            "order": 40101,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 2,
+              "label": "My Position 2"
+            },
+            "description": "My Position name, up to 8 characters. Edited text is NUL-padded. Empty storage is 8 zero bytes. Measured on My Position 1: TEST is 54 45 53 54 plus four NULs. The 10 bytes after the name are 0xFF filler and are not mapped."
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition3",
+      "seek": "0x1160",
+      "fields": [
+        {
+          "id": "altitudeMeters",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Altitude",
+            "widget": "integer",
+            "order": 40120,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "description": "Stored altitude in meters as a little-endian uint16, even when Menu 971 is set to feet. Measured on My Position 1: 102 ft displayed stored as 0x001F (31 m), and 1001 ft displayed stored as 0x0131 (305 m, which is 1000.7 ft). Bytes at +0x02 and +0x03 stayed 0 and are not mapped."
+          }
+        },
+        {
+          "id": "_altitudePad",
+          "type": "u16",
+          "reserved": true
+        },
+        {
+          "id": "latitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Degrees",
+            "widget": "integer",
+            "order": 40104,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "My Position latitude degrees. Measured on the radio: 30 is stored as 0x1E."
+          }
+        },
+        {
+          "id": "latitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Minutes",
+            "widget": "integer",
+            "order": 40105,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Whole minutes of My Position latitude. Measured on the radio: 12 is stored as 0x0C."
+          }
+        },
+        {
+          "id": "latitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Fraction",
+            "widget": "integer",
+            "order": 40106,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Fractional minutes of My Position latitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x0D48 is 3400, which is 0.34 minute."
+          }
+        },
+        {
+          "id": "longitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Degrees",
+            "widget": "integer",
+            "order": 40108,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "My Position longitude degrees. Measured on the radio: 97 is stored as 0x61."
+          }
+        },
+        {
+          "id": "longitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Minutes",
+            "widget": "integer",
+            "order": 40109,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Whole minutes of My Position longitude. Measured on the radio: 56 is stored as 0x38."
+          }
+        },
+        {
+          "id": "longitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Fraction",
+            "widget": "integer",
+            "order": 40110,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Fractional minutes of My Position longitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x1E78 is 7800, which is 0.78 minute."
+          }
+        },
+        {
+          "id": "_hemisphereHi",
+          "type": "bits",
+          "width": 4,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          }
+        },
+        {
+          "id": "longitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "E",
+              "W"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Hemisphere",
+            "widget": "select",
+            "order": 40111,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "East or west longitude. Bit 0x08 (1 = W, 0 = E). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N/W) became 0x0F when set to S, then 0x07 when set to E. Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "latitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "N",
+              "S"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Hemisphere",
+            "widget": "select",
+            "order": 40107,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "composite": {
+              "id": "mypos3-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "North or south latitude. Bit 0x04 (1 = S, 0 = N). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N) became 0x0F (S). Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "_hemisphereLo",
+          "type": "bits",
+          "width": 2,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 3
+          }
+        },
+        {
+          "id": "_unknown0d",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 8,
+            "pad": 0
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Name",
+            "widget": "text",
+            "order": 40101,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 3,
+              "label": "My Position 3"
+            },
+            "description": "My Position name, up to 8 characters. Edited text is NUL-padded. Empty storage is 8 zero bytes. Measured on My Position 1: TEST is 54 45 53 54 plus four NULs. The 10 bytes after the name are 0xFF filler and are not mapped."
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition4",
+      "seek": "0x1180",
+      "fields": [
+        {
+          "id": "altitudeMeters",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Altitude",
+            "widget": "integer",
+            "order": 40120,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "description": "Stored altitude in meters as a little-endian uint16, even when Menu 971 is set to feet. Measured on My Position 1: 102 ft displayed stored as 0x001F (31 m), and 1001 ft displayed stored as 0x0131 (305 m, which is 1000.7 ft). Bytes at +0x02 and +0x03 stayed 0 and are not mapped."
+          }
+        },
+        {
+          "id": "_altitudePad",
+          "type": "u16",
+          "reserved": true
+        },
+        {
+          "id": "latitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Degrees",
+            "widget": "integer",
+            "order": 40104,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "My Position latitude degrees. Measured on the radio: 30 is stored as 0x1E."
+          }
+        },
+        {
+          "id": "latitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Minutes",
+            "widget": "integer",
+            "order": 40105,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Whole minutes of My Position latitude. Measured on the radio: 12 is stored as 0x0C."
+          }
+        },
+        {
+          "id": "latitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Fraction",
+            "widget": "integer",
+            "order": 40106,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Fractional minutes of My Position latitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x0D48 is 3400, which is 0.34 minute."
+          }
+        },
+        {
+          "id": "longitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Degrees",
+            "widget": "integer",
+            "order": 40108,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "My Position longitude degrees. Measured on the radio: 97 is stored as 0x61."
+          }
+        },
+        {
+          "id": "longitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Minutes",
+            "widget": "integer",
+            "order": 40109,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Whole minutes of My Position longitude. Measured on the radio: 56 is stored as 0x38."
+          }
+        },
+        {
+          "id": "longitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Fraction",
+            "widget": "integer",
+            "order": 40110,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Fractional minutes of My Position longitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x1E78 is 7800, which is 0.78 minute."
+          }
+        },
+        {
+          "id": "_hemisphereHi",
+          "type": "bits",
+          "width": 4,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          }
+        },
+        {
+          "id": "longitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "E",
+              "W"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Hemisphere",
+            "widget": "select",
+            "order": 40111,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "East or west longitude. Bit 0x08 (1 = W, 0 = E). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N/W) became 0x0F when set to S, then 0x07 when set to E. Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "latitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "N",
+              "S"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Hemisphere",
+            "widget": "select",
+            "order": 40107,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "composite": {
+              "id": "mypos4-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "North or south latitude. Bit 0x04 (1 = S, 0 = N). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N) became 0x0F (S). Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "_hemisphereLo",
+          "type": "bits",
+          "width": 2,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 3
+          }
+        },
+        {
+          "id": "_unknown0d",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 8,
+            "pad": 0
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Name",
+            "widget": "text",
+            "order": 40101,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 4,
+              "label": "My Position 4"
+            },
+            "description": "My Position name, up to 8 characters. Edited text is NUL-padded. Empty storage is 8 zero bytes. Measured on My Position 1: TEST is 54 45 53 54 plus four NULs. The 10 bytes after the name are 0xFF filler and are not mapped."
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "myPosition5",
+      "seek": "0x11A0",
+      "fields": [
+        {
+          "id": "altitudeMeters",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Altitude",
+            "widget": "integer",
+            "order": 40120,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "description": "Stored altitude in meters as a little-endian uint16, even when Menu 971 is set to feet. Measured on My Position 1: 102 ft displayed stored as 0x001F (31 m), and 1001 ft displayed stored as 0x0131 (305 m, which is 1000.7 ft). Bytes at +0x02 and +0x03 stayed 0 and are not mapped."
+          }
+        },
+        {
+          "id": "_altitudePad",
+          "type": "u16",
+          "reserved": true
+        },
+        {
+          "id": "latitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Degrees",
+            "widget": "integer",
+            "order": 40104,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "My Position latitude degrees. Measured on the radio: 30 is stored as 0x1E."
+          }
+        },
+        {
+          "id": "latitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Minutes",
+            "widget": "integer",
+            "order": 40105,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Whole minutes of My Position latitude. Measured on the radio: 12 is stored as 0x0C."
+          }
+        },
+        {
+          "id": "latitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Fraction",
+            "widget": "integer",
+            "order": 40106,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "Fractional minutes of My Position latitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x0D48 is 3400, which is 0.34 minute."
+          }
+        },
+        {
+          "id": "longitudeDegrees",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Degrees",
+            "widget": "integer",
+            "order": 40108,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "degrees",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "My Position longitude degrees. Measured on the radio: 97 is stored as 0x61."
+          }
+        },
+        {
+          "id": "longitudeMinutes",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Minutes",
+            "widget": "integer",
+            "order": 40109,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "minutes",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Whole minutes of My Position longitude. Measured on the radio: 56 is stored as 0x38."
+          }
+        },
+        {
+          "id": "longitudeFraction",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 65535
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Fraction",
+            "widget": "integer",
+            "order": 40110,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "fraction",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "Fractional minutes of My Position longitude, in 1/10000 minute, stored as a little-endian uint16. Measured 0x1E78 is 7800, which is 0.78 minute."
+          }
+        },
+        {
+          "id": "_hemisphereHi",
+          "type": "bits",
+          "width": 4,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 15
+          }
+        },
+        {
+          "id": "longitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "E",
+              "W"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Longitude Hemisphere",
+            "widget": "select",
+            "order": 40111,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lon",
+              "kind": "coordinate",
+              "axis": "lon",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Longitude"
+            },
+            "description": "East or west longitude. Bit 0x08 (1 = W, 0 = E). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N/W) became 0x0F when set to S, then 0x07 when set to E. Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "latitudeHemisphere",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "enum",
+            "values": [
+              "N",
+              "S"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Latitude Hemisphere",
+            "widget": "select",
+            "order": 40107,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "composite": {
+              "id": "mypos5-lat",
+              "kind": "coordinate",
+              "axis": "lat",
+              "part": "hemisphere",
+              "fractionScale": 10000,
+              "label": "Latitude"
+            },
+            "description": "North or south latitude. Bit 0x04 (1 = S, 0 = N). Measured on My Position 1, Nov 29, 2026: factory 0x0B (N) became 0x0F (S). Bits 0x03 and 0xF0 stay as they were."
+          }
+        },
+        {
+          "id": "_hemisphereLo",
+          "type": "bits",
+          "width": 2,
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 3
+          }
+        },
+        {
+          "id": "_unknown0d",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 8,
+            "pad": 0
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Name",
+            "widget": "text",
+            "order": 40101,
+            "menu": {
+              "number": 401,
+              "code": "My Position"
+            },
+            "section": "GPS",
+            "sectionOrder": 4,
+            "record": {
+              "id": "gps-my-position",
+              "index": 5,
+              "label": "My Position 5"
+            },
+            "description": "My Position name, up to 8 characters. Edited text is NUL-padded. Empty storage is 8 zero bytes. Measured on My Position 1: TEST is 54 45 53 54 plus four NULs. The 10 bytes after the name are 0xFF filler and are not mapped."
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "positionAmbiguity",
+      "seek": "0x1101",
+      "fields": [
+        {
+          "id": "mode",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "1-Digit",
+              "2-Digit",
+              "3-Digit",
+              "4-Digit"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Position Ambiguity",
+            "widget": "select",
+            "menu": {
+              "number": 402,
+              "code": "Position Ambiguity"
+            },
+            "description": "How many trailing digits of latitude and longitude are hidden in transmitted position packets. Measured on the radio: 0 is Off, 1 is 1-Digit, and 4 is 4-Digit. 2 is 2-Digit and 3 is 3-Digit; those two follow that order and were not measured on their own.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40200
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "gpsBatterySaver",
+      "seek": "0x1103",
+      "fields": [
+        {
+          "id": "saver",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "1 min",
+              "2 min",
+              "4 min",
+              "8 min",
+              "Auto"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Battery Saver",
+            "widget": "select",
+            "menu": {
+              "number": 404,
+              "code": "Battery Saver"
+            },
+            "description": "GPS battery saver (GPS Save). Measured on the radio: 0 is Off, 1 is 1 min, and 5 is Auto (the default). 2 is 2 min, 3 is 4 min, and 4 is 8 min; those three follow that order and were not measured on their own.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40400
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "gpsSentence",
+      "seek": "0x1105",
+      "fields": [
+        {
+          "id": "_reserved",
+          "type": "bits",
+          "width": 2,
+          "reserved": true
+        },
+        {
+          "id": "gpvtg",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPVTG",
+            "widget": "switch",
+            "order": 40606,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPVTG sentence in GPS PC output. Bit 5 (0x20). Measured on the radio. Bits 6 and 7 stay as they were. The factory default byte is 0x11 ($GPGGA and $GPRMC).",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        },
+        {
+          "id": "gprmc",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPRMC",
+            "widget": "switch",
+            "order": 40605,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPRMC sentence in GPS PC output. Bit 4 (0x10). Measured on the radio. The factory default has this bit on. Bits 6 and 7 stay as they were.",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        },
+        {
+          "id": "gpgsv",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPGSV",
+            "widget": "switch",
+            "order": 40604,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPGSV sentence in GPS PC output. Bit 3 (0x08). Measured on the radio. Bits 6 and 7 stay as they were.",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        },
+        {
+          "id": "gpgsa",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPGSA",
+            "widget": "switch",
+            "order": 40603,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPGSA sentence in GPS PC output. Bit 2 (0x04). Measured on the radio. Bits 6 and 7 stay as they were.",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        },
+        {
+          "id": "gpgll",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPGLL",
+            "widget": "switch",
+            "order": 40602,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPGLL sentence in GPS PC output. Bit 1 (0x02). Measured on the radio. Bits 6 and 7 stay as they were.",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        },
+        {
+          "id": "gpgga",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "$GPGGA",
+            "widget": "switch",
+            "order": 40601,
+            "menu": {
+              "number": 406,
+              "code": "Sentence"
+            },
+            "description": "Includes the $GPGGA sentence in GPS PC output. Bit 0 (0x01). Measured on the radio. The factory default has this bit on. Bits 6 and 7 stay as they were.",
+            "section": "GPS",
+            "sectionOrder": 4
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "trackLog",
+      "seek": "0x1106",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "track-log",
+            "label": "Track Log",
+            "widget": "switch",
+            "menu": {
+              "number": 410,
+              "code": "Track Log"
+            },
+            "description": "Turns track-log recording to the microSD card on or off. Measured on the radio: 0 is Off and 1 is On. The manual says turning Track Log on also turns Built-in GPS on if it was off.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 41000
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "trackLogRecordMethod",
+      "seek": "0x1108",
+      "fields": [
+        {
+          "id": "method",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Time",
+              "Distance",
+              "Beacon"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "track-log",
+            "label": "Record Method",
+            "widget": "select",
+            "menu": {
+              "number": 412,
+              "code": "Record Method"
+            },
+            "description": "How the track log chooses when to save a point. Measured on the radio: 0 is Time, 1 is Distance, and 2 is Beacon.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 41200
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "trackLogInterval",
+      "seek": "0x1110",
+      "fields": [
+        {
+          "id": "seconds",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 2,
+            "max": 1800
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "track-log",
+            "label": "Interval",
+            "widget": "integer",
+            "menu": {
+              "number": 413,
+              "code": "Interval"
+            },
+            "description": "Track-log interval when Record Method is Time, in seconds. The radio stores the count itself as a little-endian uint16 from 2 through 1800. Measured on the radio: 2 is 0x0002, 10 is 0x000A (the default), and 1009 is 0x03F1. 1800 follows that count and was not measured on its own.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 41300
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "trackLogDistance",
+      "seek": "0x1112",
+      "fields": [
+        {
+          "id": "hundredths",
+          "type": "u16",
+          "value": {
+            "kind": "integer",
+            "min": 1,
+            "max": 999
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "track-log",
+            "label": "Distance",
+            "widget": "integer",
+            "menu": {
+              "number": 414,
+              "code": "Distance"
+            },
+            "description": "Track-log distance when Record Method is Distance. The radio shows 0.01 through 9.99 in the Menu 970 unit (mile, km, or nm) and stores hundredths as a little-endian uint16 (1 through 999). Measured on the radio: 0.01 is 0x0001 (the default), 5.00 is 0x01F4, and 9.99 is 0x03E7.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 41400
           }
         }
       ]

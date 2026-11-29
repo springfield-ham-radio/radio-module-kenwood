@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.35.0');
+    expect(radioConfig.version).toBe('1.36.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -353,6 +353,14 @@ describe('Kenwood TH-D74 module', () => {
       contents[offset] = offset === 0x1a03 ? 0x19 : 0;
     }
     contents.fill(0, 0x1a61, 0x1a61 + 100);
+    for (const offset of [0x1100, 0x1101, 0x1103, 0x1106, 0x1108, 0x1110, 0x1112, 0x11c0]) {
+      contents[offset] = 0;
+    }
+    contents[0x1105] = 0x11;
+    for (const base of [0x1120, 0x1140, 0x1160, 0x1180, 0x11a0]) {
+      contents.fill(0, base, base + 0x16);
+      contents[base + 0x0c] = 0x0b;
+    }
 
     const original = Uint8Array.from(contents);
     const decoded = codec.decode({ contents, radioModel: modelId });
