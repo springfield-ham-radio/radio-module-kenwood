@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.34.0');
+    expect(radioConfig.version).toBe('1.35.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -296,13 +296,20 @@ describe('Kenwood TH-D74 module', () => {
     contents[0x1030] = 0;
     contents[0x1032] = 1;
     contents[0x1060] = 3;
+    contents[0x1061] = 0x0a;
     contents[0x1062] = 0x02;
+    contents[0x1063] = 0;
+    contents[0x1067] = 0;
     contents[0x1071] = 1;
+    contents[0x1072] = 4;
     contents[0x1076] = 5;
     contents[0x1077] = 2;
     contents[0x107f] = 0x03;
     contents[0x1085] = 1;
     contents[0x1088] = 0x02;
+    contents[0x1089] = 0;
+    contents[0x108a] = 0;
+    contents[0x108b] = 0;
     writeAscii(contents, 0x10c0, 'HELLO !!', 16, 0);
     writeAscii(contents, 0x1200, 'W1AW', 6, 0);
     writeAscii(contents, 0x1206, '-7', 3, 0);
@@ -384,12 +391,19 @@ describe('Kenwood TH-D74 module', () => {
     expect(asRecord(settings.recallMethod).method).toBe('All Bands');
     expect(asRecord(settings.txMonitor).monitor).toBe(true);
     expect(asRecord(settings.backlight).control).toBe('Auto (DC-IN)');
+    expect(asRecord(settings.backlightTimer).seconds).toBe(10);
     expect(asRecord(settings.lcdBrightness).brightness).toBe('High');
+    expect(asRecord(settings.singleBandDisplay).display).toBe('Off');
+    expect(asRecord(settings.txRxEq)).toMatchObject({ rxEq: false, txEqFm: false, txEqDv: false });
     expect(asRecord(settings.beep).beep).toBe(true);
+    expect(asRecord(settings.beepVolume).level).toBe('Level 5');
     expect(asRecord(settings.battery)).toMatchObject({ saver: '1.0s', apo: '30min' });
     expect(asRecord(settings.cursorShift).delay).toBe('2.0s');
     expect(asRecord(settings.dtmfKeysLock).locked).toBe(true);
     expect(asRecord(settings.speedDistance).unit).toBe('knots');
+    expect(asRecord(settings.altitudeRain).unit).toBe('feet, inch');
+    expect(asRecord(settings.temperature).unit).toBe('°F');
+    expect(asRecord(settings.latLong).format).toBe("dd°mm.mm'");
     expect(asRecord(settings.powerOnMessage).message).toBe('HELLO !!');
     expect(asRecord(settings.aprsMyCall)).toMatchObject({ callsign: 'W1AW', ssid: '-7' });
     expect(asRecord(settings.aprsDataSpeed).speed).toBe('9600 bps');
@@ -493,13 +507,13 @@ describe('Kenwood TH-D74 module', () => {
       [0x1024, 1],
       [0x1030, 1],
       [0x1032, 1],
-      [0x1060, 1],
-      [0x1062, 1],
-      [0x1071, 1],
+      [0x1060, 4],
+      [0x1067, 1],
+      [0x1071, 2],
       [0x1076, 2],
       [0x107f, 1],
       [0x1085, 1],
-      [0x1088, 1],
+      [0x1088, 4],
       [0x10c0, 16],
       [0x1200, 9],
       [0x120a, 4],
