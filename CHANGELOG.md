@@ -1,3 +1,9 @@
+## [2.27.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.26.0...v2.27.0) (2026-11-29)
+
+### Features
+
+* **th-d74:** map menu 5xx APRS waypoint, message, notification, and network settings ([#70](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/70)) ([2ca03fe](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/2ca03fe23ee16d3c79bf93fdcc6d4225ce6a623c))
+
 ## [2.26.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.25.0...v2.26.0) (2026-11-28)
 
 ### Features
