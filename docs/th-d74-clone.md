@@ -72,7 +72,7 @@ Installing this driver requires HamBench with bundled `@springfield/ham-radio-ap
 
 These are the first radio-wide settings. Bytes outside the fields below are not part of the map. `0x038C` is a read/change counter: it advances on every clone read (TH-D74A diffs Nov 23–24, 2026 saw `0x06` → `0x10` → `0x23`) and on menu edits, so it stays unmapped. The driver config `capture.ignore` lists `0x038C` for HamBench's menu-capture wizard so diffs skip that byte. The operating-state region `0x0300`–`0x03FF` stays unmapped. Menu 103 FM Narrow does not persist across restart or clone read; it appears only live in Band A operating state at `0x0309`, so it is not mapped here. Menu 104 is not mapped because the radio does not persist it. The byte at `0x1010` stays unmapped (it held `0x01` in the Nov 27, 2026 Priority Scan menu capture and is not this menu).
 
-Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is the radio's top-level menu category (`TX/RX`, `Memory`, `Audio File`, `APRS`, `Digital`, `Configuration`). `sectionOrder` is that category's hundred (1 for the 100s, 5 for APRS, 9 for Configuration). `subgroup` is the id of the radio group inside that category (`rx`, `beacon-tx`, `display`). The declared `groups` array uses the same ids, with `label` set to the name the radio shows (`RX`, `Beacon TX Control`, `Display`) and nested groups listed in menu order. The table below still shows the full `Category - Group` path. Memory group names have no menu number and no subgroup. Their section is `Memory` with order 2, so they sit at the top of that page. APRS My Callsign is menu 500 (verified on the radio, October 31, 2026).
+Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is the radio's top-level menu category (`TX/RX`, `Memory`, `Audio File`, `GPS`, `APRS`, `Digital`, `Configuration`). `sectionOrder` is that category's hundred (1 for the 100s, 3 for Audio File, 4 for GPS, 5 for APRS, 9 for Configuration). `subgroup` is the id of the radio group inside that category (`rx`, `beacon-tx`, `display`). The declared `groups` array uses the same ids, with `label` set to the name the radio shows (`RX`, `Beacon TX Control`, `Display`) and nested groups listed in menu order. The table below still shows the full `Category - Group` path. Memory group names have no menu number and no subgroup. Their section is `Memory` with order 2, so they sit at the top of that page. APRS My Callsign is menu 500 (verified on the radio, October 31, 2026).
 
 | Menu | Section | Offset | Storage |
 | --- | --- | --- | --- |
@@ -146,6 +146,16 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 972 Temperature | Configuration - Units | `0x108A` | `0` °F, `1` °C. Both measured |
 | 973 Lat/Long | Configuration - Units | `0x108B` | `0` dd°mm.mm', `1` dd°mm'ss.s". Both measured |
 | 903 Power-on Message | Configuration - Display | `0x10C0` | 16 ASCII. Edited text is NUL-padded. A clone image stored trailing spaces (`0x20`) at `0x10CA`–`0x10CB`; an unchanged write keeps those bytes |
+| 400 Built-in GPS | GPS - Basic Settings | `0x1100` | `0` Off, `1` On |
+| 401 My Position (in use) | GPS - Basic Settings | `0x11C0` | `0`–`4` My Position 1–5, `5` GPS. `1`–`3` inferred. Not the manual's printed order |
+| 401 My Position records | GPS - Basic Settings | `0x1120`, `0x1140`, `0x1160`, `0x1180`, `0x11A0` | Five 32-byte slots. See below |
+| 402 Position Ambiguity | GPS - Basic Settings | `0x1101` | `0` Off, `1` 1-Digit, `4` 4-Digit. `2` and `3` inferred |
+| 404 Battery Saver | GPS - Basic Settings | `0x1103` | `0` Off, `1` 1 min, `5` Auto. `2`/`3`/`4` are 2/4/8 min, inferred |
+| 406 Sentence | GPS - Basic Settings | `0x1105` | Bitfield. Factory `0x11`. See the GPS sentence bit table below |
+| 410 Track Log | GPS - Track Log | `0x1106` | `0` Off, `1` On |
+| 412 Record Method | GPS - Track Log | `0x1108` | `0` Time, `1` Distance, `2` Beacon |
+| 413 Interval | GPS - Track Log | `0x1110` | `u16` LE seconds, 2–1800. Default 10 is `0x000A`. 1800 inferred |
+| 414 Distance | GPS - Track Log | `0x1112` | `u16` LE hundredths of the menu 970 unit, 1–999 |
 | 500 APRS My Callsign | APRS - Basic Settings | `0x1200` | 6 ASCII, NUL-padded |
 | 500 APRS SSID | APRS - Basic Settings | `0x1206` | 3 ASCII, NUL-padded, literal suffix such as `-7` |
 | 501 Icon | APRS - Basic Settings | `0x1367` | 2 ASCII, table character then symbol code. The choice list shows the manual icon name. Radio is `\Y` and RV is `/R`. A code that is not in the list is left unchanged |
@@ -232,7 +242,34 @@ Menu 631 bits, from the manual list $GPGGA, $GPGLL, $GPGSA, $GPGSV, $GPRMC, $GPV
 | 5 | `0x20` | $GPVTG | Assumed |
 | 6–7 | `0xC0` | Reserved | Left unchanged |
 
-Pri priority memory is not mapped in this module. For a possible follow-up, the special index 1100 record sits at `0xF750`, its flags at `0x3130`, and its name at `0x144C0` (outside regular memories 0–999).
+GPS menus **400** through **414** (except **403** Operating Mode, **405** PC Output, **411** Clear Track Log, and **$GPZDA**) were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026**. Each step changed mapped bytes aside from the ignored counter at `0x038C`. Sessions A–C mapped menus 400–406 and 410–414; only My Position record 1 was edited. Records 2–5 use the same layout at `0x1140`, `0x1160`, `0x1180`, and `0x11A0`; the 32-byte stride is inferred from five identical factory records and the in-use selector at `0x11C0`.
+
+Menu 401 My Position is the in-use source at `0x11C0` plus five records starting at `0x1120`. Registration order in EEPROM is My Position 1 through 5 as values `0` through `4`, then GPS as `5`, not the manual's printed order (GPS first). Each record is 32 bytes on a 32-byte stride. Offsets below are relative to each record base. Altitude is a little-endian uint16 in meters at `+0x00`, even when menu 971 shows feet (for example 31 m displays as 102 ft and 305 m as 1001 ft). Bytes at `+0x02` and `+0x03` stay unmapped. Latitude is degrees at `+0x04`, whole minutes at `+0x05`, and fractional minutes at `+0x06`–`+0x07` as a little-endian uint16 in 1/10000 minute. Longitude is degrees at `+0x08`, whole minutes at `+0x09`, and fractional minutes at `+0x0A`–`+0x0B`. The hemisphere byte is at `+0x0C`; see the bit table below. Byte at `+0x0D` stays unmapped. The name is 8 ASCII at `+0x0E`, NUL-padded. Measured record 1: altitude `31 01` = 305 m, latitude `1E 0C 48 0D` = 30° 12.34' N, longitude `61 38 78 1E` = 97° 56.78', hemisphere `0x0B` N/W, name `54 45 53 54` = TEST plus four NULs. Bytes from `+0x16` through `+0x1F` are `0xFF` filler and stay unmapped.
+
+Menu 401 My Position `+0x0C` bits use the same layout as menu 516 object `+0x08`. Record 1 was measured on Nov 29, 2026 while changing hemispheres. Bits `0x03` and `0xF0` stay as they were.
+
+| Mask | Hemisphere |
+| --- | --- |
+| `0x04` | Latitude (0 = N, 1 = S) |
+| `0x08` | Longitude (0 = E, 1 = W) |
+| `0x03` | Unknown. Left unchanged |
+| `0xF0` | Unknown. Left unchanged |
+
+Measured samples on My Position 1: `0x0B` is N/W, `0x0F` is S/W, and `0x07` is S/E.
+
+Menu 406 sentence bits at `0x1105`. All six sentence checkboxes were measured on their own. `$GPZDA` is not part of this byte. Bits 6 and 7 (`0xC0`) stay as they were. Factory default is `0x11` ($GPGGA and $GPRMC).
+
+| Bit | Mask | Sentence |
+| --- | --- | --- |
+| 0 | `0x01` | $GPGGA |
+| 1 | `0x02` | $GPGLL |
+| 2 | `0x04` | $GPGSA |
+| 3 | `0x08` | $GPGSV |
+| 4 | `0x10` | $GPRMC |
+| 5 | `0x20` | $GPVTG |
+| 6–7 | `0xC0` | Reserved. Left unchanged |
+
+Bytes `0x1102`, `0x1104`, `0x1107`, filler at `0x1109`–`0x110F`, and bytes after menu 414 at `0x1113` stay unmapped.
 
 Menu 502 Position Comment is one byte at `0x1222`. `2` In Service and `4` Committed were measured. The other values follow the manual list and were not measured on their own: `0` Off Duty, `1` Enroute, `3` Returning, `5` Special, `6` Priority, `7` through `13` Custom 0 through Custom 6, and `14` Emergency.
 
@@ -303,9 +340,50 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 
 | Menu | Manual name | Manual choices | Why it is not mapped |
 | --- | --- | --- | --- |
+| 103 | FM Narrow | Per manual | Does not persist in the clone image; live in operating state `0x0309` (see above) |
+| 104 | — | Per manual | Does not persist in the clone image |
+| 403 | GPS Operating Mode | Per manual | No measured byte; `0x1102` stays unmapped |
+| 405 | PC Output | Per manual | No measured byte; `0x1104` stays unmapped |
+| 406 | $GPZDA | Per manual | Not part of the menu 406 bitfield at `0x1105` |
+| 411 | Clear Track Log | Per manual | Action; does not persist a setting |
 | 619 | Break Call | Per manual | Volatile; does not persist in the clone image |
 | 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
 | 621 | — | Per-band | Same operating-state window as menu 620 |
+| 946 | — | Per manual | Model-specific; not mapped in this driver |
+| 100 | — | Per manual | No measured clone byte in this repo |
+| 140 | — | Per manual | No measured clone byte in this repo |
+| 203 | — | Per manual | No measured clone byte in this repo |
+| 301 | — | Per manual | No measured clone byte in this repo |
+| 302 | — | Per manual | No measured clone byte in this repo |
+| 312 | — | Per manual | No measured clone byte in this repo |
+| 700 | — | Per manual | No measured clone byte in this repo |
+| 701 | — | Per manual | No measured clone byte in this repo |
+| 710 | — | Per manual | No measured clone byte in this repo |
+| 905 | — | Per manual | No measured clone byte in this repo |
+| 906 | — | Per manual | No measured clone byte in this repo |
+| 910 | — | Per manual | No measured clone byte in this repo |
+| 912 | — | Per manual | No measured clone byte in this repo |
+| 913 | — | Per manual | No measured clone byte in this repo |
+| 916 | — | Per manual | No measured clone byte in this repo |
+| 917 | — | Per manual | No measured clone byte in this repo |
+| 918 | — | Per manual | No measured clone byte in this repo |
+| 930 | — | Per manual | No measured clone byte in this repo |
+| 936 | — | Per manual | No measured clone byte in this repo |
+| 940 | — | Per manual | No measured clone byte in this repo |
+| 941 | — | Per manual | No measured clone byte in this repo |
+| 942 | — | Per manual | No measured clone byte in this repo |
+| 943 | — | Per manual | No measured clone byte in this repo |
+| 944 | — | Per manual | No measured clone byte in this repo |
+| 960 | — | Per manual | No measured clone byte in this repo |
+| 962 | — | Per manual | No measured clone byte in this repo |
+| 963 | — | Per manual | No measured clone byte in this repo |
+| 974 | — | Per manual | No measured clone byte in this repo |
+| 980 | — | Per manual | No measured clone byte in this repo |
+| 981 | — | Per manual | No measured clone byte in this repo |
+| 982 | — | Per manual | No measured clone byte in this repo |
+| 983 | — | Per manual | No measured clone byte in this repo |
+| 984 | — | Per manual | No measured clone byte in this repo |
+| 990 | — | Per manual | No measured clone byte in this repo |
 
 APRS SSID is text, not an enum. An enum would write the list index as one byte. The radio stores the characters of the suffix, hyphen included, so a 6-character callsign and a `-15` SSID still fit menu 500, which allows 9 characters. The 3-byte width is inferred from that limit; a two-digit SSID was not measured.
 
