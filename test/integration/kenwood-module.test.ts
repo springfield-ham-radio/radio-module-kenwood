@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.33.0');
+    expect(radioConfig.version).toBe('1.34.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -245,6 +245,27 @@ describe('Kenwood TH-D74 module', () => {
     contents[0x1027] = 1;
     contents[0x1028] = 1;
     contents[0x1213] = 2;
+    contents[0x1214] = 6;
+    contents[0x1215] = 0;
+    contents[0x1216] = 0;
+    contents[0x1217] = 0xa5;
+    contents[0x1218] = 0x5a;
+    contents[0x1219] = 1;
+    contents[0x121a] = 0;
+    contents[0x121b] = 0;
+    contents[0x1460] = 0;
+    contents.fill(0, 0x1461, 0x1467);
+    contents[0x14b0] = 1;
+    contents[0x14b1] = 0;
+    contents.fill(0, 0x14b2, 0x14e4);
+    contents.fill(0, 0x14f5, 0x14fe);
+    contents.fill(0, 0x1500, 0x1780);
+    contents.fill(0, 0x1800, 0x183b);
+    contents[0x185e] = 0;
+    contents[0x185f] = 1;
+    contents.fill(0, 0x1860, 0x1869);
+    contents[0x1869] = 0;
+    contents[0x186a] = 0;
     contents[0x1361] = 1;
     contents[0x1362] = 1;
     contents[0x1363] = 1;
@@ -484,6 +505,15 @@ describe('Kenwood TH-D74 module', () => {
       [0x120a, 4],
       [0x120f, 1],
       [0x1213, 1],
+      [0x1214, 3],
+      [0x1219, 3],
+      [0x1460, 7],
+      [0x14b0, 2],
+      [0x14b2, 50],
+      [0x14f5, 9],
+      [0x1500, 0x1780 - 0x1500],
+      [0x1800, 59],
+      [0x185e, 13],
       [0x1220, 3],
       [0x122f, 1],
       [0x1230, 43],

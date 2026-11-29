@@ -65,8 +65,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.33.0');
-    expect(memoryMap.version).toBe('1.17.0');
+    expect(version).toBe('1.34.0');
+    expect(memoryMap.version).toBe('1.18.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -89,6 +89,8 @@ describe('TH-D74 menu settings', () => {
         { from: 530, to: 539, section: 'APRS', order: 5, subgroup: 'smartbeaconing', label: 'SmartBeaconing' },
         { from: 540, to: 549, section: 'APRS', order: 5, subgroup: 'waypoint', label: 'Waypoint' },
         { from: 550, to: 559, section: 'APRS', order: 5, subgroup: 'packet-filter', label: 'Packet Filter' },
+        { from: 560, to: 569, section: 'APRS', order: 5, subgroup: 'message', label: 'Message' },
+        { from: 570, to: 579, section: 'APRS', order: 5, subgroup: 'notification', label: 'Notification' },
         { from: 580, to: 589, section: 'APRS', order: 5, subgroup: 'others', label: 'Others' },
         { from: 610, to: 618, section: 'Digital', order: 6, subgroup: 'tx-rx', label: 'TX/RX' },
         { from: 630, to: 632, section: 'Digital', order: 6, subgroup: 'gps-data-tx', label: 'GPS Data TX' },
@@ -189,7 +191,13 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(520)).toBe('APRS / QSY Information');
     expect(seen.get(521)).toBe('APRS / QSY Information');
     expect(seen.get(522)).toBe('APRS / QSY Information');
+    expect(seen.get(541)).toBe('APRS / Waypoint');
     expect(seen.get(551)).toBe('APRS / Packet Filter');
+    expect(seen.get(560)).toBe('APRS / Message');
+    expect(seen.get(570)).toBe('APRS / Notification');
+    expect(seen.get(580)).toBe('APRS / Others');
+    expect(seen.get(581)).toBe('APRS / Others');
+    expect(seen.get(584)).toBe('APRS / Others');
     expect(seen.get(585)).toBe('APRS / Others');
     expect(seen.get(610)).toBe('Digital / TX/RX');
     expect(seen.get(903)).toBe('Configuration / Display');
@@ -204,7 +212,7 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(530)).toBe('APRS / SmartBeaconing');
     expect(seen.get(532)).toBe('APRS / SmartBeaconing');
     expect(seen.get(535)).toBe('APRS / SmartBeaconing');
-    expect(seen.size).toBe(92);
+    expect(seen.size).toBe(110);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -1321,7 +1329,7 @@ describe('TH-D74 menu settings', () => {
     });
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1062, 0x1071, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1220, 0x1221, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1062, 0x1071, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     contents.fill(0, 0x1367, 0x1369);
@@ -1627,6 +1635,221 @@ describe('TH-D74 menu settings', () => {
     expect(edited.contents[0x038c]).toBe(0x5a);
   });
 
+  it('maps APRS menus 541–542 and 560–584 from hardware offsets', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(500480).fill(0xff);
+    contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
+    for (const offset of [
+      0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013,
+      0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028,
+      0x1030, 0x1032, 0x1060, 0x1062, 0x1071, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x120b, 0x120c, 0x120d, 0x120f,
+      0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x1361, 0x1362, 0x1363,
+      0x1364, 0x1365, 0x1366, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f,
+      0x1869, 0x186a,
+    ]) {
+      contents[offset] = 0;
+    }
+    contents.fill(0, 0x1500, 0x1500 + 32);
+    contents.fill(0, 0x1760, 0x1760 + 32);
+    contents.fill(0, 0x183b, 0x183b + 35);
+    contents.fill(0xff, 0x1780, 0x1800);
+    const gapSentinels = new Map<number, number>([
+      [0x14e4, 0xa5],
+      [0x14fe, 0x5a],
+      [0x1467, 0x11],
+      [0x1217, 0xa5],
+      [0x038c, 0x5a],
+    ]);
+    for (const [gap, value] of gapSentinels) {
+      contents[gap] = value;
+    }
+    contents.fill(0xaa, 0x14e5, 0x14f5);
+    contents.fill(0xbb, 0x14ff, 0x1500);
+
+    const userPhrase = memoryMap.structs.find((entry) => entry.id === 'aprsUserPhrase');
+    expect(userPhrase?.seek).toBe('0x1500');
+    expect(userPhrase?.count).toBe(20);
+    expect(userPhrase?.stride).toBe(32);
+
+    const replyMessage = memoryMap.structs.find((entry) => entry.id === 'aprsReplyMessage');
+    expect(replyMessage?.fields[0]?.value).toMatchObject({ kind: 'ascii', length: 50 });
+
+    const network = memoryMap.structs.find((entry) => entry.id === 'aprsNetwork');
+    expect(network?.fields[1]?.value).toMatchObject({ kind: 'ascii', length: 6 });
+
+    const messageGroup = memoryMap.structs.find((entry) => entry.id === 'aprsMessageGroup');
+    expect(messageGroup?.fields[0]?.value).toMatchObject({ kind: 'ascii', length: 59 });
+
+    const vaFreq = memoryMap.structs.find((entry) => entry.id === 'aprsVaFrequency');
+    const vaValues = (vaFreq?.fields[0]?.value as { values?: string[] } | undefined)?.values ?? [];
+    expect(vaValues).toHaveLength(50);
+    expect(vaValues[0]).toBe('67.0 Hz');
+    expect(vaValues[12]).toBe('100.0 Hz');
+    expect(vaValues[49]).toBe('254.1 Hz');
+
+    const measured: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
+      { offset: 0x1214, raw: 6, structId: 'aprsWaypointLength', field: 'length', expected: '6' },
+      { offset: 0x1214, raw: 7, structId: 'aprsWaypointLength', field: 'length', expected: '7' },
+      { offset: 0x1214, raw: 9, structId: 'aprsWaypointLength', field: 'length', expected: '9' },
+      { offset: 0x1215, raw: 0, structId: 'aprsWaypointOutput', field: 'output', expected: 'All' },
+      { offset: 0x1215, raw: 1, structId: 'aprsWaypointOutput', field: 'output', expected: 'Local' },
+      { offset: 0x1215, raw: 2, structId: 'aprsWaypointOutput', field: 'output', expected: 'Filtered' },
+      { offset: 0x14b0, raw: 1, structId: 'aprsAutoReply', field: 'enabled', expected: 'true' },
+      { offset: 0x14b1, raw: 1, structId: 'aprsReplyDelay', field: 'delay', expected: '10 sec' },
+      { offset: 0x14b1, raw: 4, structId: 'aprsReplyDelay', field: 'delay', expected: '60 sec' },
+      { offset: 0x185e, raw: 0, structId: 'aprsRxBeep', field: 'beep', expected: 'All' },
+      { offset: 0x185e, raw: 3, structId: 'aprsRxBeep', field: 'beep', expected: 'Message Only' },
+      { offset: 0x185e, raw: 4, structId: 'aprsRxBeep', field: 'beep', expected: 'Off' },
+      { offset: 0x185f, raw: 1, structId: 'aprsTxBeep', field: 'enabled', expected: 'true' },
+      { offset: 0x1869, raw: 2, structId: 'aprsDisplayArea', field: 'area', expected: 'Entire Always' },
+      { offset: 0x186a, raw: 0, structId: 'aprsInterruptTime', field: 'time', expected: '3 sec' },
+      { offset: 0x186a, raw: 2, structId: 'aprsInterruptTime', field: 'time', expected: '10 sec' },
+      { offset: 0x186a, raw: 6, structId: 'aprsInterruptTime', field: 'time', expected: 'Infinite' },
+      { offset: 0x1219, raw: 1, structId: 'aprsVoice', field: 'enabled', expected: 'true' },
+      { offset: 0x1216, raw: 2, structId: 'aprsPcOutput', field: 'output', expected: 'Waypoints' },
+      { offset: 0x1460, raw: 0, structId: 'aprsNetwork', field: 'type', expected: 'APRS[APK004]' },
+      { offset: 0x121a, raw: 2, structId: 'aprsVoiceAlert', field: 'mode', expected: 'RX Only' },
+      { offset: 0x121b, raw: 12, structId: 'aprsVaFrequency', field: 'frequency', expected: '100.0 Hz' },
+      { offset: 0x121b, raw: 0, structId: 'aprsVaFrequency', field: 'frequency', expected: '67.0 Hz' },
+      { offset: 0x121b, raw: 49, structId: 'aprsVaFrequency', field: 'frequency', expected: '254.1 Hz' },
+    ];
+
+    for (const sample of measured) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field])).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+    }
+
+    const inferred: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
+      { offset: 0x1214, raw: 8, structId: 'aprsWaypointLength', field: 'length', expected: '8' },
+      { offset: 0x185e, raw: 1, structId: 'aprsRxBeep', field: 'beep', expected: 'All New' },
+      { offset: 0x185e, raw: 2, structId: 'aprsRxBeep', field: 'beep', expected: 'Mine' },
+      { offset: 0x14b1, raw: 0, structId: 'aprsReplyDelay', field: 'delay', expected: '0 sec' },
+      { offset: 0x14b1, raw: 2, structId: 'aprsReplyDelay', field: 'delay', expected: '20 sec' },
+      { offset: 0x14b1, raw: 3, structId: 'aprsReplyDelay', field: 'delay', expected: '30 sec' },
+      { offset: 0x186a, raw: 1, structId: 'aprsInterruptTime', field: 'time', expected: '5 sec' },
+      { offset: 0x186a, raw: 3, structId: 'aprsInterruptTime', field: 'time', expected: '20 sec' },
+      { offset: 0x186a, raw: 4, structId: 'aprsInterruptTime', field: 'time', expected: '30 sec' },
+      { offset: 0x186a, raw: 5, structId: 'aprsInterruptTime', field: 'time', expected: '60 sec' },
+      { offset: 0x121b, raw: 25, structId: 'aprsVaFrequency', field: 'frequency', expected: '156.7 Hz' },
+    ];
+
+    for (const sample of inferred) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field])).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+    }
+
+    const emptyPhrases = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(emptyPhrases.settings.aprsUserPhrase)[0]).phrase).toBe('');
+    expect(asRecord(asList(emptyPhrases.settings.aprsUserPhrase)[19]).phrase).toBe('');
+
+    writeAscii(contents, 0x1500, 'HELLO', 32, 0);
+    const shortPhrase = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(shortPhrase.settings.aprsUserPhrase)[0]).phrase).toBe('HELLO');
+    expect([...contents.subarray(0x1505, 0x1520)].every((byte) => byte === 0)).toBe(true);
+
+    const fullPhrase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+    writeAscii(contents, 0x1500, fullPhrase, 32, 0);
+    const fullDecoded = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asList(fullDecoded.settings.aprsUserPhrase)[0]).phrase).toBe(fullPhrase);
+    expect([...contents.subarray(0x1500, 0x1520)].every((byte) => byte !== 0)).toBe(true);
+
+    writeAscii(contents, 0x1500, 'ONE', 32, 0);
+    writeAscii(contents, 0x1760, 'TWENTY', 32, 0);
+    const editPhrase = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          aprsUserPhrase: [{ phrase: 'EDIT1' }, ...asList(codec.decode({ contents, radioModel: modelId }).settings.aprsUserPhrase).slice(1)],
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(Buffer.from(editPhrase.contents.subarray(0x1500, 0x1505)).toString('ascii')).toBe('EDIT1');
+    expect(Buffer.from(editPhrase.contents.subarray(0x1760, 0x1766)).toString('ascii')).toBe('TWENTY');
+    expect([...editPhrase.contents.subarray(0x1780, 0x1800)].every((byte) => byte === 0xff)).toBe(true);
+
+    const fifty = 'X'.repeat(50);
+    writeAscii(contents, 0x14b2, fifty, 50, 0);
+    const msg50 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(msg50.settings).aprsReplyMessage).text).toBe(fifty);
+    expect(contents[0x14e4]).toBe(gapSentinels.get(0x14e4));
+
+    writeAscii(contents, 0x14f5, 'W1AW*', 9, 0);
+    const replyTo = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(replyTo.settings).aprsReplyTo).callsign).toBe('W1AW*');
+    expect(contents[0x14fe]).toBe(gapSentinels.get(0x14fe));
+
+    writeAscii(contents, 0x1461, 'ALTNET', 6, 0);
+    contents[0x1460] = 0;
+    const aprsType = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          aprsNetwork: { type: 'APRS[APK004]', altnetText: 'ALTNET' },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(aprsType.contents[0x1460]).toBe(0);
+    expect(Buffer.from(aprsType.contents.subarray(0x1461, 0x1467)).toString('ascii')).toBe('ALTNET');
+    expect(aprsType.contents[0x1467]).toBe(gapSentinels.get(0x1467));
+
+    const altnetEmpty = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          aprsNetwork: { type: 'Altnet', altnetText: '' },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(altnetEmpty.contents[0x1460]).toBe(1);
+    expect([...altnetEmpty.contents.subarray(0x1461, 0x1467)].every((byte) => byte === 0)).toBe(true);
+
+    writeAscii(contents, 0x1800, 'ALL,QST,CQ,KWD', 59, 0);
+    const msgGroup = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          aprsMessageGroup: { codes: 'ALL,QST,CQ,KWD' },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(Buffer.from(msgGroup.contents.subarray(0x1800, 0x180e)).toString('ascii')).toBe('ALL,QST,CQ,KWD');
+    expect(msgGroup.contents[0x183b]).toBe(0);
+
+    const neighborEdit = codec.encode(
+      {
+        ...codec.decode({ contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents, radioModel: modelId }).settings,
+          aprsTxBeep: { enabled: false },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    for (const gap of [0x14e4, 0x14fe, 0x1780, 0x1467, 0x1217, 0x038c] as const) {
+      expect(neighborEdit.contents[gap], `gap 0x${gap.toString(16)}`).toBe(contents[gap]);
+    }
+    expect(neighborEdit.contents[0x1780]).toBe(0xff);
+  });
+
   it('keeps mixed text padding byte-identical when the text is not edited', () => {
     const codec = createMemoryMapCodec({
       radioModel: modelId,
@@ -1637,11 +1860,17 @@ describe('TH-D74 menu settings', () => {
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
     // Scalar menus must already be legal values. 0xFF decodes as the first option and would be rewritten.
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1062, 0x1071, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1062, 0x1071, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     contents.fill(0, 0x1367, 0x1369);
+    contents.fill(0, 0x1461, 0x1467);
+    contents.fill(0, 0x14b2, 0x14e4);
+    contents.fill(0, 0x14f5, 0x14fe);
+    contents.fill(0, 0x1500, 0x1780);
+    contents.fill(0, 0x1800, 0x183b);
     contents.fill(0, 0x183b, 0x183b + 35);
+    contents.fill(0, 0x1860, 0x1869);
     for (const base of [0x1900, 0x1940, 0x1980]) {
       contents.fill(0, base + 0x09, base + 0x40);
     }
