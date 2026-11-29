@@ -242,7 +242,7 @@ Menu 631 bits, from the manual list $GPGGA, $GPGLL, $GPGSA, $GPGSV, $GPRMC, $GPV
 | 5 | `0x20` | $GPVTG | Assumed |
 | 6–7 | `0xC0` | Reserved | Left unchanged |
 
-GPS menus **400** through **414** (except **403** Operating Mode, **405** PC Output, **411** Clear Track Log, and **$GPZDA**) were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026**. Each step changed mapped bytes aside from the ignored counter at `0x038C`. Sessions A–C mapped menus 400–406 and 410–414; only My Position record 1 was edited. Records 2–5 use the same layout at `0x1140`, `0x1160`, `0x1180`, and `0x11A0`; the 32-byte stride is inferred from five identical factory records and the in-use selector at `0x11C0`.
+GPS menus **400** through **414** (except **403** Operating Mode, **405** PC Output, **411** Clear Track Log, and **$GPZDA**) were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026**. Each step changed mapped bytes aside from the ignored counter at `0x038C`. Sessions A–C mapped **400** Built-in GPS, **401** My Position (in-use source and five records), **402** Position Ambiguity, **404** Battery Saver, **406** Sentence (excluding the **$GPZDA** row, which is not stored in the sentence byte), and **410** Track Log, **412** Record Method, **413** Interval, and **414** Distance; only My Position record 1 was edited. Records 2–5 use the same layout at `0x1140`, `0x1160`, `0x1180`, and `0x11A0`; the 32-byte stride is inferred from five identical factory records and the in-use selector at `0x11C0`.
 
 Menu 401 My Position is the in-use source at `0x11C0` plus five records starting at `0x1120`. Registration order in EEPROM is My Position 1 through 5 as values `0` through `4`, then GPS as `5`, not the manual's printed order (GPS first). Each record is 32 bytes on a 32-byte stride. Offsets below are relative to each record base. Altitude is a little-endian uint16 in meters at `+0x00`, even when menu 971 shows feet (for example 31 m displays as 102 ft and 305 m as 1001 ft). Bytes at `+0x02` and `+0x03` stay unmapped. Latitude is degrees at `+0x04`, whole minutes at `+0x05`, and fractional minutes at `+0x06`–`+0x07` as a little-endian uint16 in 1/10000 minute. Longitude is degrees at `+0x08`, whole minutes at `+0x09`, and fractional minutes at `+0x0A`–`+0x0B`. The hemisphere byte is at `+0x0C`; see the bit table below. Byte at `+0x0D` stays unmapped. The name is 8 ASCII at `+0x0E`, NUL-padded. Measured record 1: altitude `31 01` = 305 m, latitude `1E 0C 48 0D` = 30° 12.34' N, longitude `61 38 78 1E` = 97° 56.78', hemisphere `0x0B` N/W, name `54 45 53 54` = TEST plus four NULs. Bytes from `+0x16` through `+0x1F` are `0xFF` filler and stay unmapped.
 
@@ -269,7 +269,7 @@ Menu 406 sentence bits at `0x1105`. All six sentence checkboxes were measured on
 | 5 | `0x20` | $GPVTG |
 | 6–7 | `0xC0` | Reserved. Left unchanged |
 
-Bytes `0x1102`, `0x1104`, `0x1107`, filler at `0x1109`–`0x110F`, and bytes after menu 414 at `0x1113` stay unmapped.
+Bytes `0x1102`, `0x1104`, `0x1107`, filler at `0x1109`–`0x110F`, and bytes after menu 414 starting at `0x1114` stay unmapped.
 
 Menu 502 Position Comment is one byte at `0x1222`. `2` In Service and `4` Committed were measured. The other values follow the manual list and were not measured on their own: `0` Off Duty, `1` Enroute, `3` Returning, `5` Special, `6` Priority, `7` through `13` Custom 0 through Custom 6, and `14` Emergency.
 
