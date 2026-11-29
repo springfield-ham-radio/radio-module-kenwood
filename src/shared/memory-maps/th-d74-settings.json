@@ -8189,7 +8189,7 @@
               "number": 901,
               "code": "Backlight Timer"
             },
-            "description": "How long the backlight stays on after a keypress when Backlight Control is Auto, in seconds. The radio stores the count itself from 3 through 60. Measured on the radio: 3 is 0x03, 10 is 0x0A (the default), and 60 is 0x3C. The other seconds follow that count and were not measured on their own.",
+            "description": "How long the backlight stays on after a keypress when Backlight Control is Auto or Auto (DC-IN), in seconds. The radio stores the count itself from 3 through 60. Measured on the radio: 3 is 0x03, 10 is 0x0A (the default), and 60 is 0x3C. The other seconds follow that count and were not measured on their own.",
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 90100

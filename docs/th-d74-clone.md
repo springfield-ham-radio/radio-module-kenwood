@@ -131,12 +131,12 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 202 Recall Method | Memory - Memory Channel | `0x1030` | `0` All Bands, `1` Current Band |
 | 311 TX Monitor | Audio File - Voice Message | `0x1032` | `1` On, `0` Off |
 | 900 Backlight Control | Configuration - Display | `0x1060` | `0` Manual, `1` On, `2` Auto, `3` Auto (DC-IN). Manual menu order is Auto / Auto (DC-IN) / Manual / On; only `0` and `3` were measured |
-| 901 Backlight Timer | Configuration - Display | `0x1061` | Raw seconds 3–60. Measured `0x03` = 3 s, `0x0A` = 10 s (default), and `0x3C` = 60 s |
+| 901 Backlight Timer | Configuration - Display | `0x1061` | Raw seconds 3–60. Measured `0x03` = 3 s, `0x0A` = 10 s (default), and `0x3C` = 60 s. The other seconds follow that count and were not measured on their own |
 | 902 LCD Brightness | Configuration - Display | `0x1062` | `0x00` Low, `0x01` Medium, `0x02` High |
 | 904 Single Band Display | Configuration - Display | `0x1063` | `0` Off, `1` GPS(Altitude), `2` GPS(GS), `3` Date. All measured |
 | 911 TX/RX EQ | Configuration - Audio | `0x1067` | RX EQ `0x01`, TX EQ (FM, NFM) `0x02`, TX EQ (DV) `0x04`. Bits 3–7 (`0xF8`) stay as they were. See the bit table below |
 | 914 Beep | Configuration - Audio | `0x1071` | `0` Off, `1` On |
-| 915 Beep Volume | Configuration - Audio | `0x1072` | Level N stored as N−1. Measured L1=`0`, L5=`4` (default), L7=`6` |
+| 915 Beep Volume | Configuration - Audio | `0x1072` | Level N stored as N−1. Measured L1=`0`, L5=`4` (default), L7=`6`. The others follow that order and were not measured on their own |
 | 920 Battery Saver | Configuration - Battery | `0x1076` | index `0..9` = Off, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0 s |
 | 921 Auto Power Off | Configuration - Battery | `0x1077` | `0` Off, `1` 15 min, `2` 30 min, `3` 60 min |
 | 945 Cursor Shift | Configuration - Auxiliary | `0x107F` | `0x00` Off, `0x01` 1.0 s, `0x02` 1.5 s, `0x03` 2.0 s |

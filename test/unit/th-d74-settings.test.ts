@@ -1953,15 +1953,37 @@ describe('TH-D74 menu settings', () => {
     for (const offset of [0x1060, 0x1061, 0x1062, 0x1063, 0x1067, 0x1071, 0x1072, 0x1088, 0x1089, 0x108a, 0x108b]) {
       contents[offset] = 0;
     }
-    const gapSentinels = new Map<number, number>([
-      [0x1064, 0xaa],
-      [0x1068, 0xbb],
-      [0x1073, 0xcc],
-      [0x108c, 0xdd],
-      [0x038c, 0x5a],
-    ]);
-    for (const [gap, value] of gapSentinels) {
-      contents[gap] = value;
+    const gapByteValue = (offset: number): number => {
+      if (offset >= 0x1064 && offset <= 0x1066) {
+        return 0xaa;
+      }
+      if (offset >= 0x1068 && offset <= 0x1070) {
+        return 0xbb;
+      }
+      if (offset >= 0x1073 && offset <= 0x1075) {
+        return 0xcc;
+      }
+      if (offset === 0x108c) {
+        return 0xdd;
+      }
+      if (offset === 0x038c) {
+        return 0x5a;
+      }
+      throw new Error(`unexpected gap offset 0x${offset.toString(16)}`);
+    };
+    const gapOffsets: number[] = [];
+    for (let offset = 0x1064; offset <= 0x1066; offset += 1) {
+      gapOffsets.push(offset);
+    }
+    for (let offset = 0x1068; offset <= 0x1070; offset += 1) {
+      gapOffsets.push(offset);
+    }
+    for (let offset = 0x1073; offset <= 0x1075; offset += 1) {
+      gapOffsets.push(offset);
+    }
+    gapOffsets.push(0x108c, 0x038c);
+    for (const offset of gapOffsets) {
+      contents[offset] = gapByteValue(offset);
     }
 
     const samples: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
@@ -1978,6 +2000,8 @@ describe('TH-D74 menu settings', () => {
       { offset: 0x1072, raw: 4, structId: 'beepVolume', field: 'level', expected: 'Level 5' },
       { offset: 0x1072, raw: 6, structId: 'beepVolume', field: 'level', expected: 'Level 7' },
       { offset: 0x1072, raw: 1, structId: 'beepVolume', field: 'level', expected: 'Level 2' },
+      { offset: 0x1072, raw: 2, structId: 'beepVolume', field: 'level', expected: 'Level 3' },
+      { offset: 0x1072, raw: 3, structId: 'beepVolume', field: 'level', expected: 'Level 4' },
       { offset: 0x1072, raw: 5, structId: 'beepVolume', field: 'level', expected: 'Level 6' },
       { offset: 0x1089, raw: 0, structId: 'altitudeRain', field: 'unit', expected: 'feet, inch' },
       { offset: 0x1089, raw: 1, structId: 'altitudeRain', field: 'unit', expected: 'm, mm' },
@@ -1995,8 +2019,8 @@ describe('TH-D74 menu settings', () => {
       );
       const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
       expect(encoded.contents[sample.offset]).toBe(sample.raw);
-      for (const [gap, value] of gapSentinels) {
-        expect(encoded.contents[gap], `gap 0x${gap.toString(16)}`).toBe(value);
+      for (const offset of gapOffsets) {
+        expect(encoded.contents[offset], `gap 0x${offset.toString(16)}`).toBe(gapByteValue(offset));
       }
     }
 
@@ -2033,8 +2057,8 @@ describe('TH-D74 menu settings', () => {
       { contents: Uint8Array.from(contents), radioModel: modelId },
     );
     expect(rxOnly.contents[0x1067]).toBe(0xf9);
-    for (const [gap, value] of gapSentinels) {
-      expect(rxOnly.contents[gap], `gap 0x${gap.toString(16)}`).toBe(value);
+    for (const offset of gapOffsets) {
+      expect(rxOnly.contents[offset], `gap 0x${offset.toString(16)}`).toBe(gapByteValue(offset));
     }
   });
 
