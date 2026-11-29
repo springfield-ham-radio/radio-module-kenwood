@@ -1,5 +1,5 @@
 {
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -8169,6 +8169,35 @@
       ]
     },
     {
+      "id": "backlightTimer",
+      "seek": "0x1061",
+      "fields": [
+        {
+          "id": "seconds",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 3,
+            "max": 60
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "display",
+            "label": "Backlight Timer",
+            "widget": "integer",
+            "menu": {
+              "number": 901,
+              "code": "Backlight Timer"
+            },
+            "description": "How long the backlight stays on after a keypress when Backlight Control is Auto or Auto (DC-IN), in seconds. The radio stores the count itself from 3 through 60. Measured on the radio: 3 is 0x03, 10 is 0x0A (the default), and 60 is 0x3C. The other seconds follow that count and were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 90100
+          }
+        }
+      ]
+    },
+    {
       "id": "lcdBrightness",
       "seek": "0x1062",
       "fields": [
@@ -8230,6 +8259,117 @@
       ]
     },
     {
+      "id": "singleBandDisplay",
+      "seek": "0x1063",
+      "fields": [
+        {
+          "id": "display",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "GPS(Altitude)",
+              "GPS(GS)",
+              "Date"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "display",
+            "label": "Single Band Display",
+            "widget": "select",
+            "menu": {
+              "number": 904,
+              "code": "Single Band Display"
+            },
+            "description": "Extra line shown in single-band mode. Measured on the radio: 0 is Off, 1 is GPS(Altitude), 2 is GPS(GS), and 3 is Date.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 90400
+          }
+        }
+      ]
+    },
+    {
+      "id": "txRxEq",
+      "seek": "0x1067",
+      "fields": [
+        {
+          "id": "_unused",
+          "type": "bits",
+          "width": 5,
+          "reserved": true
+        },
+        {
+          "id": "txEqDv",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ (DV)",
+            "widget": "switch",
+            "order": 91103,
+            "menu": {
+              "number": 911,
+              "code": "TX/RX EQ"
+            },
+            "description": "Turns transmit equalization on for DV. Bit 2 (0x04). Bits 3-7 of this byte stay as they were.",
+            "section": "Configuration",
+            "sectionOrder": 9
+          }
+        },
+        {
+          "id": "txEqFm",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ (FM, NFM)",
+            "widget": "switch",
+            "order": 91102,
+            "menu": {
+              "number": 911,
+              "code": "TX/RX EQ"
+            },
+            "description": "Turns transmit equalization on for FM and NFM. Bit 1 (0x02). Bits 3-7 of this byte stay as they were.",
+            "section": "Configuration",
+            "sectionOrder": 9
+          }
+        },
+        {
+          "id": "rxEq",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ",
+            "widget": "switch",
+            "order": 91101,
+            "menu": {
+              "number": 911,
+              "code": "TX/RX EQ"
+            },
+            "description": "Turns receive equalization on. Bit 0 (0x01). Bits 3-7 of this byte stay as they were.",
+            "section": "Configuration",
+            "sectionOrder": 9
+          }
+        }
+      ]
+    },
+    {
       "id": "beep",
       "seek": "0x1071",
       "fields": [
@@ -8252,6 +8392,42 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 91400
+          }
+        }
+      ]
+    },
+    {
+      "id": "beepVolume",
+      "seek": "0x1072",
+      "fields": [
+        {
+          "id": "level",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Level 1",
+              "Level 2",
+              "Level 3",
+              "Level 4",
+              "Level 5",
+              "Level 6",
+              "Level 7"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "Beep Volume",
+            "widget": "select",
+            "menu": {
+              "number": 915,
+              "code": "Beep Volume"
+            },
+            "description": "Key-beep loudness. The radio stores level N as N minus 1. Measured on the radio: Level 1 is 0, Level 5 is 4 (the default), and Level 7 is 6. The others follow that order and were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91500
           }
         }
       ]
@@ -8410,6 +8586,99 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 97000
+          }
+        }
+      ]
+    },
+    {
+      "id": "altitudeRain",
+      "seek": "0x1089",
+      "fields": [
+        {
+          "id": "unit",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "feet, inch",
+              "m, mm"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "units",
+            "label": "Altitude/Rain",
+            "widget": "select",
+            "menu": {
+              "number": 971,
+              "code": "Altitude, Rain"
+            },
+            "description": "Units for altitude and rainfall. Measured on the radio: 0 is feet, inch and 1 is m, mm. The manual's region text shows a default, not a second encoding.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 97100
+          }
+        }
+      ]
+    },
+    {
+      "id": "temperature",
+      "seek": "0x108A",
+      "fields": [
+        {
+          "id": "unit",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "°F",
+              "°C"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "units",
+            "label": "Temperature",
+            "widget": "select",
+            "menu": {
+              "number": 972,
+              "code": "Temperature"
+            },
+            "description": "Temperature units. Measured on the radio: 0 is °F and 1 is °C.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 97200
+          }
+        }
+      ]
+    },
+    {
+      "id": "latLong",
+      "seek": "0x108B",
+      "fields": [
+        {
+          "id": "format",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "dd°mm.mm'",
+              "dd°mm'ss.s\""
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "units",
+            "label": "Lat/Long",
+            "widget": "select",
+            "menu": {
+              "number": 973,
+              "code": "Latitude, Longitude"
+            },
+            "description": "How latitude and longitude are shown. Measured on the radio: 0 is dd°mm.mm' and 1 is dd°mm'ss.s\".",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 97300
           }
         }
       ]

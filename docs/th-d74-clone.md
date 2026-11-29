@@ -131,13 +131,20 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 202 Recall Method | Memory - Memory Channel | `0x1030` | `0` All Bands, `1` Current Band |
 | 311 TX Monitor | Audio File - Voice Message | `0x1032` | `1` On, `0` Off |
 | 900 Backlight Control | Configuration - Display | `0x1060` | `0` Manual, `1` On, `2` Auto, `3` Auto (DC-IN). Manual menu order is Auto / Auto (DC-IN) / Manual / On; only `0` and `3` were measured |
+| 901 Backlight Timer | Configuration - Display | `0x1061` | Raw seconds 3–60. Measured `0x03` = 3 s, `0x0A` = 10 s (default), and `0x3C` = 60 s. The other seconds follow that count and were not measured on their own |
 | 902 LCD Brightness | Configuration - Display | `0x1062` | `0x00` Low, `0x01` Medium, `0x02` High |
+| 904 Single Band Display | Configuration - Display | `0x1063` | `0` Off, `1` GPS(Altitude), `2` GPS(GS), `3` Date. All measured |
+| 911 TX/RX EQ | Configuration - Audio | `0x1067` | RX EQ `0x01`, TX EQ (FM, NFM) `0x02`, TX EQ (DV) `0x04`. Bits 3–7 (`0xF8`) stay as they were. See the bit table below |
 | 914 Beep | Configuration - Audio | `0x1071` | `0` Off, `1` On |
+| 915 Beep Volume | Configuration - Audio | `0x1072` | Level N stored as N−1. Measured L1=`0`, L5=`4` (default), L7=`6`. The others follow that order and were not measured on their own |
 | 920 Battery Saver | Configuration - Battery | `0x1076` | index `0..9` = Off, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0 s |
 | 921 Auto Power Off | Configuration - Battery | `0x1077` | `0` Off, `1` 15 min, `2` 30 min, `3` 60 min |
 | 945 Cursor Shift | Configuration - Auxiliary | `0x107F` | `0x00` Off, `0x01` 1.0 s, `0x02` 1.5 s, `0x03` 2.0 s |
 | 961 DTMF Keys Lock | Configuration - Lock | `0x1085` | `0` Off, `1` On |
 | 970 Speed/Distance | Configuration - Units | `0x1088` | `0x00` mi/h, `0x01` km/h, `0x02` knots. The manual's printed order depends on the region and does not match these bytes |
+| 971 Altitude/Rain | Configuration - Units | `0x1089` | `0` feet, inch; `1` m, mm. Both measured |
+| 972 Temperature | Configuration - Units | `0x108A` | `0` °F, `1` °C. Both measured |
+| 973 Lat/Long | Configuration - Units | `0x108B` | `0` dd°mm.mm', `1` dd°mm'ss.s". Both measured |
 | 903 Power-on Message | Configuration - Display | `0x10C0` | 16 ASCII. Edited text is NUL-padded. A clone image stored trailing spaces (`0x20`) at `0x10CA`–`0x10CB`; an unchanged write keeps those bytes |
 | 500 APRS My Callsign | APRS - Basic Settings | `0x1200` | 6 ASCII, NUL-padded |
 | 500 APRS SSID | APRS - Basic Settings | `0x1206` | 3 ASCII, NUL-padded, literal suffix such as `-7` |
@@ -207,6 +214,8 @@ Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, 
 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
 
+Configuration menus **901**, **904**, **911**, **915**, and **971** through **973** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (driver 1.34.0, map 1.18.0 at capture time). Each step changed one byte aside from the ignored counter at `0x038C`. Menu 970 stays one byte at `0x1088`; **971** through **973** occupy `0x1089` through `0x108B`, each its own menu byte.
+
 Menu 610 My Callsign is the in-use registration at `0x2B0` plus six records of 12 bytes starting at `0x2B1`. Registration 1 uses `0x2B1`–`0x2BC` (the original single callsign/memo mapping). Registration 2 is at `0x2BD`, stride 12, through registration 6 at `0x2ED`–`0x2F8`. Unused registration storage is 12 zero bytes. Bytes from `0x2F9` are `0xFF` filler and stay unmapped.
 
 Menu 611 TX Message is the in-use selector at `0x1A60` plus five 20-byte ASCII texts at `0x1A61`, stride 20, through `0x1AC4`. Empty text is 20 zero bytes. Edited text is NUL-padded. Bytes `0x1A07` through `0x1A09`, `0x1A13` through `0x1A5F`, and after `0x1AC4` stay unmapped.
@@ -268,6 +277,15 @@ Menu 509 bits. Each checkbox was measured on its own. Bits 3–7 are left unchan
 | 2 | `0x04` | APRS Key |
 | 3–7 | `0xF8` | Unused. Left unchanged |
 
+Menu 911 bits, from the manual list RX EQ, TX EQ (FM, NFM), TX EQ (DV). Each checkbox was measured on its own. Bits 3–7 are left unchanged.
+
+| Bit | Mask | EQ |
+| --- | --- | --- |
+| 0 | `0x01` | RX EQ |
+| 1 | `0x02` | TX EQ (FM, NFM) |
+| 2 | `0x04` | TX EQ (DV) |
+| 3–7 | `0xF8` | Unused. Left unchanged |
+
 Menu 551 bits, from the manual list Weather, Digipeater, Mobile, Object, NAVITRA, 1-WAY, Others. Turning Mobile and 1-WAY off cleared `0x04` and `0x20`. That list order from bit 0 puts Mobile on `0x04` and 1-WAY on `0x20`. The other five masks follow the same order and were not measured on their own. Bit 7 stays as it was.
 
 | Bit | Mask | Type | Source |
@@ -288,13 +306,6 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 619 | Break Call | Per manual | Volatile; does not persist in the clone image |
 | 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
 | 621 | — | Per-band | Same operating-state window as menu 620 |
-| 901 | Backlight Timer | 3–60 seconds, default 10 | The body text is a range, not the three printed samples. No measured image byte |
-| 904 | Single Band Display | Off / GPS(Altitude) / GPS(GS) / Date | Stored order is unmeasured. Backlight and speed already disagree with the manual's printed order |
-| 911 | TX/RX EQ | RX EQ, TX EQ (FM, NFM), TX EQ (DV), each on or off | This is not beep volume. Three checkboxes, no measured image byte |
-| 915 | Beep Volume | Level 1 through Level 7, default Level 5 | Menu 915, not 911. No measured image byte |
-| 971 | Altitude, Rain | feet, inch / m, mm | No measured image byte. Region text in the menu table is the default, not a one-value radio |
-| 972 | Temperature | °F / °C | No measured image byte |
-| 973 | Latitude, Longitude | dd°mm.mm' / dd°mm'ss.s" | No measured image byte |
 
 APRS SSID is text, not an enum. An enum would write the list index as one byte. The radio stores the characters of the suffix, hyphen included, so a 6-character callsign and a `-15` SSID still fit menu 500, which allows 9 characters. The 3-byte width is inferred from that limit; a two-digit SSID was not measured.
 
