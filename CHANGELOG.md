@@ -1,3 +1,9 @@
+## [2.28.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.27.0...v2.28.0) (2026-11-29)
+
+### Features
+
+* **th-d74:** map configuration menus 901, 904, 911, 915, and 971-973 ([#71](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/71)) ([f97313a](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/f97313a7cc2ca44fe84f6054d3269375b79fcd71))
+
 ## [2.27.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.26.0...v2.27.0) (2026-11-29)
 
 ### Features
