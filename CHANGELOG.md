@@ -1,3 +1,9 @@
+## [2.29.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.28.0...v2.29.0) (2026-11-29)
+
+### Features
+
+* map TH-D74 GPS menus 400-414 ([#72](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/72)) ([fd15c47](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/fd15c474e0593e5fcdef3339709b7587972690ea))
+
 ## [2.28.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.27.0...v2.28.0) (2026-11-29)
 
 ### Features
