@@ -1697,6 +1697,7 @@ describe('TH-D74 menu settings', () => {
       { offset: 0x1214, raw: 7, structId: 'aprsWaypointLength', field: 'length', expected: '7' },
       { offset: 0x1214, raw: 9, structId: 'aprsWaypointLength', field: 'length', expected: '9' },
       { offset: 0x1215, raw: 0, structId: 'aprsWaypointOutput', field: 'output', expected: 'All' },
+      { offset: 0x1215, raw: 1, structId: 'aprsWaypointOutput', field: 'output', expected: 'Local' },
       { offset: 0x1215, raw: 2, structId: 'aprsWaypointOutput', field: 'output', expected: 'Filtered' },
       { offset: 0x14b0, raw: 1, structId: 'aprsAutoReply', field: 'enabled', expected: 'true' },
       { offset: 0x14b1, raw: 1, structId: 'aprsReplyDelay', field: 'delay', expected: '10 sec' },
@@ -1731,7 +1732,13 @@ describe('TH-D74 menu settings', () => {
       { offset: 0x185e, raw: 1, structId: 'aprsRxBeep', field: 'beep', expected: 'All New' },
       { offset: 0x185e, raw: 2, structId: 'aprsRxBeep', field: 'beep', expected: 'Mine' },
       { offset: 0x14b1, raw: 0, structId: 'aprsReplyDelay', field: 'delay', expected: '0 sec' },
+      { offset: 0x14b1, raw: 2, structId: 'aprsReplyDelay', field: 'delay', expected: '20 sec' },
+      { offset: 0x14b1, raw: 3, structId: 'aprsReplyDelay', field: 'delay', expected: '30 sec' },
+      { offset: 0x186a, raw: 1, structId: 'aprsInterruptTime', field: 'time', expected: '5 sec' },
+      { offset: 0x186a, raw: 3, structId: 'aprsInterruptTime', field: 'time', expected: '20 sec' },
+      { offset: 0x186a, raw: 4, structId: 'aprsInterruptTime', field: 'time', expected: '30 sec' },
       { offset: 0x186a, raw: 5, structId: 'aprsInterruptTime', field: 'time', expected: '60 sec' },
+      { offset: 0x121b, raw: 25, structId: 'aprsVaFrequency', field: 'frequency', expected: '156.7 Hz' },
     ];
 
     for (const sample of inferred) {

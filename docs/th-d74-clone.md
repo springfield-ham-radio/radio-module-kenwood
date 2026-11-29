@@ -185,9 +185,9 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 574 Interrupt Time | APRS - Notification | `0x186A` | `0` 3 s, `1` 5 s (inferred), `2` 10 s, `3` 20 s (inferred), `4` 30 s (inferred), `5` 60 s (inferred), `6` Infinite |
 | 575 APRS Voice | APRS - Notification | `0x1219` | `0` Off, `1` On, both measured |
 | 580 PC Output | APRS - Others | `0x1216` | `0` Off, `1` Raw Packets, `2` Waypoints, all measured |
-| 581 Network | APRS - Others | `0x1460` | `0` APRS[APK004], `1` Altnet. Altnet text: `0x1461`–`0x1466`, 6 ASCII NUL-padded (measured). Radio seeds `A` when Altnet is selected with empty text; switching back to APRS leaves the text |
+| 581 Network | APRS - Others | `0x1460` | `0` APRS[APK004], `1` Altnet. Altnet text: `0x1461`–`0x1466`, 6 ASCII NUL-padded (a 6-character string measured). Radio seeds `A` when Altnet is selected with empty text; switching back to APRS leaves the text |
 | 582 Voice Alert | APRS - Others | `0x121A` | `0` Off, `1` On, `2` RX Only, all measured |
-| 583 VA Frequency | APRS - Others | `0x121B` | 0-based index into the 50-tone CTCSS table (67.0=`0`, 100.0=`12`, 254.1=`49` measured; rest inferred as tone number minus 1) |
+| 583 VA Frequency | APRS - Others | `0x121B` | 0-based index into the 50-tone CTCSS table (`67.0 Hz`=`0`, `100.0 Hz`=`12`, `254.1 Hz`=`49` measured; rest inferred as tone number minus 1) |
 | 584 Message Group Code | APRS - Others | `0x1800`–`0x183A` | Comma-separated ASCII, NUL-padded, 59 bytes (inferred; ends before 585 at `0x183B`). Factory `ALL,QST,CQ,KWD` |
 | 585 Bulletin Group Code | APRS - Others | `0x183B` | 35 ASCII, NUL-padded. Empty is 35 zero bytes. Up to 6 codes of 5 characters, separated by commas |
 
@@ -201,7 +201,7 @@ Menu 561 Auto Reply is `0x14B0`. Reply delay is `0x14B1`. Reply message text is 
 
 Menus 570 RX Beep and 573 Display Area store EEPROM values in the reverse of the manual’s on-screen choice order. Menu 574 Interrupt Time measured `0` = 3 s, `2` = 10 s, and `6` = Infinite; the other steps follow manual order and were not measured on their own.
 
-Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `0x1461` through `0x1466` and does not share the type byte. The radio may seed `A` when Altnet is selected with empty text; switching back to APRS leaves the stored text unchanged.
+Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `0x1461` through `0x1466` and does not share the type byte. A 6-character string was measured on the radio. The radio seeds `A` when Altnet is selected with empty text; switching back to APRS leaves the stored text unchanged.
 
 Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, ending immediately before bulletin group at `0x183B`. The width is inferred from that adjacency. Factory text is `ALL,QST,CQ,KWD`.
 

@@ -248,6 +248,8 @@ describe('Kenwood TH-D74 module', () => {
     contents[0x1214] = 6;
     contents[0x1215] = 0;
     contents[0x1216] = 0;
+    contents[0x1217] = 0xa5;
+    contents[0x1218] = 0x5a;
     contents[0x1219] = 1;
     contents[0x121a] = 0;
     contents[0x121b] = 0;
@@ -503,7 +505,7 @@ describe('Kenwood TH-D74 module', () => {
       [0x120a, 4],
       [0x120f, 1],
       [0x1213, 1],
-      [0x1214, 4],
+      [0x1214, 3],
       [0x1219, 3],
       [0x1460, 7],
       [0x14b0, 2],

@@ -6797,7 +6797,7 @@
                         "number": 560,
                         "code": "User Phrase"
                     },
-                    "description": "Menu 560 user phrase for radio channels 0–19. Up to 32 ASCII characters. Empty storage is 32 zero bytes. Edited text is NUL-padded. Phrase 1 is at 0x1500; phrase 20 is at 0x1760. A full 32-character phrase has no terminator.",
+                    "description": "Menu 560 user phrases 1 through 20 (codec index 0 through 19). Up to 32 ASCII characters each. Empty storage is 32 zero bytes. Edited text is NUL-padded. Phrase 1 is at 0x1500; phrase 20 is at 0x1760. A full 32-character phrase has no terminator.",
                     "section": "APRS",
                     "sectionOrder": 5,
                     "order": 56000
@@ -7187,7 +7187,7 @@
                         "number": 581,
                         "code": "Network"
                     },
-                    "description": "Altnet suffix text at 0x1461 through 0x1466, up to 6 ASCII characters, NUL-padded. Measured on the radio when Altnet is selected with empty text. The radio seeds A when Altnet is selected while the text is empty; switching back to APRS[APK004] leaves the text in place. This driver does not seed A on write.",
+                    "description": "Altnet suffix text at 0x1461 through 0x1466, up to 6 ASCII characters, NUL-padded. A 6-character string was measured on the radio. The radio seeds A when Altnet is selected while the text is empty; switching back to APRS[APK004] leaves the text in place. This driver does not seed A on write.",
                     "section": "APRS",
                     "sectionOrder": 5,
                     "order": 58101
