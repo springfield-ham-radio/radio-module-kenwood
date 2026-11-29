@@ -65,8 +65,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.36.0');
-    expect(memoryMap.version).toBe('1.20.0');
+    expect(version).toBe('1.37.0');
+    expect(memoryMap.version).toBe('1.21.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -100,9 +100,11 @@ describe('TH-D74 menu settings', () => {
         { from: 900, to: 909, section: 'Configuration', order: 9, subgroup: 'display', label: 'Display' },
         { from: 910, to: 919, section: 'Configuration', order: 9, subgroup: 'audio', label: 'Audio' },
         { from: 920, to: 929, section: 'Configuration', order: 9, subgroup: 'battery', label: 'Battery' },
+        { from: 930, to: 939, section: 'Configuration', order: 9, subgroup: 'bluetooth', label: 'Bluetooth' },
         { from: 940, to: 949, section: 'Configuration', order: 9, subgroup: 'auxiliary', label: 'Auxiliary' },
         { from: 960, to: 969, section: 'Configuration', order: 9, subgroup: 'lock', label: 'Lock' },
         { from: 970, to: 979, section: 'Configuration', order: 9, subgroup: 'units', label: 'Units' },
+        { from: 980, to: 989, section: 'Configuration', order: 9, subgroup: 'interface', label: 'Interface' },
       ];
       const match = rows.find((row) => menu >= row.from && menu <= row.to);
       if (!match) {
@@ -216,16 +218,30 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(535)).toBe('APRS / SmartBeaconing');
     expect(seen.get(901)).toBe('Configuration / Display');
     expect(seen.get(904)).toBe('Configuration / Display');
+    expect(seen.get(905)).toBe('Configuration / Display');
+    expect(seen.get(906)).toBe('Configuration / Display');
+    expect(seen.get(910)).toBe('Configuration / Audio');
     expect(seen.get(911)).toBe('Configuration / Audio');
     expect(seen.get(915)).toBe('Configuration / Audio');
+    expect(seen.get(916)).toBe('Configuration / Audio');
+    expect(seen.get(930)).toBe('Configuration / Bluetooth');
+    expect(seen.get(936)).toBe('Configuration / Bluetooth');
+    expect(seen.get(960)).toBe('Configuration / Lock');
+    expect(seen.get(962)).toBe('Configuration / Lock');
+    expect(seen.get(963)).toBe('Configuration / Lock');
     expect(seen.get(971)).toBe('Configuration / Units');
     expect(seen.get(972)).toBe('Configuration / Units');
     expect(seen.get(973)).toBe('Configuration / Units');
+    expect(seen.get(974)).toBe('Configuration / Units');
+    expect(seen.get(981)).toBe('Configuration / Interface');
+    expect(seen.get(982)).toBe('Configuration / Interface');
+    expect(seen.get(983)).toBe('Configuration / Interface');
+    expect(seen.get(984)).toBe('Configuration / Interface');
     expect(seen.get(400)).toBe('GPS / Basic Settings');
     expect(seen.get(401)).toBe('GPS / Basic Settings');
     expect(seen.get(406)).toBe('GPS / Basic Settings');
     expect(seen.get(410)).toBe('GPS / Track Log');
-    expect(seen.size).toBe(126);
+    expect(seen.size).toBe(142);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -1873,7 +1889,7 @@ describe('TH-D74 menu settings', () => {
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
     // Scalar menus must already be legal values. 0xFF decodes as the first option and would be rewritten.
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1067, 0x1071, 0x1072, 0x1076, 0x1077, 0x107f, 0x1085, 0x1088, 0x1089, 0x108a, 0x108b, 0x1100, 0x1101, 0x1103, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077, 0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091, 0x1100, 0x1101, 0x1103, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     contents.fill(0, 0x1367, 0x1369);
@@ -1960,17 +1976,8 @@ describe('TH-D74 menu settings', () => {
       contents[offset] = 0;
     }
     const gapByteValue = (offset: number): number => {
-      if (offset >= 0x1064 && offset <= 0x1066) {
-        return 0xaa;
-      }
       if (offset >= 0x1068 && offset <= 0x1070) {
         return 0xbb;
-      }
-      if (offset >= 0x1073 && offset <= 0x1075) {
-        return 0xcc;
-      }
-      if (offset === 0x108c) {
-        return 0xdd;
       }
       if (offset === 0x038c) {
         return 0x5a;
@@ -1978,16 +1985,10 @@ describe('TH-D74 menu settings', () => {
       throw new Error(`unexpected gap offset 0x${offset.toString(16)}`);
     };
     const gapOffsets: number[] = [];
-    for (let offset = 0x1064; offset <= 0x1066; offset += 1) {
-      gapOffsets.push(offset);
-    }
     for (let offset = 0x1068; offset <= 0x1070; offset += 1) {
       gapOffsets.push(offset);
     }
-    for (let offset = 0x1073; offset <= 0x1075; offset += 1) {
-      gapOffsets.push(offset);
-    }
-    gapOffsets.push(0x108c, 0x038c);
+    gapOffsets.push(0x038c);
     for (const offset of gapOffsets) {
       contents[offset] = gapByteValue(offset);
     }
@@ -2065,6 +2066,188 @@ describe('TH-D74 menu settings', () => {
     expect(rxOnly.contents[0x1067]).toBe(0xf9);
     for (const offset of gapOffsets) {
       expect(rxOnly.contents[offset], `gap 0x${offset.toString(16)}`).toBe(gapByteValue(offset));
+    }
+  });
+
+  it('encodes and decodes measured Configuration menus 905 through 984', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(500480).fill(0xff);
+    contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
+    for (const offset of [
+      0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077,
+      0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f,
+      0x1090, 0x1091,
+    ]) {
+      contents[offset] = 0;
+    }
+    const holeOffsets = [
+      0x1068, 0x1069, 0x1070, 0x107a, 0x107b, 0x107c, 0x107d, 0x107e, 0x1080, 0x1081, 0x1082, 0x1083, 0x108d, 0x1092,
+      0x000b, 0x038c,
+    ] as const;
+    for (const offset of holeOffsets) {
+      contents[offset] = 0xa5;
+    }
+
+    const balanceLabels = [
+      'A:100, B:0',
+      'A:100, B:25',
+      'A:100, B:50',
+      'A:100, B:75',
+      'A:100, B:100',
+      'B:100, A:75',
+      'B:100, A:50',
+      'B:100, A:25',
+      'B:100, A:0',
+      'Operation Band Only',
+    ] as const;
+
+    const enumSamples: Array<{ offset: number; raw: number; structId: string; field: string; expected: string }> = [
+      { offset: 0x1064, raw: 0, structId: 'meterType', field: 'type', expected: 'Type 1' },
+      { offset: 0x1064, raw: 1, structId: 'meterType', field: 'type', expected: 'Type 2' },
+      { offset: 0x1064, raw: 2, structId: 'meterType', field: 'type', expected: 'Type 3' },
+      { offset: 0x1065, raw: 0, structId: 'backgroundColor', field: 'color', expected: 'Black' },
+      { offset: 0x1065, raw: 1, structId: 'backgroundColor', field: 'color', expected: 'White' },
+      { offset: 0x1066, raw: 0, structId: 'audioBalance', field: 'balance', expected: 'A:100, B:0' },
+      { offset: 0x1066, raw: 3, structId: 'audioBalance', field: 'balance', expected: 'A:100, B:75' },
+      { offset: 0x1066, raw: 4, structId: 'audioBalance', field: 'balance', expected: 'A:100, B:100' },
+      { offset: 0x1066, raw: 8, structId: 'audioBalance', field: 'balance', expected: 'B:100, A:0' },
+      { offset: 0x1066, raw: 9, structId: 'audioBalance', field: 'balance', expected: 'Operation Band Only' },
+      { offset: 0x1073, raw: 0, structId: 'voiceGuidance', field: 'mode', expected: 'Off' },
+      { offset: 0x1073, raw: 1, structId: 'voiceGuidance', field: 'mode', expected: 'Manual' },
+      { offset: 0x1073, raw: 2, structId: 'voiceGuidance', field: 'mode', expected: 'Auto1' },
+      { offset: 0x1073, raw: 3, structId: 'voiceGuidance', field: 'mode', expected: 'Auto2' },
+      { offset: 0x1074, raw: 0, structId: 'voiceGuidanceVolume', field: 'level', expected: 'Level 1' },
+      { offset: 0x1074, raw: 4, structId: 'voiceGuidanceVolume', field: 'level', expected: 'Level 5' },
+      { offset: 0x1074, raw: 6, structId: 'voiceGuidanceVolume', field: 'level', expected: 'Level 7' },
+      { offset: 0x1074, raw: 1, structId: 'voiceGuidanceVolume', field: 'level', expected: 'Level 2' },
+      { offset: 0x1074, raw: 5, structId: 'voiceGuidanceVolume', field: 'level', expected: 'Level 6' },
+      { offset: 0x1075, raw: 0, structId: 'usbAudioOutLevel', field: 'level', expected: 'Level 1' },
+      { offset: 0x1075, raw: 6, structId: 'usbAudioOutLevel', field: 'level', expected: 'Level 7' },
+      { offset: 0x1075, raw: 4, structId: 'usbAudioOutLevel', field: 'level', expected: 'Level 5' },
+      { offset: 0x108c, raw: 0, structId: 'gridSquareFormat', field: 'format', expected: 'Maidenhead Grid' },
+      { offset: 0x108c, raw: 1, structId: 'gridSquareFormat', field: 'format', expected: 'SAR Grid (CONV)' },
+      { offset: 0x108c, raw: 2, structId: 'gridSquareFormat', field: 'format', expected: 'SAR Grid (CELL)' },
+      { offset: 0x108e, raw: 0, structId: 'pcOutputGps', field: 'destination', expected: 'USB' },
+      { offset: 0x108e, raw: 1, structId: 'pcOutputGps', field: 'destination', expected: 'Bluetooth' },
+      { offset: 0x108f, raw: 0, structId: 'pcOutputAprs', field: 'destination', expected: 'USB' },
+      { offset: 0x108f, raw: 1, structId: 'pcOutputAprs', field: 'destination', expected: 'Bluetooth' },
+      { offset: 0x1090, raw: 0, structId: 'kissInterface', field: 'destination', expected: 'USB' },
+      { offset: 0x1090, raw: 1, structId: 'kissInterface', field: 'destination', expected: 'Bluetooth' },
+      { offset: 0x1091, raw: 0, structId: 'dvDrInterface', field: 'destination', expected: 'USB' },
+      { offset: 0x1091, raw: 1, structId: 'dvDrInterface', field: 'destination', expected: 'Bluetooth' },
+    ];
+
+    for (let index = 0; index < balanceLabels.length; index += 1) {
+      contents[0x1066] = index;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings).audioBalance).balance)).toBe(balanceLabels[index]!);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[0x1066]).toBe(index);
+      for (const hole of holeOffsets) {
+        expect(encoded.contents[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    for (const sample of enumSamples) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field]), sample.structId).toBe(
+        sample.expected,
+      );
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+      for (const hole of holeOffsets) {
+        expect(encoded.contents[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    const boolSamples: Array<{ offset: number; structId: string; field: string; raw: number; expected: boolean }> = [
+      { offset: 0x1078, structId: 'bluetooth', field: 'enabled', raw: 0, expected: false },
+      { offset: 0x1078, structId: 'bluetooth', field: 'enabled', raw: 1, expected: true },
+      { offset: 0x1079, structId: 'bluetoothAutoConnect', field: 'enabled', raw: 0, expected: false },
+      { offset: 0x1079, structId: 'bluetoothAutoConnect', field: 'enabled', raw: 1, expected: true },
+      { offset: 0x1086, structId: 'micKeysLock', field: 'locked', raw: 0, expected: false },
+      { offset: 0x1086, structId: 'micKeysLock', field: 'locked', raw: 1, expected: true },
+      { offset: 0x1087, structId: 'volumeLock', field: 'locked', raw: 0, expected: false },
+      { offset: 0x1087, structId: 'volumeLock', field: 'locked', raw: 1, expected: true },
+    ];
+
+    for (const sample of boolSamples) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field], sample.structId).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+      for (const hole of holeOffsets) {
+        expect(encoded.contents[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    for (const eqSample of [
+      { raw: 0x01, keyLock: true, frequencyLock: false },
+      { raw: 0x02, keyLock: false, frequencyLock: true },
+      { raw: 0x03, keyLock: true, frequencyLock: true },
+    ] as const) {
+      contents[0x1084] = eqSample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(asRecord(asRecord(decoded.settings).keysLockType)).toMatchObject({
+        keyLock: eqSample.keyLock,
+        frequencyLock: eqSample.frequencyLock,
+      });
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[0x1084]).toBe(eqSample.raw);
+      for (const hole of holeOffsets) {
+        expect(encoded.contents[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    contents[0x1084] = 0xfc;
+    const withHighBits = codec.decode({ contents, radioModel: modelId });
+    const encodedOff = codec.encode(withHighBits, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(encodedOff.contents[0x1084]).toBe(0xfc);
+
+    const keyOnly = codec.encode(
+      {
+        ...withHighBits,
+        settings: {
+          ...withHighBits.settings,
+          keysLockType: { keyLock: true, frequencyLock: false },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(keyOnly.contents[0x1084]).toBe(0xfd);
+
+    const frequencyOnly = codec.encode(
+      {
+        ...withHighBits,
+        settings: {
+          ...withHighBits.settings,
+          keysLockType: { keyLock: false, frequencyLock: true },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(frequencyOnly.contents[0x1084]).toBe(0xfe);
+
+    const bothLocks = codec.encode(
+      {
+        ...withHighBits,
+        settings: {
+          ...withHighBits.settings,
+          keysLockType: { keyLock: true, frequencyLock: true },
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(bothLocks.contents[0x1084]).toBe(0xff);
+    for (const hole of holeOffsets) {
+      expect(bothLocks.contents[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
     }
   });
 

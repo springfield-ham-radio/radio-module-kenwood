@@ -1,5 +1,5 @@
 {
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -174,6 +174,11 @@
           "label": "Battery"
         },
         {
+          "id": "bluetooth",
+          "label": "Bluetooth",
+          "description": "Menus 930 and 936 from the 29 Nov 2026 session 9B capture. 931-934 are actions and 935 is the device name; they are not mapped."
+        },
+        {
           "id": "auxiliary",
           "label": "Auxiliary"
         },
@@ -184,6 +189,11 @@
         {
           "id": "units",
           "label": "Units"
+        },
+        {
+          "id": "interface",
+          "label": "Interface",
+          "description": "Menus 981-984 from the 29 Nov 2026 session 9B capture. Each is its own USB/Bluetooth byte at 0x108E-0x1091, not a packed bitfield. 980 is not mapped (Mass Storage drops the clone COM port). 0x108D stays unmapped; do not guess it is 980."
         }
       ]
     }
@@ -10644,6 +10654,108 @@
       ]
     },
     {
+      "id": "meterType",
+      "seek": "0x1064",
+      "fields": [
+        {
+          "id": "type",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Type 1",
+              "Type 2",
+              "Type 3"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "display",
+            "label": "Meter Type",
+            "widget": "select",
+            "menu": {
+              "number": 905,
+              "code": "Meter Type"
+            },
+            "description": "Design of the S/RF meter. Measured on the radio: 0 is Type 1, 1 is Type 2, and 2 is Type 3.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 90500
+          }
+        }
+      ]
+    },
+    {
+      "id": "backgroundColor",
+      "seek": "0x1065",
+      "fields": [
+        {
+          "id": "color",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Black",
+              "White"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "display",
+            "label": "Background Color",
+            "widget": "select",
+            "menu": {
+              "number": 906,
+              "code": "Background Color"
+            },
+            "description": "Display background color. Measured on the radio: 0 is Black and 1 is White.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 90600
+          }
+        }
+      ]
+    },
+    {
+      "id": "audioBalance",
+      "seek": "0x1066",
+      "fields": [
+        {
+          "id": "balance",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "A:100, B:0",
+              "A:100, B:25",
+              "A:100, B:50",
+              "A:100, B:75",
+              "A:100, B:100",
+              "B:100, A:75",
+              "B:100, A:50",
+              "B:100, A:25",
+              "B:100, A:0",
+              "Operation Band Only"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "Balance",
+            "widget": "select",
+            "menu": {
+              "number": 910,
+              "code": "Balance"
+            },
+            "description": "Band A/B volume balance, stored as index 0-9, not a raw 0/25/50/75/100 scale. Measured: 0 is A:100, B:0; 3 is A:100, B:75; 4 is A:100, B:100 (default); 8 is B:100, A:0; 9 is Operation Band Only. 1 A:100, B:25, 2 A:100, B:50, 5 B:100, A:75, 6 B:100, A:50, and 7 B:100, A:25 follow that order and were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91000
+          }
+        }
+      ]
+    },
+    {
       "id": "txRxEq",
       "seek": "0x1067",
       "fields": [
@@ -10785,6 +10897,111 @@
       ]
     },
     {
+      "id": "voiceGuidance",
+      "seek": "0x1073",
+      "fields": [
+        {
+          "id": "mode",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "Manual",
+              "Auto1",
+              "Auto2"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "Voice Guidance",
+            "widget": "select",
+            "menu": {
+              "number": 916,
+              "code": "Voice Guidance"
+            },
+            "description": "When the radio announces status or displayed information. Measured on the radio: 0 is Off, 1 is Manual, 2 is Auto1, and 3 is Auto2.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91600
+          }
+        }
+      ]
+    },
+    {
+      "id": "voiceGuidanceVolume",
+      "seek": "0x1074",
+      "fields": [
+        {
+          "id": "level",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Level 1",
+              "Level 2",
+              "Level 3",
+              "Level 4",
+              "Level 5",
+              "Level 6",
+              "Level 7"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "Voice Guidance Vol.",
+            "widget": "select",
+            "menu": {
+              "number": 917,
+              "code": "Voice Guidance Vol."
+            },
+            "description": "Voice-guidance loudness. The radio stores level N as N minus 1, the same as menu 915. Measured on the radio: Level 1 is 0, Level 5 is 4 (the typography default), and Level 7 is 6. The others follow that order and were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91700
+          }
+        }
+      ]
+    },
+    {
+      "id": "usbAudioOutLevel",
+      "seek": "0x1075",
+      "fields": [
+        {
+          "id": "level",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Level 1",
+              "Level 2",
+              "Level 3",
+              "Level 4",
+              "Level 5",
+              "Level 6",
+              "Level 7"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "USB Audio Out. Lvl.",
+            "widget": "select",
+            "menu": {
+              "number": 918,
+              "code": "USB Audio Out. Lvl."
+            },
+            "description": "USB audio output level to the PC. Stores level N as N minus 1, like 915 and 917. Measured: Level 1 is 0 and Level 7 is 6 (session 9A starting value). The others, including Level 5, follow that order and were not measured on their own. Not menu 980.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91800
+          }
+        }
+      ]
+    },
+    {
       "id": "battery",
       "seek": "0x1076",
       "fields": [
@@ -10851,6 +11068,60 @@
       ]
     },
     {
+      "id": "bluetooth",
+      "seek": "0x1078",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "bluetooth",
+            "label": "Bluetooth",
+            "widget": "switch",
+            "menu": {
+              "number": 930,
+              "code": "Bluetooth"
+            },
+            "description": "Turns the Bluetooth function on or off. Measured on the radio: 0 is Off and 1 is On. This is not Connect, Device Search, Disconnect, or Pairing Mode (menus 931-934), which are not mapped.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 93000
+          }
+        }
+      ]
+    },
+    {
+      "id": "bluetoothAutoConnect",
+      "seek": "0x1079",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "bluetooth",
+            "label": "Auto Connect",
+            "widget": "switch",
+            "menu": {
+              "number": 936,
+              "code": "Auto Connect"
+            },
+            "description": "Automatically reconnects to the last Bluetooth device when the radio is turned on. The manual default is On. Measured on the radio: 0 is Off and 1 is On.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 93600
+          }
+        }
+      ]
+    },
+    {
       "id": "cursorShift",
       "seek": "0x107F",
       "fields": [
@@ -10884,6 +11155,62 @@
       ]
     },
     {
+      "id": "keysLockType",
+      "seek": "0x1084",
+      "fields": [
+        {
+          "id": "_reserved",
+          "type": "bits",
+          "width": 6,
+          "reserved": true
+        },
+        {
+          "id": "frequencyLock",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "lock",
+            "label": "Frequency Lock",
+            "widget": "switch",
+            "order": 96002,
+            "menu": {
+              "number": 960,
+              "code": "Keys Lock Type"
+            },
+            "description": "Locks frequency or memory channel once Key Lock is engaged with [F] (1s). Bit 1 (0x02). Measured: Frequency Lock only is 0x02, Key Lock only is 0x01, both on is 0x03. Neither (0) was not measured. Bits 2-7 stay as they were. This does not itself engage the lock.",
+            "section": "Configuration",
+            "sectionOrder": 9
+          }
+        },
+        {
+          "id": "keyLock",
+          "type": "bits",
+          "width": 1,
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "lock",
+            "label": "Key Lock",
+            "widget": "switch",
+            "order": 96001,
+            "menu": {
+              "number": 960,
+              "code": "Keys Lock Type"
+            },
+            "description": "Locks front-panel keys once Key Lock is engaged with [F] (1s). Bit 0 (0x01). Measured: Key Lock only is 0x01, Frequency Lock only is 0x02, both on is 0x03. Neither (0) was not measured. Bits 2-7 stay as they were. This does not itself engage the lock.",
+            "section": "Configuration",
+            "sectionOrder": 9
+          }
+        }
+      ]
+    },
+    {
       "id": "dtmfKeysLock",
       "seek": "0x1085",
       "fields": [
@@ -10906,6 +11233,60 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 96100
+          }
+        }
+      ]
+    },
+    {
+      "id": "micKeysLock",
+      "seek": "0x1086",
+      "fields": [
+        {
+          "id": "locked",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "lock",
+            "label": "Mic Keys Lock",
+            "widget": "switch",
+            "menu": {
+              "number": 962,
+              "code": "Mic Keys Lock"
+            },
+            "description": "Locks the microphone PF keys. Measured on the radio: 0 is Off and 1 is On.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 96200
+          }
+        }
+      ]
+    },
+    {
+      "id": "volumeLock",
+      "seek": "0x1087",
+      "fields": [
+        {
+          "id": "locked",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "lock",
+            "label": "Volume Lock",
+            "widget": "switch",
+            "menu": {
+              "number": 963,
+              "code": "Volume Lock"
+            },
+            "description": "Locks the VOL knob. Measured: 0 is Off and 1 is On. Turning On also changed unmapped 0x000B (00 to 1F in session 9B). Do not map 0x000B as this setting.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 96300
           }
         }
       ]
@@ -11031,6 +11412,162 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 97300
+          }
+        }
+      ]
+    },
+    {
+      "id": "gridSquareFormat",
+      "seek": "0x108C",
+      "fields": [
+        {
+          "id": "format",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Maidenhead Grid",
+              "SAR Grid (CONV)",
+              "SAR Grid (CELL)"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "units",
+            "label": "Grid Square Format",
+            "widget": "select",
+            "menu": {
+              "number": 974,
+              "code": "Grid Square Format"
+            },
+            "description": "Grid square locator format. Measured on the radio: 0 is Maidenhead Grid, 1 is SAR Grid (CONV), and 2 is SAR Grid (CELL).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 97400
+          }
+        }
+      ]
+    },
+    {
+      "id": "pcOutputGps",
+      "seek": "0x108E",
+      "fields": [
+        {
+          "id": "destination",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "USB",
+              "Bluetooth"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "interface",
+            "label": "PC Output(GPS)",
+            "widget": "select",
+            "menu": {
+              "number": 981,
+              "code": "PC Output(GPS)"
+            },
+            "description": "Interface for GPS NMEA output to a PC. Measured on the radio: 0 is USB and 1 is Bluetooth. This is not menu 980 USB Function.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 98100
+          }
+        }
+      ]
+    },
+    {
+      "id": "pcOutputAprs",
+      "seek": "0x108F",
+      "fields": [
+        {
+          "id": "destination",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "USB",
+              "Bluetooth"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "interface",
+            "label": "PC Output(APRS)",
+            "widget": "select",
+            "menu": {
+              "number": 982,
+              "code": "PC Output(APRS)"
+            },
+            "description": "Interface for APRS packet output to a PC. Measured on the radio: 0 is USB and 1 is Bluetooth.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 98200
+          }
+        }
+      ]
+    },
+    {
+      "id": "kissInterface",
+      "seek": "0x1090",
+      "fields": [
+        {
+          "id": "destination",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "USB",
+              "Bluetooth"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "interface",
+            "label": "KISS",
+            "widget": "select",
+            "menu": {
+              "number": 983,
+              "code": "KISS"
+            },
+            "description": "PC input/output interface for KISS mode. Measured on the radio: 0 is USB and 1 is Bluetooth.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 98300
+          }
+        }
+      ]
+    },
+    {
+      "id": "dvDrInterface",
+      "seek": "0x1091",
+      "fields": [
+        {
+          "id": "destination",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "USB",
+              "Bluetooth"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "interface",
+            "label": "DV/DR",
+            "widget": "select",
+            "menu": {
+              "number": 984,
+              "code": "DV/DR"
+            },
+            "description": "PC input/output interface for DV/DR mode. Measured on the radio: 0 is USB and 1 is Bluetooth.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 98400
           }
         }
       ]

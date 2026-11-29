@@ -134,17 +134,33 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 901 Backlight Timer | Configuration - Display | `0x1061` | Raw seconds 3–60. Measured `0x03` = 3 s, `0x0A` = 10 s (default), and `0x3C` = 60 s. The other seconds follow that count and were not measured on their own |
 | 902 LCD Brightness | Configuration - Display | `0x1062` | `0x00` Low, `0x01` Medium, `0x02` High |
 | 904 Single Band Display | Configuration - Display | `0x1063` | `0` Off, `1` GPS(Altitude), `2` GPS(GS), `3` Date. All measured |
+| 905 Meter Type | Configuration - Display | `0x1064` | `0` Type 1, `1` Type 2, `2` Type 3. All measured |
+| 906 Background Color | Configuration - Display | `0x1065` | `0` Black, `1` White. Both measured |
+| 910 Balance | Configuration - Audio | `0x1066` | Index 0–9 in menu order, not a 0/25/50/75/100 scale. Measured: `0` A:100, B:0; `3` A:100, B:75; `4` A:100, B:100; `8` B:100, A:0; `9` Operation Band Only. `1`, `2`, `5`, `6`, and `7` follow that order and were not measured on their own |
 | 911 TX/RX EQ | Configuration - Audio | `0x1067` | RX EQ `0x01`, TX EQ (FM, NFM) `0x02`, TX EQ (DV) `0x04`. Bits 3–7 (`0xF8`) stay as they were. See the bit table below |
 | 914 Beep | Configuration - Audio | `0x1071` | `0` Off, `1` On |
 | 915 Beep Volume | Configuration - Audio | `0x1072` | Level N stored as N−1. Measured L1=`0`, L5=`4` (default), L7=`6`. The others follow that order and were not measured on their own |
+| 916 Voice Guidance | Configuration - Audio | `0x1073` | `0` Off, `1` Manual, `2` Auto1, `3` Auto2. All measured |
+| 917 Voice Guidance Vol. | Configuration - Audio | `0x1074` | Level N stored as N−1. Measured L1=`0`, L5=`4`, L7=`6`. The others follow that order and were not measured on their own |
+| 918 USB Audio Out. Lvl. | Configuration - Audio | `0x1075` | Level N stored as N−1. Measured L1=`0` and L7=`6`. The others, including Level 5, follow that order and were not measured on their own |
 | 920 Battery Saver | Configuration - Battery | `0x1076` | index `0..9` = Off, 0.2, 0.4, 0.6, 0.8, 1.0, 2.0, 3.0, 4.0, 5.0 s |
 | 921 Auto Power Off | Configuration - Battery | `0x1077` | `0` Off, `1` 15 min, `2` 30 min, `3` 60 min |
+| 930 Bluetooth | Configuration - Bluetooth | `0x1078` | `0` Off, `1` On. Both measured |
+| 936 Auto Connect | Configuration - Bluetooth | `0x1079` | `0` Off, `1` On. Both measured. Manual default is On |
 | 945 Cursor Shift | Configuration - Auxiliary | `0x107F` | `0x00` Off, `0x01` 1.0 s, `0x02` 1.5 s, `0x03` 2.0 s |
+| 960 Keys Lock Type | Configuration - Lock | `0x1084` | Key Lock `0x01`, Frequency Lock `0x02`, both `0x03`. Bits 2–7 (`0xFC`) stay as they were. See the bit table below. Value `0` was not measured |
 | 961 DTMF Keys Lock | Configuration - Lock | `0x1085` | `0` Off, `1` On |
+| 962 Mic Keys Lock | Configuration - Lock | `0x1086` | `0` Off, `1` On |
+| 963 Volume Lock | Configuration - Lock | `0x1087` | `0` Off, `1` On. Turning On also changed unmapped `0x000B` |
 | 970 Speed/Distance | Configuration - Units | `0x1088` | `0x00` mi/h, `0x01` km/h, `0x02` knots. The manual's printed order depends on the region and does not match these bytes |
 | 971 Altitude/Rain | Configuration - Units | `0x1089` | `0` feet, inch; `1` m, mm. Both measured |
 | 972 Temperature | Configuration - Units | `0x108A` | `0` °F, `1` °C. Both measured |
 | 973 Lat/Long | Configuration - Units | `0x108B` | `0` dd°mm.mm', `1` dd°mm'ss.s". Both measured |
+| 974 Grid Square Format | Configuration - Units | `0x108C` | `0` Maidenhead Grid, `1` SAR Grid (CONV), `2` SAR Grid (CELL). All measured |
+| 981 PC Output(GPS) | Configuration - Interface | `0x108E` | `0` USB, `1` Bluetooth |
+| 982 PC Output(APRS) | Configuration - Interface | `0x108F` | `0` USB, `1` Bluetooth |
+| 983 KISS | Configuration - Interface | `0x1090` | `0` USB, `1` Bluetooth |
+| 984 DV/DR | Configuration - Interface | `0x1091` | `0` USB, `1` Bluetooth |
 | 903 Power-on Message | Configuration - Display | `0x10C0` | 16 ASCII. Edited text is NUL-padded. A clone image stored trailing spaces (`0x20`) at `0x10CA`–`0x10CB`; an unchanged write keeps those bytes |
 | 400 Built-in GPS | GPS - Basic Settings | `0x1100` | `0` Off, `1` On |
 | 401 My Position (in use) | GPS - Basic Settings | `0x11C0` | `0`–`4` My Position 1–5, `5` GPS. `1`–`3` inferred. Not the manual's printed order |
@@ -225,6 +241,8 @@ Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
 
 Configuration menus **901**, **904**, **911**, **915**, and **971** through **973** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (driver 1.34.0, map 1.18.0 at capture time). Each step changed one byte aside from the ignored counter at `0x038C`. Menu 970 stays one byte at `0x1088`; **971** through **973** occupy `0x1089` through `0x108B`, each its own menu byte.
+
+Configuration menus **905**, **906**, **910**, **916** through **918**, **930**, **936**, **960**, **962**, **963**, **974**, and **981** through **984** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (sessions 9A and 9B). Each step changed mapped bytes aside from the ignored counter at `0x038C`. Turning menu **963** Volume Lock On also changed unmapped `0x000B` (`00` to `1F` in session 9B). Bytes `0x1068` through `0x1070`, `0x107A` through `0x107E`, `0x1080` through `0x1083`, and `0x108D` stay unmapped; `0x108D` is not menu 980.
 
 Menu 610 My Callsign is the in-use registration at `0x2B0` plus six records of 12 bytes starting at `0x2B1`. Registration 1 uses `0x2B1`–`0x2BC` (the original single callsign/memo mapping). Registration 2 is at `0x2BD`, stride 12, through registration 6 at `0x2ED`–`0x2F8`. Unused registration storage is 12 zero bytes. Bytes from `0x2F9` are `0xFF` filler and stay unmapped.
 
@@ -323,6 +341,14 @@ Menu 911 bits, from the manual list RX EQ, TX EQ (FM, NFM), TX EQ (DV). Each che
 | 2 | `0x04` | TX EQ (DV) |
 | 3–7 | `0xF8` | Unused. Left unchanged |
 
+Menu 960 bits, from the manual list Key Lock and Frequency Lock. Each checkbox was measured on its own. Value `0` (neither) was not measured. Bits 2–7 are left unchanged.
+
+| Bit | Mask | Lock |
+| --- | --- | --- |
+| 0 | `0x01` | Key Lock |
+| 1 | `0x02` | Frequency Lock |
+| 2–7 | `0xFC` | Unused. Left unchanged |
+
 Menu 551 bits, from the manual list Weather, Digipeater, Mobile, Object, NAVITRA, 1-WAY, Others. Turning Mobile and 1-WAY off cleared `0x04` and `0x20`. That list order from bit 0 puts Mobile on `0x04` and 1-WAY on `0x20`. The other five masks follow the same order and were not measured on their own. Bit 7 stays as it was.
 
 | Bit | Mask | Type | Source |
@@ -359,30 +385,14 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 700 | — | Per manual | No measured clone byte in this repo |
 | 701 | — | Per manual | No measured clone byte in this repo |
 | 710 | — | Per manual | No measured clone byte in this repo |
-| 905 | — | Per manual | No measured clone byte in this repo |
-| 906 | — | Per manual | No measured clone byte in this repo |
-| 910 | — | Per manual | No measured clone byte in this repo |
 | 912 | — | Per manual | No measured clone byte in this repo |
 | 913 | — | Per manual | No measured clone byte in this repo |
-| 916 | — | Per manual | No measured clone byte in this repo |
-| 917 | — | Per manual | No measured clone byte in this repo |
-| 918 | — | Per manual | No measured clone byte in this repo |
-| 930 | — | Per manual | No measured clone byte in this repo |
-| 936 | — | Per manual | No measured clone byte in this repo |
 | 940 | — | Per manual | No measured clone byte in this repo |
 | 941 | — | Per manual | No measured clone byte in this repo |
 | 942 | — | Per manual | No measured clone byte in this repo |
 | 943 | — | Per manual | No measured clone byte in this repo |
 | 944 | — | Per manual | No measured clone byte in this repo |
-| 960 | — | Per manual | No measured clone byte in this repo |
-| 962 | — | Per manual | No measured clone byte in this repo |
-| 963 | — | Per manual | No measured clone byte in this repo |
-| 974 | — | Per manual | No measured clone byte in this repo |
 | 980 | — | Per manual | No measured clone byte in this repo |
-| 981 | — | Per manual | No measured clone byte in this repo |
-| 982 | — | Per manual | No measured clone byte in this repo |
-| 983 | — | Per manual | No measured clone byte in this repo |
-| 984 | — | Per manual | No measured clone byte in this repo |
 | 990 | — | Per manual | No measured clone byte in this repo |
 
 APRS SSID is text, not an enum. An enum would write the list index as one byte. The radio stores the characters of the suffix, hyphen included, so a 6-character callsign and a `-15` SSID still fit menu 500, which allows 9 characters. The 3-byte width is inferred from that limit; a two-digit SSID was not measured.
