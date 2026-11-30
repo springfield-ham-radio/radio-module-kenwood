@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.36.0');
+    expect(radioConfig.version).toBe('1.37.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -310,6 +310,9 @@ describe('Kenwood TH-D74 module', () => {
     contents[0x1089] = 0;
     contents[0x108a] = 0;
     contents[0x108b] = 0;
+    for (const offset of [0x1064, 0x1065, 0x1066, 0x1073, 0x1074, 0x1075, 0x1078, 0x1079, 0x1084, 0x1086, 0x1087, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091]) {
+      contents[offset] = 0;
+    }
     writeAscii(contents, 0x10c0, 'HELLO !!', 16, 0);
     writeAscii(contents, 0x1200, 'W1AW', 6, 0);
     writeAscii(contents, 0x1206, '-7', 3, 0);
@@ -516,7 +519,14 @@ describe('Kenwood TH-D74 module', () => {
       [0x1030, 1],
       [0x1032, 1],
       [0x1060, 4],
+      [0x1064, 3],
       [0x1067, 1],
+      [0x1073, 3],
+      [0x1078, 2],
+      [0x1084, 1],
+      [0x1086, 2],
+      [0x108c, 1],
+      [0x108e, 4],
       [0x1071, 2],
       [0x1076, 2],
       [0x107f, 1],
