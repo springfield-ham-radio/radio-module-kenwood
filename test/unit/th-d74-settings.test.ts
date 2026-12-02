@@ -3190,6 +3190,18 @@ describe('TH-D74 menu settings', () => {
       }
     }
 
+    function seedFmRecordPads(base: number): void {
+      contents[base + 0x15] = 0xa5;
+      contents[base + 0x16] = 0xa5;
+      contents[base + 0x17] = 0xa5;
+    }
+
+    function expectFmUsedPads(image: Uint8Array, base: number): void {
+      expect(image[base + 0x15], `pad 0x${(base + 0x15).toString(16)}`).toBe(0xa5);
+      expect(image[base + 0x16], `pad 0x${(base + 0x16).toString(16)}`).toBe(0xa5);
+      expect(image[base + 0x17], `pad 0x${(base + 0x17).toString(16)}`).toBe(0xa5);
+    }
+
     function seedFm0Used(): void {
       const base = 0x04cd00;
       contents[base + 0] = 0xa0;
@@ -3198,9 +3210,7 @@ describe('TH-D74 menu settings', () => {
       contents[base + 3] = 0x05;
       contents[base + 4] = 0x00;
       writeAscii(contents, base + 0x05, 'TEST0', 16, 0);
-      contents[base + 0x15] = 0xff;
-      contents[base + 0x16] = 0xff;
-      contents[base + 0x17] = 0xff;
+      seedFmRecordPads(base);
     }
 
     for (const sample of [
@@ -3260,9 +3270,7 @@ describe('TH-D74 menu settings', () => {
     contents[fm1Base + 3] = 0x06;
     contents[fm1Base + 4] = 0x00;
     writeAscii(contents, fm1Base + 0x05, 'TEST1', 16, 0);
-    contents[fm1Base + 0x15] = 0xff;
-    contents[fm1Base + 0x16] = 0xff;
-    contents[fm1Base + 0x17] = 0xff;
+    seedFmRecordPads(fm1Base);
 
     const fm9Base = 0x04cd00 + 9 * 24;
     contents[fm9Base + 0] = 0x60;
@@ -3271,14 +3279,13 @@ describe('TH-D74 menu settings', () => {
     contents[fm9Base + 3] = 0x06;
     contents[fm9Base + 4] = 0x00;
     writeAscii(contents, fm9Base + 0x05, 'ABCDEFGHIJKLMNOP', 16, 0);
-    contents[fm9Base + 0x15] = 0xff;
-    contents[fm9Base + 0x16] = 0xff;
-    contents[fm9Base + 0x17] = 0xff;
+    seedFmRecordPads(fm9Base);
 
     const fm2Base = 0x04cd00 + 2 * 24;
     contents.fill(0xff, fm2Base, fm2Base + 5);
     contents.fill(0x00, fm2Base + 5, fm2Base + 21);
     contents.fill(0xff, fm2Base + 21, fm2Base + 24);
+    const emptyFm2 = Uint8Array.from(contents.subarray(fm2Base, fm2Base + 24));
 
     const measured = codec.decode({ contents, radioModel: modelId });
     const list = asList(measured.settings.fmRadioList);
@@ -3294,7 +3301,16 @@ describe('TH-D74 menu settings', () => {
     expect(roundTrip.contents.subarray(0x04cd00, 0x04cd00 + 24)).toEqual(contents.subarray(0x04cd00, 0x04cd00 + 24));
     expect(roundTrip.contents.subarray(fm1Base, fm1Base + 24)).toEqual(contents.subarray(fm1Base, fm1Base + 24));
     expect(roundTrip.contents.subarray(fm9Base, fm9Base + 24)).toEqual(contents.subarray(fm9Base, fm9Base + 24));
+    expect(roundTrip.contents.subarray(fm2Base, fm2Base + 24)).toEqual(emptyFm2);
+    expectFmUsedPads(roundTrip.contents, 0x04cd00);
+    expectFmUsedPads(roundTrip.contents, fm1Base);
+    expectFmUsedPads(roundTrip.contents, fm9Base);
     expectHolesUnchanged(roundTrip.contents);
+
+    const clearBase = Uint8Array.from(roundTrip.contents);
+    clearBase[0x04cd00 + 0x15] = 0xff;
+    clearBase[0x04cd00 + 0x16] = 0xff;
+    clearBase[0x04cd00 + 0x17] = 0xff;
 
     const cleared = codec.encode(
       {
@@ -3306,7 +3322,7 @@ describe('TH-D74 menu settings', () => {
           ),
         },
       },
-      { contents: Uint8Array.from(contents), radioModel: modelId },
+      { contents: clearBase, radioModel: modelId },
     );
     const emptyRecord = cleared.contents.subarray(0x04cd00, 0x04cd00 + 24);
     expect([...emptyRecord]).toEqual([
@@ -3328,13 +3344,13 @@ describe('TH-D74 menu settings', () => {
           ),
         },
       },
-      { contents: Uint8Array.from(contents), radioModel: modelId },
+      { contents: Uint8Array.from(roundTrip.contents), radioModel: modelId },
     );
     expect(
       asRecord(asList(codec.decode({ contents: longNameTrip.contents, radioModel: modelId }).settings.fmRadioList)[0])
         .name,
     ).toBe('ABCDEFGHIJKLMNOP');
-    expect(longNameTrip.contents[0x04cd00 + 0x15]).toBe(0xff);
+    expectFmUsedPads(longNameTrip.contents, 0x04cd00);
     expectHolesUnchanged(longNameTrip.contents);
   });
 });

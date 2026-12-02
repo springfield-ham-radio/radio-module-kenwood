@@ -10663,7 +10663,7 @@
               "number": 710,
               "code": "FM Radio List"
             },
-            "description": "FM broadcast frequency in Hz, stored as a little-endian uint32 (same encoding as a memory channel receive frequency). Index 0 is FM0, index 9 is FM9. Measured FM0 88.1 MHz is 88,100,000 (A0 4C 40 05). Measured FM1 101.1 MHz is 101,100,000 (E0 A9 06 06). Measured FM9 107.9 MHz is 107,900,000 (60 6C 6E 06). An empty slot starts with 0xFFFFFFFF at +0x00; FM2-FM8 were not edited in session H.",
+            "description": "FM broadcast frequency in Hz, entered as an integer on the radio form (for example 88100000 for 88.1 MHz). Radio form index 1 is FM0 and index 10 is FM9. Stored as a little-endian uint32 (same encoding as a memory channel receive frequency). Measured FM0 88.1 MHz is 88,100,000 (A0 4C 40 05). Measured FM1 101.1 MHz is 101,100,000 (E0 A9 06 06). Measured FM9 107.9 MHz is 107,900,000 (60 6C 6E 06). An empty slot starts with 0xFFFFFFFF at +0x00; FM2-FM8 were not edited in session H.",
             "section": "FM Broadcasting",
             "sectionOrder": 7,
             "order": 71000
