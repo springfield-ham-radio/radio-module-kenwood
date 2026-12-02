@@ -2269,19 +2269,165 @@ describe('TH-D74 menu settings', () => {
       logger: new MockLogLayer(),
     });
 
-    function enumLabels(structId: string, fieldId: string): string[] {
-      const struct = memoryMap.structs.find((entry) => entry.id === structId);
-      const field = struct?.fields.find((entry) => entry.id === fieldId);
-      if (!field?.value || field.value.kind !== 'enum') {
-        throw new Error(`${structId}.${fieldId} is not an enum`);
-      }
-      return field.value.values;
-    }
+    const TX_EQ_LABELS = [
+      '-9 dB',
+      '-8 dB',
+      '-7 dB',
+      '-6 dB',
+      '-5 dB',
+      '-4 dB',
+      '-3 dB',
+      '-2 dB',
+      '-1 dB',
+      '0 dB',
+      '+1 dB',
+      '+2 dB',
+      '+3 dB',
+    ] as const;
+    const RX_EQ_LABELS = [
+      '-9 dB',
+      '-8 dB',
+      '-7 dB',
+      '-6 dB',
+      '-5 dB',
+      '-4 dB',
+      '-3 dB',
+      '-2 dB',
+      '-1 dB',
+      '0 dB',
+      '+1 dB',
+      '+2 dB',
+      '+3 dB',
+      '+4 dB',
+      '+5 dB',
+      '+6 dB',
+      '+7 dB',
+      '+8 dB',
+      '+9 dB',
+    ] as const;
+    const PF_TRANSCEIVER_LABELS = [
+      'Recording',
+      'Voice Message 1',
+      'Voice Message 2',
+      'Voice Message 3',
+      'Voice Message 4',
+      'Reserved (0x05)',
+      'Voice Guidance',
+      'Battery Level',
+      'VOX',
+      'Group Name',
+      'Balance',
+      'GPS',
+      'Track Log',
+      'SQL',
+      'SHIFT',
+      'STEP',
+      'LOW',
+      'Key Lock',
+      'Lockout',
+      'M>V',
+      'T.SEL',
+      'NEW',
+      'Voice Alert',
+      'Reserved (0x17)',
+      'LCD Brightness',
+      'Reserved (0x19)',
+      'Reserved (0x1A)',
+      'DTMF CH0',
+      'EchoLink CH0',
+      '1750Hz Tone',
+      'M.IN',
+    ] as const;
+    const PF_MIC_LABELS = [
+      'Recording',
+      'Voice Message 1',
+      'Voice Message 2',
+      'Voice Message 3',
+      'Voice Message 4',
+      'Reserved (0x05)',
+      'Voice Guidance',
+      'Battery Level',
+      'VOX',
+      'Group Name',
+      'Balance',
+      'GPS',
+      'Track Log',
+      'SQL',
+      'SHIFT',
+      'STEP',
+      'LOW',
+      'Key Lock',
+      'Lockout',
+      'M>V',
+      'T.SEL',
+      'NEW',
+      'Voice Alert',
+      'Reserved (0x17)',
+      'LCD Brightness',
+      'Reserved (0x19)',
+      'Reserved (0x1A)',
+      'DTMF CH0',
+      'EchoLink CH0',
+      '1750Hz Tone',
+      'Reserved (0x1E)',
+      'Screen Capture',
+      'MODE',
+      'MENU',
+      'A/B',
+      'VFO',
+      'MR',
+      'CALL',
+      'MSG',
+      'LIST',
+      'BCON',
+      'REV',
+      'TONE',
+      'Reserved (0x2B)',
+      'MHz',
+      'MARK',
+      'DUAL',
+      'APRS',
+      'OBJ',
+      'ATT',
+      'FINE',
+      'POS',
+      'BAND',
+      'MONI',
+      'UP',
+      'DOWN',
+    ] as const;
 
-    const txEqLabels = enumLabels('txEqLevel', 'band04');
-    const rxEqLabels = enumLabels('rxEqLevel', 'band04');
-    const pfTransceiverLabels = enumLabels('pf1Key', 'function');
-    const pfMicLabels = enumLabels('pf1Mic', 'function');
+    expect(TX_EQ_LABELS.length).toBe(13);
+    expect(TX_EQ_LABELS[0]).toBe('-9 dB');
+    expect(TX_EQ_LABELS[9]).toBe('0 dB');
+    expect(TX_EQ_LABELS[12]).toBe('+3 dB');
+    expect(RX_EQ_LABELS.length).toBe(19);
+    expect(RX_EQ_LABELS[0]).toBe('-9 dB');
+    expect(RX_EQ_LABELS[9]).toBe('0 dB');
+    expect(RX_EQ_LABELS[18]).toBe('+9 dB');
+    expect(PF_TRANSCEIVER_LABELS.length).toBe(31);
+    expect(PF_TRANSCEIVER_LABELS[0]).toBe('Recording');
+    expect(PF_TRANSCEIVER_LABELS[5]).toBe('Reserved (0x05)');
+    expect(PF_TRANSCEIVER_LABELS[10]).toBe('Balance');
+    expect(PF_TRANSCEIVER_LABELS[11]).toBe('GPS');
+    expect(PF_TRANSCEIVER_LABELS[23]).toBe('Reserved (0x17)');
+    expect(PF_TRANSCEIVER_LABELS[25]).toBe('Reserved (0x19)');
+    expect(PF_TRANSCEIVER_LABELS[26]).toBe('Reserved (0x1A)');
+    expect(PF_TRANSCEIVER_LABELS[30]).toBe('M.IN');
+    expect(PF_TRANSCEIVER_LABELS).not.toContain('DOWN');
+    expect(PF_MIC_LABELS.length).toBe(56);
+    expect(PF_MIC_LABELS[0]).toBe('Recording');
+    expect(PF_MIC_LABELS[5]).toBe('Reserved (0x05)');
+    expect(PF_MIC_LABELS[23]).toBe('Reserved (0x17)');
+    expect(PF_MIC_LABELS[25]).toBe('Reserved (0x19)');
+    expect(PF_MIC_LABELS[26]).toBe('Reserved (0x1A)');
+    expect(PF_MIC_LABELS[30]).toBe('Reserved (0x1E)');
+    expect(PF_MIC_LABELS[34]).toBe('A/B');
+    expect(PF_MIC_LABELS[35]).toBe('VFO');
+    expect(PF_MIC_LABELS[36]).toBe('MR');
+    expect(PF_MIC_LABELS[43]).toBe('Reserved (0x2B)');
+    expect(PF_MIC_LABELS[55]).toBe('DOWN');
+    expect(PF_MIC_LABELS).not.toContain('M.IN');
 
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
@@ -2324,29 +2470,39 @@ describe('TH-D74 menu settings', () => {
     ];
 
     for (const band of txBands) {
-      for (let raw = 0; raw < txEqLabels.length; raw += 1) {
+      for (let raw = 0; raw < TX_EQ_LABELS.length; raw += 1) {
         for (let offset = 0x1068; offset <= 0x106b; offset += 1) {
           contents[offset] = 9;
         }
         contents[band.offset] = raw;
         const decoded = codec.decode({ contents, radioModel: modelId });
-        expect(String(asRecord(asRecord(decoded.settings).txEqLevel)[band.field])).toBe(txEqLabels[raw]!);
+        expect(String(asRecord(asRecord(decoded.settings).txEqLevel)[band.field])).toBe(TX_EQ_LABELS[raw]!);
         const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
         expect(encoded.contents[band.offset]).toBe(raw);
+        for (const other of txBands) {
+          if (other.offset !== band.offset) {
+            expect(encoded.contents[other.offset]).toBe(9);
+          }
+        }
         expectHolesUnchanged(encoded.contents);
       }
     }
 
     for (const band of rxBands) {
-      for (let raw = 0; raw < rxEqLabels.length; raw += 1) {
+      for (let raw = 0; raw < RX_EQ_LABELS.length; raw += 1) {
         for (let offset = 0x106c; offset <= 0x1070; offset += 1) {
           contents[offset] = 9;
         }
         contents[band.offset] = raw;
         const decoded = codec.decode({ contents, radioModel: modelId });
-        expect(String(asRecord(asRecord(decoded.settings).rxEqLevel)[band.field])).toBe(rxEqLabels[raw]!);
+        expect(String(asRecord(asRecord(decoded.settings).rxEqLevel)[band.field])).toBe(RX_EQ_LABELS[raw]!);
         const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
         expect(encoded.contents[band.offset]).toBe(raw);
+        for (const other of rxBands) {
+          if (other.offset !== band.offset) {
+            expect(encoded.contents[other.offset]).toBe(9);
+          }
+        }
         expectHolesUnchanged(encoded.contents);
       }
     }
@@ -2356,10 +2512,10 @@ describe('TH-D74 menu settings', () => {
       { offset: 0x107b, structId: 'pf2Key' },
     ];
     for (const key of transceiverKeys) {
-      for (let raw = 0; raw < pfTransceiverLabels.length; raw += 1) {
+      for (let raw = 0; raw < PF_TRANSCEIVER_LABELS.length; raw += 1) {
         contents[key.offset] = raw;
         const decoded = codec.decode({ contents, radioModel: modelId });
-        expect(String(asRecord(asRecord(decoded.settings)[key.structId]).function)).toBe(pfTransceiverLabels[raw]!);
+        expect(String(asRecord(asRecord(decoded.settings)[key.structId]).function)).toBe(PF_TRANSCEIVER_LABELS[raw]!);
         const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
         expect(encoded.contents[key.offset]).toBe(raw);
         expectHolesUnchanged(encoded.contents);
@@ -2373,22 +2529,16 @@ describe('TH-D74 menu settings', () => {
       { offset: 0x107e, structId: 'pf3Mic' },
     ];
     for (const key of micKeys) {
-      for (let raw = 0; raw < pfMicLabels.length; raw += 1) {
+      for (let raw = 0; raw < PF_MIC_LABELS.length; raw += 1) {
         contents[key.offset] = raw;
         const decoded = codec.decode({ contents, radioModel: modelId });
-        expect(String(asRecord(asRecord(decoded.settings)[key.structId]).function)).toBe(pfMicLabels[raw]!);
+        expect(String(asRecord(asRecord(decoded.settings)[key.structId]).function)).toBe(PF_MIC_LABELS[raw]!);
         const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
         expect(encoded.contents[key.offset]).toBe(raw);
         expectHolesUnchanged(encoded.contents);
         expect(encoded.contents[0x1091]).toBe(0);
       }
     }
-
-    expect(pfTransceiverLabels[30]).toBe('M.IN');
-    expect(pfTransceiverLabels).not.toContain('DOWN');
-    expect(pfMicLabels[30]).toBe('Reserved (0x1E)');
-    expect(pfMicLabels).not.toContain('M.IN');
-    expect(pfMicLabels[55]).toBe('DOWN');
 
     for (const sample of [
       { raw: 0, expected: 'English' },
