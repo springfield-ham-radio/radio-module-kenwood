@@ -1,3 +1,13 @@
+## [2.32.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.31.0...v2.32.0) (2026-12-02)
+
+### Features
+
+* map TH-D74 GPS menus 403 Operating Mode and 405 PC Output ([#77](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/77)) ([72957af](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/72957afdabfee9cef9c0a9c62c815494708daa58))
+
+### Bug Fixes
+
+* **deps:** bump cross-spawn from 7.0.6 to 7.1.2 ([#76](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/76)) ([9f7f193](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/9f7f193e67613d108ce8f120d5b8c586893fa297))
+
 ## [2.31.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.30.0...v2.31.0) (2026-12-02)
 
 ### Features
