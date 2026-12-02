@@ -1,3 +1,9 @@
+## [2.31.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.30.0...v2.31.0) (2026-12-02)
+
+### Features
+
+* map remaining TH-D74 configuration menus 912, 913, 940-944 and 990 ([#75](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/75)) ([fe6f325](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/fe6f3259c474d91471a73da4d96b250ecb4d79b7)), references [#73](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/73)
+
 ## [2.30.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.29.0...v2.30.0) (2026-11-30)
 
 ### Features
