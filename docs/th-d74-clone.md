@@ -138,6 +138,8 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 906 Background Color | Configuration - Display | `0x1065` | `0` Black, `1` White. Both measured |
 | 910 Balance | Configuration - Audio | `0x1066` | Index 0–9 in menu order, not a 0/25/50/75/100 scale. Measured: `0` A:100, B:0; `3` A:100, B:75; `4` A:100, B:100; `8` B:100, A:0; `9` Operation Band Only. `1`, `2`, `5`, `6`, and `7` follow that order and were not measured on their own |
 | 911 TX/RX EQ | Configuration - Audio | `0x1067` | RX EQ `0x01`, TX EQ (FM, NFM) `0x02`, TX EQ (DV) `0x04`. Bits 3–7 (`0xF8`) stay as they were. See the bit table below |
+| 912 TX EQ Level | Configuration - Audio | `0x1068`–`0x106B` | Four bands (0.4, 0.8, 1.6, 3.2 kHz), each one byte, dB+9, TX range −9..+3. Measured on 0.4 kHz: −9 dB=`0`, 0 dB=`9`, +3 dB=`12`. Other TX bands measured 0 dB=`9` and −9 dB=`0`. Mid levels follow the 1 dB step and were not measured on their own |
+| 913 RX EQ Level | Configuration - Audio | `0x106C`–`0x1070` | Five bands (0.4, 0.8, 1.6, 3.2, 6.4 kHz), each one byte, dB+9, RX range −9..+9. Measured on 0.4 kHz: −9 dB=`0`, 0 dB=`9`, +9 dB=`18`. Other RX bands measured 0 dB=`9` and −9 dB=`0`. Mid levels follow the 1 dB step and were not measured on their own. 6.4 kHz is still stored in DV/DR even though the manual says it is not reflected in the received voice |
 | 914 Beep | Configuration - Audio | `0x1071` | `0` Off, `1` On |
 | 915 Beep Volume | Configuration - Audio | `0x1072` | Level N stored as N−1. Measured L1=`0`, L5=`4` (default), L7=`6`. The others follow that order and were not measured on their own |
 | 916 Voice Guidance | Configuration - Audio | `0x1073` | `0` Off, `1` Manual, `2` Auto1, `3` Auto2. All measured |
@@ -147,6 +149,11 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 921 Auto Power Off | Configuration - Battery | `0x1077` | `0` Off, `1` 15 min, `2` 30 min, `3` 60 min |
 | 930 Bluetooth | Configuration - Bluetooth | `0x1078` | `0` Off, `1` On. Both measured |
 | 936 Auto Connect | Configuration - Bluetooth | `0x1079` | `0` Off, `1` On. Both measured. Manual default is On |
+| 940 PF1 Key | Configuration - Auxiliary | `0x107A` | Unified function code. Transceiver list through M.IN (`0`–`30`); does not offer Screen Capture through DOWN. Baseline Balance=`10` |
+| 941 PF2 Key | Configuration - Auxiliary | `0x107B` | Same table. Baseline GPS=`11` |
+| 942 PF1 (Mic) | Configuration - Auxiliary | `0x107C` | Same table plus microphone suffix through DOWN (`0`–`55`); M.IN is not offered (`30` skipped). Baseline A/B=`34` |
+| 943 PF2 (Mic) | Configuration - Auxiliary | `0x107D` | Same table. Baseline VFO=`35` |
+| 944 PF3 (Mic) | Configuration - Auxiliary | `0x107E` | Same table. Baseline MR=`36` |
 | 945 Cursor Shift | Configuration - Auxiliary | `0x107F` | `0x00` Off, `0x01` 1.0 s, `0x02` 1.5 s, `0x03` 2.0 s |
 | 960 Keys Lock Type | Configuration - Lock | `0x1084` | Key Lock `0x01`, Frequency Lock `0x02`, both `0x03`. Bits 2–7 (`0xFC`) stay as they were. See the bit table below. Value `0` was not measured |
 | 961 DTMF Keys Lock | Configuration - Lock | `0x1085` | `0` Off, `1` On |
@@ -161,6 +168,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 982 PC Output(APRS) | Configuration - Interface | `0x108F` | `0` USB, `1` Bluetooth |
 | 983 KISS | Configuration - Interface | `0x1090` | `0` USB, `1` Bluetooth |
 | 984 DV/DR | Configuration - Interface | `0x1091` | `0` USB, `1` Bluetooth |
+| 990 Language | Configuration - System | `0x1092` | `0` English, `1` Japanese. Baseline English |
 | 903 Power-on Message | Configuration - Display | `0x10C0` | 16 ASCII. Edited text is NUL-padded. A clone image stored trailing spaces (`0x20`) at `0x10CA`–`0x10CB`; an unchanged write keeps those bytes |
 | 400 Built-in GPS | GPS - Basic Settings | `0x1100` | `0` Off, `1` On |
 | 401 My Position (in use) | GPS - Basic Settings | `0x11C0` | `0`–`4` My Position 1–5, `5` GPS. `1`–`3` inferred. Not the manual's printed order |
@@ -242,7 +250,66 @@ Digital menus **610** through **618**, **630** through **632**, and **640** thro
 
 Configuration menus **901**, **904**, **911**, **915**, and **971** through **973** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (driver 1.34.0, map 1.18.0 at capture time). Each step changed one byte aside from the ignored counter at `0x038C`. Menu 970 stays one byte at `0x1088`; **971** through **973** occupy `0x1089` through `0x108B`, each its own menu byte.
 
-Configuration menus **905**, **906**, **910**, **916** through **918**, **930**, **936**, **960**, **962**, **963**, **974**, and **981** through **984** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (sessions 9A and 9B). Each step changed mapped bytes aside from the ignored counter at `0x038C`. Turning menu **963** Volume Lock On also changed unmapped `0x000B` (`00` to `1F` in session 9B). Bytes `0x1068` through `0x1070`, `0x107A` through `0x107E`, `0x1080` through `0x1083`, and `0x108D` stay unmapped; `0x108D` is not menu 980.
+Configuration menus **905**, **906**, **910**, **916** through **918**, **930**, **936**, **960**, **962**, **963**, **974**, and **981** through **984** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (sessions 9A and 9B). Each step changed mapped bytes aside from the ignored counter at `0x038C`. Turning menu **963** Volume Lock On also changed unmapped `0x000B` (`00` to `1F` in session 9B). Bytes `0x1080` through `0x1083` and `0x108D` stay unmapped; `0x108D` is not menu 980. Menu **980** USB Function is not mapped because Mass Storage drops the clone COM port.
+
+Configuration menus **912**, **913**, **940** through **944**, and **990** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29 through December 1, 2026** (sessions 9C, 9D, and 9F). Menu **911** TX/RX EQ enable bits were left off and were not changed. Menu **942** was walked on **December 1, 2026** to label every selectable PF function code shared by menus **940** through **944**. The five PF keys share one unified code table at `0x107A` through `0x107E`.
+
+Menus **940** and **941** offer the transceiver list through M.IN (codes `0`–`30`) and do not offer Screen Capture through DOWN. Menus **942** through **944** offer the shared list plus the microphone-only suffix through DOWN (`0`–`55`) and do not offer M.IN (code `30` is unused on those keys). Unused codes `0x05`, `0x17`, `0x19`, `0x1A`, and on mic keys also `0x1E` (M.IN) and `0x2B`, appear in EEPROM but have no item in the radio list.
+
+| Byte | Label | Offered on |
+| --- | --- | --- |
+| 0 | Recording | 940–944 |
+| 1–4 | Voice Message 1–4 | 940–944 |
+| 5 | (unused) | — |
+| 6 | Voice Guidance | 940–944 |
+| 7 | Battery Level | 940–944 |
+| 8 | VOX | 940–944 |
+| 9 | Group Name | 940–944 |
+| 10 | Balance | 940–944 |
+| 11 | GPS | 940–944 |
+| 12 | Track Log | 940–944 |
+| 13 | SQL | 940–944 |
+| 14 | SHIFT | 940–944 |
+| 15 | STEP | 940–944 |
+| 16 | LOW | 940–944 |
+| 17 | Key Lock | 940–944 |
+| 18 | Lockout | 940–944 |
+| 19 | M>V | 940–944 |
+| 20 | T.SEL | 940–944 |
+| 21 | NEW | 940–944 |
+| 22 | Voice Alert | 940–944 |
+| 23 | (unused) | — |
+| 24 | LCD Brightness | 940–944 |
+| 25–26 | (unused) | — |
+| 27 | DTMF CH0 | 940–944 |
+| 28 | EchoLink CH0 | 940–944 |
+| 29 | 1750Hz Tone | 940–944 |
+| 30 | M.IN | 940–941 only |
+| 31 | Screen Capture | 942–944 |
+| 32 | MODE | 942–944 |
+| 33 | MENU | 942–944 |
+| 34 | A/B | 942–944 |
+| 35 | VFO | 942–944 |
+| 36 | MR | 942–944 |
+| 37 | CALL | 942–944 |
+| 38 | MSG | 942–944 |
+| 39 | LIST | 942–944 |
+| 40 | BCON | 942–944 |
+| 41 | REV | 942–944 |
+| 42 | TONE | 942–944 |
+| 43 | (unused) | — |
+| 44 | MHz | 942–944 |
+| 45 | MARK | 942–944 |
+| 46 | DUAL | 942–944 |
+| 47 | APRS | 942–944 |
+| 48 | OBJ | 942–944 |
+| 49 | ATT | 942–944 |
+| 50 | FINE | 942–944 |
+| 51 | POS | 942–944 |
+| 52 | BAND | 942–944 |
+| 53 | MONI | 942–944 |
+| 54 | UP | 942–944 |
+| 55 | DOWN | 942–944 |
 
 Menu 610 My Callsign is the in-use registration at `0x2B0` plus six records of 12 bytes starting at `0x2B1`. Registration 1 uses `0x2B1`–`0x2BC` (the original single callsign/memo mapping). Registration 2 is at `0x2BD`, stride 12, through registration 6 at `0x2ED`–`0x2F8`. Unused registration storage is 12 zero bytes. Bytes from `0x2F9` are `0xFF` filler and stay unmapped.
 
@@ -385,15 +452,7 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 700 | — | Per manual | No measured clone byte in this repo |
 | 701 | — | Per manual | No measured clone byte in this repo |
 | 710 | — | Per manual | No measured clone byte in this repo |
-| 912 | — | Per manual | No measured clone byte in this repo |
-| 913 | — | Per manual | No measured clone byte in this repo |
-| 940 | — | Per manual | No measured clone byte in this repo |
-| 941 | — | Per manual | No measured clone byte in this repo |
-| 942 | — | Per manual | No measured clone byte in this repo |
-| 943 | — | Per manual | No measured clone byte in this repo |
-| 944 | — | Per manual | No measured clone byte in this repo |
-| 980 | — | Per manual | No measured clone byte in this repo |
-| 990 | — | Per manual | No measured clone byte in this repo |
+| 980 | — | Per manual | No measured clone byte in this repo; Mass Storage drops the clone COM port |
 
 APRS SSID is text, not an enum. An enum would write the list index as one byte. The radio stores the characters of the suffix, hyphen included, so a 6-character callsign and a `-15` SSID still fit menu 500, which allows 9 characters. The 3-byte width is inferred from that limit; a two-digit SSID was not measured.
 
