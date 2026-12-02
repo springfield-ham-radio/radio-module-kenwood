@@ -65,8 +65,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.38.0');
-    expect(memoryMap.version).toBe('1.22.0');
+    expect(version).toBe('1.39.0');
+    expect(memoryMap.version).toBe('1.23.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -248,9 +248,11 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(990)).toBe('Configuration / System');
     expect(seen.get(400)).toBe('GPS / Basic Settings');
     expect(seen.get(401)).toBe('GPS / Basic Settings');
+    expect(seen.get(403)).toBe('GPS / Basic Settings');
+    expect(seen.get(405)).toBe('GPS / Basic Settings');
     expect(seen.get(406)).toBe('GPS / Basic Settings');
     expect(seen.get(410)).toBe('GPS / Track Log');
-    expect(seen.size).toBe(150);
+    expect(seen.size).toBe(152);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -1898,7 +1900,7 @@ describe('TH-D74 menu settings', () => {
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
     // Scalar menus must already be legal values. 0xFF decodes as the first option and would be rewritten.
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077, 0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091, 0x1100, 0x1101, 0x1103, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077, 0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091, 0x1100, 0x1101, 0x1102, 0x1103, 0x1104, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     for (let offset = 0x1068; offset <= 0x1070; offset += 1) {
@@ -2865,9 +2867,11 @@ describe('TH-D74 menu settings', () => {
       logger: new MockLogLayer(),
     });
     const contents = new Uint8Array(500480).fill(0xff);
-    for (const gap of [0x1102, 0x1104, 0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f, 0x1114, 0x1115, 0x1116, 0x1117, 0x1118, 0x1119, 0x111a, 0x111b] as const) {
+    for (const gap of [0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f, 0x1114, 0x1115, 0x1116, 0x1117, 0x1118, 0x1119, 0x111a, 0x111b] as const) {
       contents[gap] = 0xa5;
     }
+    contents[0x1102] = 0;
+    contents[0x1104] = 0;
     const position = [0x31, 0x01, 0x00, 0x00, 0x1e, 0x0c, 0x48, 0x0d, 0x61, 0x38, 0x78, 0x1e];
     position.forEach((byte, index) => {
       contents[0x1120 + index] = byte;
@@ -3051,7 +3055,7 @@ describe('TH-D74 menu settings', () => {
       expect(strideRoundTrip.contents[base + 0x0c]).toBe(0x0b);
     }
 
-    const gapOffsets = [0x1102, 0x1104, 0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f] as const;
+    const gapOffsets = [0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f] as const;
     for (const gap of gapOffsets) {
       contents[gap] = 0xa5;
     }
@@ -3075,5 +3079,82 @@ describe('TH-D74 menu settings', () => {
         codec.encode(codec.decode({ contents, radioModel: modelId }), { contents: Uint8Array.from(contents), radioModel: modelId }).contents[gap],
       ).toBe(0xa5);
     }
+  });
+
+  it('encodes and decodes measured GPS menus 403 and 405', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const holeOffsets = [
+      0x1107, 0x1109, 0x110a, 0x110b, 0x110c, 0x110d, 0x110e, 0x110f, 0x1114, 0x1115, 0x1116, 0x1117, 0x1118, 0x1119,
+      0x111a, 0x111b,
+    ] as const;
+    const contents = new Uint8Array(500480).fill(0xff);
+    for (const hole of holeOffsets) {
+      contents[hole] = 0xa5;
+    }
+    contents[0x1103] = 0x05;
+    contents[0x1104] = 0x01;
+
+    function expectHolesUnchanged(image: Uint8Array): void {
+      for (const hole of holeOffsets) {
+        expect(image[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    for (const sample of [
+      { offset: 0x1102, raw: 0x00, structId: 'gpsOperatingMode', field: 'mode', expected: 'Normal' },
+      { offset: 0x1102, raw: 0x01, structId: 'gpsOperatingMode', field: 'mode', expected: 'GPS Receiver' },
+      { offset: 0x1104, raw: 0x00, structId: 'gpsPcOutput', field: 'enabled', expected: 'false' },
+      { offset: 0x1104, raw: 0x01, structId: 'gpsPcOutput', field: 'enabled', expected: 'true' },
+    ] as const) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field])).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+      expectHolesUnchanged(encoded.contents);
+    }
+
+    const base403 = Uint8Array.from(contents);
+    base403[0x1102] = 0x00;
+    base403[0x1103] = 0x05;
+    base403[0x1104] = 0x01;
+    const receiver = codec.encode(
+      {
+        ...codec.decode({ contents: base403, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents: base403, radioModel: modelId }).settings,
+          gpsOperatingMode: { mode: 'GPS Receiver' },
+        },
+      },
+      { contents: Uint8Array.from(base403), radioModel: modelId },
+    );
+    expect(receiver.contents[0x1102]).toBe(0x01);
+    expect(receiver.contents[0x1103]).toBe(0x05);
+    expect(receiver.contents[0x1104]).toBe(0x01);
+    expectHolesUnchanged(receiver.contents);
+
+    const base405 = Uint8Array.from(contents);
+    base405[0x1102] = 0x01;
+    base405[0x1103] = 0x05;
+    base405[0x1104] = 0x00;
+    const pcOn = codec.encode(
+      {
+        ...codec.decode({ contents: base405, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents: base405, radioModel: modelId }).settings,
+          gpsPcOutput: { enabled: true },
+        },
+      },
+      { contents: Uint8Array.from(base405), radioModel: modelId },
+    );
+    expect(pcOn.contents[0x1104]).toBe(0x01);
+    expect(pcOn.contents[0x1102]).toBe(0x01);
+    expect(pcOn.contents[0x1103]).toBe(0x05);
+    expectHolesUnchanged(pcOn.contents);
   });
 });

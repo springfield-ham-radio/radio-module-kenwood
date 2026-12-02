@@ -1,5 +1,5 @@
 {
-  "version": "1.22.0",
+  "version": "1.23.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -4041,6 +4041,38 @@
     },
 
     {
+      "id": "gpsOperatingMode",
+      "seek": "0x1102",
+      "fields": [
+        {
+          "id": "mode",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Normal",
+              "GPS Receiver"
+            ]
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "Operating Mode",
+            "widget": "select",
+            "menu": {
+              "number": 403,
+              "code": "Operating Mode"
+            },
+            "description": "GPS operating mode. Measured on the radio: 0 is Normal and 1 is GPS Receiver. GPS Receiver mode did not change any other clone-image byte; USB stayed connected.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40300
+          }
+        }
+      ]
+    },
+
+    {
       "id": "gpsBatterySaver",
       "seek": "0x1103",
       "fields": [
@@ -4071,6 +4103,34 @@
             "section": "GPS",
             "sectionOrder": 4,
             "order": 40400
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "gpsPcOutput",
+      "seek": "0x1104",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "gps",
+            "subgroup": "basic-settings",
+            "label": "PC Output",
+            "widget": "switch",
+            "menu": {
+              "number": 405,
+              "code": "PC Output"
+            },
+            "description": "Turns GPS PC output on or off. Measured on the radio: 0 is Off and 1 is On.",
+            "section": "GPS",
+            "sectionOrder": 4,
+            "order": 40500
           }
         }
       ]
