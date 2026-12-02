@@ -65,8 +65,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.39.0');
-    expect(memoryMap.version).toBe('1.23.0');
+    expect(version).toBe('1.40.0');
+    expect(memoryMap.version).toBe('1.24.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -97,6 +97,8 @@ describe('TH-D74 menu settings', () => {
         { from: 610, to: 618, section: 'Digital', order: 6, subgroup: 'tx-rx', label: 'TX/RX' },
         { from: 630, to: 632, section: 'Digital', order: 6, subgroup: 'gps-data-tx', label: 'GPS Data TX' },
         { from: 640, to: 645, section: 'Digital', order: 6, subgroup: 'rx-notification', label: 'RX Notification' },
+        { from: 700, to: 709, section: 'FM Broadcasting', order: 7, subgroup: 'basic-settings', label: 'Basic Settings' },
+        { from: 710, to: 719, section: 'FM Broadcasting', order: 7, subgroup: 'memory', label: 'Memory' },
         { from: 900, to: 909, section: 'Configuration', order: 9, subgroup: 'display', label: 'Display' },
         { from: 910, to: 919, section: 'Configuration', order: 9, subgroup: 'audio', label: 'Audio' },
         { from: 920, to: 929, section: 'Configuration', order: 9, subgroup: 'battery', label: 'Battery' },
@@ -252,7 +254,10 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(405)).toBe('GPS / Basic Settings');
     expect(seen.get(406)).toBe('GPS / Basic Settings');
     expect(seen.get(410)).toBe('GPS / Track Log');
-    expect(seen.size).toBe(152);
+    expect(seen.get(700)).toBe('FM Broadcasting / Basic Settings');
+    expect(seen.get(701)).toBe('FM Broadcasting / Basic Settings');
+    expect(seen.get(710)).toBe('FM Broadcasting / Memory');
+    expect(seen.size).toBe(155);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -1900,7 +1905,7 @@ describe('TH-D74 menu settings', () => {
     const contents = new Uint8Array(500480).fill(0xff);
     contents.fill(0x20, 0x14800, 0x14800 + 30 * 16);
     // Scalar menus must already be legal values. 0xFF decodes as the first option and would be rewritten.
-    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077, 0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091, 0x1100, 0x1101, 0x1102, 0x1103, 0x1104, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
+    for (const offset of [0x1000, 0x1001, 0x1002, 0x1003, 0x1007, 0x1006, 0x1008, 0x1009, 0x100a, 0x100c, 0x100d, 0x1011, 0x1012, 0x1013, 0x1018, 0x1019, 0x101a, 0x101b, 0x101c, 0x101d, 0x101e, 0x101f, 0x1020, 0x1021, 0x1024, 0x1026, 0x1027, 0x1028, 0x1030, 0x1032, 0x1040, 0x1041, 0x1060, 0x1061, 0x1062, 0x1063, 0x1064, 0x1065, 0x1066, 0x1067, 0x1071, 0x1072, 0x1073, 0x1074, 0x1075, 0x1076, 0x1077, 0x1078, 0x1079, 0x107f, 0x1084, 0x1085, 0x1086, 0x1087, 0x1088, 0x1089, 0x108a, 0x108b, 0x108c, 0x108e, 0x108f, 0x1090, 0x1091, 0x1100, 0x1101, 0x1102, 0x1103, 0x1104, 0x1105, 0x1106, 0x1108, 0x1110, 0x1111, 0x1112, 0x1113, 0x11c0, 0x120b, 0x120c, 0x120d, 0x120f, 0x1213, 0x1215, 0x1216, 0x1219, 0x121a, 0x121b, 0x1220, 0x1221, 0x1222, 0x122f, 0x125a, 0x128a, 0x12ba, 0x12ea, 0x132a, 0x1361, 0x1362, 0x1363, 0x1364, 0x1365, 0x136a, 0x136b, 0x136c, 0x136d, 0x1375, 0x1376, 0x1378, 0x1460, 0x14b0, 0x14b1, 0x185e, 0x185f, 0x1869, 0x186a]) {
       contents[offset] = 0;
     }
     for (let offset = 0x1068; offset <= 0x1070; offset += 1) {
@@ -3156,5 +3161,180 @@ describe('TH-D74 menu settings', () => {
     expect(pcOn.contents[0x1102]).toBe(0x01);
     expect(pcOn.contents[0x1103]).toBe(0x05);
     expectHolesUnchanged(pcOn.contents);
+  });
+
+  it('encodes and decodes measured FM menus 700, 701, and 710', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const autoMuteStruct = memoryMap.structs.find((entry) => entry.id === 'fmAutoMuteReturnTime');
+    const autoMuteSeconds = autoMuteStruct?.fields.find((field) => field.id === 'seconds');
+    expect(autoMuteSeconds?.value).toMatchObject({ kind: 'integer', min: 1, max: 10 });
+
+    const holeOffsets = [
+      0x1033, 0x1034, 0x1035, 0x1036, 0x1037, 0x1038, 0x1039, 0x103a, 0x103b, 0x103c, 0x103d, 0x103e, 0x103f, 0x1042,
+      0x039e, 0x039f, 0x03a0, 0x03a1, 0x03a2, 0x03a3,
+    ] as const;
+    const contents = new Uint8Array(500480).fill(0xff);
+    for (const hole of holeOffsets) {
+      contents[hole] = 0xa5;
+    }
+    contents[0x1041] = 0x03;
+
+    function expectHolesUnchanged(image: Uint8Array): void {
+      for (const hole of holeOffsets) {
+        expect(image[hole], `hole 0x${hole.toString(16)}`).toBe(0xa5);
+      }
+    }
+
+    function seedFm0Used(): void {
+      const base = 0x04cd00;
+      contents[base + 0] = 0xa0;
+      contents[base + 1] = 0x4c;
+      contents[base + 2] = 0x40;
+      contents[base + 3] = 0x05;
+      contents[base + 4] = 0x00;
+      writeAscii(contents, base + 0x05, 'TEST0', 16, 0);
+      contents[base + 0x15] = 0xff;
+      contents[base + 0x16] = 0xff;
+      contents[base + 0x17] = 0xff;
+    }
+
+    for (const sample of [
+      { offset: 0x1040, raw: 0x00, structId: 'fmRadioMode', field: 'enabled', expected: 'false' },
+      { offset: 0x1040, raw: 0x01, structId: 'fmRadioMode', field: 'enabled', expected: 'true' },
+      { offset: 0x1041, raw: 0x01, structId: 'fmAutoMuteReturnTime', field: 'seconds', expected: '1' },
+      { offset: 0x1041, raw: 0x03, structId: 'fmAutoMuteReturnTime', field: 'seconds', expected: '3' },
+      { offset: 0x1041, raw: 0x0a, structId: 'fmAutoMuteReturnTime', field: 'seconds', expected: '10' },
+    ] as const) {
+      contents[sample.offset] = sample.raw;
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      expect(String(asRecord(asRecord(decoded.settings)[sample.structId])[sample.field])).toBe(sample.expected);
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[sample.offset]).toBe(sample.raw);
+      expectHolesUnchanged(encoded.contents);
+    }
+
+    const base700 = Uint8Array.from(contents);
+    base700[0x1040] = 0x00;
+    base700[0x1041] = 0x0a;
+    const modeOn = codec.encode(
+      {
+        ...codec.decode({ contents: base700, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents: base700, radioModel: modelId }).settings,
+          fmRadioMode: { enabled: true },
+        },
+      },
+      { contents: Uint8Array.from(base700), radioModel: modelId },
+    );
+    expect(modeOn.contents[0x1040]).toBe(0x01);
+    expect(modeOn.contents[0x1041]).toBe(0x0a);
+    expectHolesUnchanged(modeOn.contents);
+
+    const base701 = Uint8Array.from(contents);
+    base701[0x1040] = 0x01;
+    base701[0x1041] = 0x05;
+    const muteTime = codec.encode(
+      {
+        ...codec.decode({ contents: base701, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents: base701, radioModel: modelId }).settings,
+          fmAutoMuteReturnTime: { seconds: 7 },
+        },
+      },
+      { contents: Uint8Array.from(base701), radioModel: modelId },
+    );
+    expect(muteTime.contents[0x1041]).toBe(0x07);
+    expect(muteTime.contents[0x1040]).toBe(0x01);
+    expectHolesUnchanged(muteTime.contents);
+
+    seedFm0Used();
+    const fm1Base = 0x04cd00 + 24;
+    contents[fm1Base + 0] = 0xe0;
+    contents[fm1Base + 1] = 0xa9;
+    contents[fm1Base + 2] = 0x06;
+    contents[fm1Base + 3] = 0x06;
+    contents[fm1Base + 4] = 0x00;
+    writeAscii(contents, fm1Base + 0x05, 'TEST1', 16, 0);
+    contents[fm1Base + 0x15] = 0xff;
+    contents[fm1Base + 0x16] = 0xff;
+    contents[fm1Base + 0x17] = 0xff;
+
+    const fm9Base = 0x04cd00 + 9 * 24;
+    contents[fm9Base + 0] = 0x60;
+    contents[fm9Base + 1] = 0x6c;
+    contents[fm9Base + 2] = 0x6e;
+    contents[fm9Base + 3] = 0x06;
+    contents[fm9Base + 4] = 0x00;
+    writeAscii(contents, fm9Base + 0x05, 'ABCDEFGHIJKLMNOP', 16, 0);
+    contents[fm9Base + 0x15] = 0xff;
+    contents[fm9Base + 0x16] = 0xff;
+    contents[fm9Base + 0x17] = 0xff;
+
+    const fm2Base = 0x04cd00 + 2 * 24;
+    contents.fill(0xff, fm2Base, fm2Base + 5);
+    contents.fill(0x00, fm2Base + 5, fm2Base + 21);
+    contents.fill(0xff, fm2Base + 21, fm2Base + 24);
+
+    const measured = codec.decode({ contents, radioModel: modelId });
+    const list = asList(measured.settings.fmRadioList);
+    expect(asRecord(list[0]).freq).toBe(88_100_000);
+    expect(asRecord(list[0]).name).toBe('TEST0');
+    expect(asRecord(list[1]).freq).toBe(101_100_000);
+    expect(asRecord(list[1]).name).toBe('TEST1');
+    expect(asRecord(list[9]).freq).toBe(107_900_000);
+    expect(asRecord(list[9]).name).toBe('ABCDEFGHIJKLMNOP');
+    expect(list[2]).toBeNull();
+
+    const roundTrip = codec.encode(measured, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(roundTrip.contents.subarray(0x04cd00, 0x04cd00 + 24)).toEqual(contents.subarray(0x04cd00, 0x04cd00 + 24));
+    expect(roundTrip.contents.subarray(fm1Base, fm1Base + 24)).toEqual(contents.subarray(fm1Base, fm1Base + 24));
+    expect(roundTrip.contents.subarray(fm9Base, fm9Base + 24)).toEqual(contents.subarray(fm9Base, fm9Base + 24));
+    expectHolesUnchanged(roundTrip.contents);
+
+    const cleared = codec.encode(
+      {
+        ...measured,
+        settings: {
+          ...measured.settings,
+          fmRadioList: list.map((item, index) =>
+            index === 0 ? { freq: 0xffff_ffff, used: 0xff, name: '' } : item,
+          ),
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    const emptyRecord = cleared.contents.subarray(0x04cd00, 0x04cd00 + 24);
+    expect([...emptyRecord]).toEqual([
+      0xff, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+      0x00, 0x00, 0xff, 0xff, 0xff,
+    ]);
+    expect(codec.decode({ contents: cleared.contents, radioModel: modelId }).settings.fmRadioList[0]).toBeNull();
+    expectHolesUnchanged(cleared.contents);
+
+    const longNameTrip = codec.encode(
+      {
+        ...measured,
+        settings: {
+          ...measured.settings,
+          fmRadioList: list.map((item, index) =>
+            index === 0 && item && typeof item === 'object'
+              ? { ...(item as Record<string, unknown>), name: 'ABCDEFGHIJKLMNOPQ' }
+              : item,
+          ),
+        },
+      },
+      { contents: Uint8Array.from(contents), radioModel: modelId },
+    );
+    expect(
+      asRecord(asList(codec.decode({ contents: longNameTrip.contents, radioModel: modelId }).settings.fmRadioList)[0])
+        .name,
+    ).toBe('ABCDEFGHIJKLMNOP');
+    expect(longNameTrip.contents[0x04cd00 + 0x15]).toBe(0xff);
+    expectHolesUnchanged(longNameTrip.contents);
   });
 });

@@ -70,9 +70,9 @@ Installing this driver requires HamBench with bundled `@springfield/ham-radio-ap
 
 ## Menu settings (absolute image offsets)
 
-These are the first radio-wide settings. Bytes outside the fields below are not part of the map. `0x038C` is a read/change counter: it advances on every clone read (TH-D74A diffs Nov 23–24, 2026 saw `0x06` → `0x10` → `0x23`) and on menu edits, so it stays unmapped. The driver config `capture.ignore` lists `0x038C` for HamBench's menu-capture wizard so diffs skip that byte. The operating-state region `0x0300`–`0x03FF` stays unmapped. Menu 103 FM Narrow does not persist across restart or clone read; it appears only live in Band A operating state at `0x0309`, so it is not mapped here. Menu 104 is not mapped because the radio does not persist it. The byte at `0x1010` stays unmapped (it held `0x01` in the Nov 27, 2026 Priority Scan menu capture and is not this menu).
+These are the first radio-wide settings. Bytes outside the fields below are not part of the map. `0x038C` is a read/change counter: it advances on every clone read (TH-D74A diffs Nov 23–24, 2026 saw `0x06` → `0x10` → `0x23`) and on menu edits, so it stays unmapped. The driver config `capture.ignore` lists `0x038C` for HamBench's menu-capture wizard so diffs skip that byte. The operating-state region `0x0300`–`0x03FF` stays unmapped, including session H live FM state at `0x039E` (selected FM index), `0x039F` (unexplained flag), and `0x03A0`–`0x03A3` (current Hz). Menu 103 FM Narrow does not persist across restart or clone read; it appears only live in Band A operating state at `0x0309`, so it is not mapped here. Menu 104 is not mapped because the radio does not persist it. The byte at `0x1010` stays unmapped (it held `0x01` in the Nov 27, 2026 Priority Scan menu capture and is not this menu).
 
-Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is the radio's top-level menu category (`TX/RX`, `Memory`, `Audio File`, `GPS`, `APRS`, `Digital`, `Configuration`). `sectionOrder` is that category's hundred (1 for the 100s, 3 for Audio File, 4 for GPS, 5 for APRS, 9 for Configuration). `subgroup` is the id of the radio group inside that category (`rx`, `beacon-tx`, `display`). The declared `groups` array uses the same ids, with `label` set to the name the radio shows (`RX`, `Beacon TX Control`, `Display`) and nested groups listed in menu order. The table below still shows the full `Category - Group` path. Memory group names have no menu number and no subgroup. Their section is `Memory` with order 2, so they sit at the top of that page. APRS My Callsign is menu 500 (verified on the radio, October 31, 2026).
+Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is the radio's top-level menu category (`TX/RX`, `Memory`, `Audio File`, `GPS`, `APRS`, `Digital`, `FM Broadcasting`, `Configuration`). `sectionOrder` is that category's hundred (1 for the 100s, 3 for Audio File, 4 for GPS, 5 for APRS, 6 for Digital, 7 for FM Broadcasting, 9 for Configuration). `subgroup` is the id of the radio group inside that category (`rx`, `beacon-tx`, `display`). The declared `groups` array uses the same ids, with `label` set to the name the radio shows (`RX`, `Beacon TX Control`, `Display`) and nested groups listed in menu order. The table below still shows the full `Category - Group` path. Memory group names have no menu number and no subgroup. Their section is `Memory` with order 2, so they sit at the top of that page. APRS My Callsign is menu 500 (verified on the radio, October 31, 2026).
 
 | Menu | Section | Offset | Storage |
 | --- | --- | --- | --- |
@@ -130,6 +130,9 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 181 LED Control | TX/RX - Others | `0x1028` | Bitfield. Bit 0 (0x01) RX, bit 1 (0x02) FM Radio. Measured on K5FAR's TH-D74A (Nov 24, 2026): `0x01` default (RX on), `0x03` both on, `0x02` FM Radio only. Bits 2–7 unknown; left unchanged on write |
 | 202 Recall Method | Memory - Memory Channel | `0x1030` | `0` All Bands, `1` Current Band |
 | 311 TX Monitor | Audio File - Voice Message | `0x1032` | `1` On, `0` Off |
+| 700 FM Radio Mode | FM Broadcasting - Basic Settings | `0x1040` | `0` Off, `1` On. Both measured. Menu 710 is only available when this is On (manual p. 21-2) |
+| 701 Auto Mute RET. Time | FM Broadcasting - Basic Settings | `0x1041` | Raw seconds 1–10. Measured 1=`0x01`, 3=`0x03` (default), 10=`0x0A`. Values 2–9 inferred |
+| 710 FM Radio List | FM Broadcasting - Memory | `0x04CD00` | Ten 24-byte records FM0–FM9. See below |
 | 900 Backlight Control | Configuration - Display | `0x1060` | `0` Manual, `1` On, `2` Auto, `3` Auto (DC-IN). Manual menu order is Auto / Auto (DC-IN) / Manual / On; only `0` and `3` were measured |
 | 901 Backlight Timer | Configuration - Display | `0x1061` | Raw seconds 3–60. Measured `0x03` = 3 s, `0x0A` = 10 s (default), and `0x3C` = 60 s. The other seconds follow that count and were not measured on their own |
 | 902 LCD Brightness | Configuration - Display | `0x1062` | `0x00` Low, `0x01` Medium, `0x02` High |
@@ -249,6 +252,10 @@ Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `
 Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, ending immediately before bulletin group at `0x183B`. The width is inferred from that adjacency. Factory text is `ALL,QST,CQ,KWD`.
 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
+
+FM menus **700**, **701**, and **710** were measured on a TH-D74A with HamBench's menu capture wizard on **December 1, 2026** (session **H**). Baseline and steps 1–5 used map 1.22.0; step 6 and restore used 1.23.0; the 700/701/710 regions were unmapped in both. The restore verified `matchesBaseline`. Each mapped byte moved on its own step aside from the ignored counter at `0x038C`. Turning menu **700** FM Radio Mode On in step 3 also changed `0x1041` from `0x0A` (10 sec) back to `0x03` (3 sec); that may be a radio side effect or a snapshot coincidence. Byte `0x1042`, filler `0x1033`–`0x103F`, and bytes `0x1043`–`0x105F` stay unmapped.
+
+Menu 710 FM Radio List is ten records of 24 bytes at `0x04CD00`, stride `0x18`. Per record: `+0x00` little-endian uint32 frequency in Hz; `+0x04` occupancy (`0x00` used, `0xFF` empty; only `0x00` measured on used slots); `+0x05` 16-byte ASCII name NUL-padded; `+0x15`–`+0x17` `0xFF` padding stay unmapped. Empty slot is `FF FF FF FF FF` + 16×`0x00` + `FF FF FF` (not all `0xFF`). Measured FM0 88.1 MHz / TEST0, FM1 101.1 MHz / TEST1, FM9 107.9 MHz / ABCDEFGHIJKLMNOP (16 characters, no NUL). FM2–FM8 stayed empty.
 
 Configuration menus **901**, **904**, **911**, **915**, and **971** through **973** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (driver 1.34.0, map 1.18.0 at capture time). Each step changed one byte aside from the ignored counter at `0x038C`. Menu 970 stays one byte at `0x1088`; **971** through **973** occupy `0x1089` through `0x108B`, each its own menu byte.
 
@@ -448,9 +455,6 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 301 | — | Per manual | No measured clone byte in this repo |
 | 302 | — | Per manual | No measured clone byte in this repo |
 | 312 | — | Per manual | No measured clone byte in this repo |
-| 700 | — | Per manual | No measured clone byte in this repo |
-| 701 | — | Per manual | No measured clone byte in this repo |
-| 710 | — | Per manual | No measured clone byte in this repo |
 | 980 | — | Per manual | No measured clone byte in this repo; Mass Storage drops the clone COM port |
 
 APRS SSID is text, not an enum. An enum would write the list index as one byte. The radio stores the characters of the suffix, hyphen included, so a 6-character callsign and a `-15` SSID still fit menu 500, which allows 9 characters. The 3-byte width is inferred from that limit; a two-digit SSID was not measured.
