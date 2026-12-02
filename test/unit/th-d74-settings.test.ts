@@ -3119,37 +3119,41 @@ describe('TH-D74 menu settings', () => {
       expectHolesUnchanged(encoded.contents);
     }
 
-    const base = Uint8Array.from(contents);
-    base[0x1102] = 0x00;
-    base[0x1104] = 0x00;
-    base[0x1103] = 0x05;
+    const base403 = Uint8Array.from(contents);
+    base403[0x1102] = 0x00;
+    base403[0x1103] = 0x05;
+    base403[0x1104] = 0x01;
     const receiver = codec.encode(
       {
-        ...codec.decode({ contents: base, radioModel: modelId }),
+        ...codec.decode({ contents: base403, radioModel: modelId }),
         settings: {
-          ...codec.decode({ contents: base, radioModel: modelId }).settings,
+          ...codec.decode({ contents: base403, radioModel: modelId }).settings,
           gpsOperatingMode: { mode: 'GPS Receiver' },
         },
       },
-      { contents: Uint8Array.from(base), radioModel: modelId },
+      { contents: Uint8Array.from(base403), radioModel: modelId },
     );
     expect(receiver.contents[0x1102]).toBe(0x01);
     expect(receiver.contents[0x1103]).toBe(0x05);
-    expect(receiver.contents[0x1104]).toBe(0x00);
+    expect(receiver.contents[0x1104]).toBe(0x01);
     expectHolesUnchanged(receiver.contents);
 
+    const base405 = Uint8Array.from(contents);
+    base405[0x1102] = 0x01;
+    base405[0x1103] = 0x05;
+    base405[0x1104] = 0x00;
     const pcOn = codec.encode(
       {
-        ...codec.decode({ contents: base, radioModel: modelId }),
+        ...codec.decode({ contents: base405, radioModel: modelId }),
         settings: {
-          ...codec.decode({ contents: base, radioModel: modelId }).settings,
+          ...codec.decode({ contents: base405, radioModel: modelId }).settings,
           gpsPcOutput: { enabled: true },
         },
       },
-      { contents: Uint8Array.from(base), radioModel: modelId },
+      { contents: Uint8Array.from(base405), radioModel: modelId },
     );
     expect(pcOn.contents[0x1104]).toBe(0x01);
-    expect(pcOn.contents[0x1102]).toBe(0x00);
+    expect(pcOn.contents[0x1102]).toBe(0x01);
     expect(pcOn.contents[0x1103]).toBe(0x05);
     expectHolesUnchanged(pcOn.contents);
   });
