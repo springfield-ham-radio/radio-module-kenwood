@@ -1,5 +1,5 @@
 {
-  "version": "1.21.0",
+  "version": "1.22.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -194,6 +194,12 @@
           "id": "interface",
           "label": "Interface",
           "description": "Menus 981-984 from the 29 Nov 2026 session 9B capture. Each is its own USB/Bluetooth byte at 0x108E-0x1091, not a packed bitfield. 980 is not mapped (Mass Storage drops the clone COM port). 0x108D stays unmapped; do not guess it is 980."
+        }
+        ,
+        {
+          "id": "system",
+          "label": "System",
+          "description": "Menu 990 from the 29 Nov 2026 session 9D capture. 991 Version is a viewer and 999 Reset is not mapped."
         }
       ]
     }
@@ -10834,6 +10840,372 @@
       ]
     },
     {
+      "id": "txEqLevel",
+      "seek": "0x1068",
+      "fields": [
+        {
+          "id": "band04",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ 0.4 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 912,
+              "code": "TX EQ Level"
+            },
+            "description": "Transmit equalizer level at 0.4 kHz. The radio stores dB plus 9, not a signed dB. Measured on the radio: 0 dB is 9 (the typography default), -9 dB is 0, and +3 dB is 12. The mid levels -8 through -1 and +1 through +2 follow that 1 dB step and were not measured on their own. The TX range stops at +3 dB.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91200
+          }
+        },
+        {
+          "id": "band08",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ 0.8 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 912,
+              "code": "TX EQ Level"
+            },
+            "description": "Transmit equalizer level at 0.8 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +3 dB (12) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91201
+          }
+        },
+        {
+          "id": "band16",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ 1.6 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 912,
+              "code": "TX EQ Level"
+            },
+            "description": "Transmit equalizer level at 1.6 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +3 dB (12) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91202
+          }
+        },
+        {
+          "id": "band32",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "TX EQ 3.2 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 912,
+              "code": "TX EQ Level"
+            },
+            "description": "Transmit equalizer level at 3.2 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +3 dB (12) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91203
+          }
+        }
+      ]
+    },
+    {
+      "id": "rxEqLevel",
+      "seek": "0x106C",
+      "fields": [
+        {
+          "id": "band04",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB",
+              "+4 dB",
+              "+5 dB",
+              "+6 dB",
+              "+7 dB",
+              "+8 dB",
+              "+9 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ 0.4 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 913,
+              "code": "RX EQ Level"
+            },
+            "description": "Receive equalizer level at 0.4 kHz. The radio stores dB plus 9, not a signed dB. Measured on the radio: 0 dB is 9 (the typography default), -9 dB is 0, and +9 dB is 18. The mid levels -8 through -1 and +1 through +8 follow that 1 dB step and were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91300
+          }
+        },
+        {
+          "id": "band08",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB",
+              "+4 dB",
+              "+5 dB",
+              "+6 dB",
+              "+7 dB",
+              "+8 dB",
+              "+9 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ 0.8 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 913,
+              "code": "RX EQ Level"
+            },
+            "description": "Receive equalizer level at 0.8 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +9 dB (18) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91301
+          }
+        },
+        {
+          "id": "band16",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB",
+              "+4 dB",
+              "+5 dB",
+              "+6 dB",
+              "+7 dB",
+              "+8 dB",
+              "+9 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ 1.6 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 913,
+              "code": "RX EQ Level"
+            },
+            "description": "Receive equalizer level at 1.6 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +9 dB (18) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91302
+          }
+        },
+        {
+          "id": "band32",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB",
+              "+4 dB",
+              "+5 dB",
+              "+6 dB",
+              "+7 dB",
+              "+8 dB",
+              "+9 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ 3.2 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 913,
+              "code": "RX EQ Level"
+            },
+            "description": "Receive equalizer level at 3.2 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +9 dB (18) follows that scale and was not measured on this band. The mid levels were not measured on their own.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91303
+          }
+        },
+        {
+          "id": "band64",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "-9 dB",
+              "-8 dB",
+              "-7 dB",
+              "-6 dB",
+              "-5 dB",
+              "-4 dB",
+              "-3 dB",
+              "-2 dB",
+              "-1 dB",
+              "0 dB",
+              "+1 dB",
+              "+2 dB",
+              "+3 dB",
+              "+4 dB",
+              "+5 dB",
+              "+6 dB",
+              "+7 dB",
+              "+8 dB",
+              "+9 dB"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "audio",
+            "label": "RX EQ 6.4 kHz",
+            "widget": "select",
+            "menu": {
+              "number": 913,
+              "code": "RX EQ Level"
+            },
+            "description": "Receive equalizer level at 6.4 kHz. Same dB+9 encoding as the 0.4 kHz band. Measured on the radio: 0 dB is 9 (baseline) and -9 dB is 0. +9 dB (18) follows that scale and was not measured on this band. The mid levels were not measured on their own. In DV/DR mode the manual says 6.4 kHz is not reflected in the received voice; the byte is still stored.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 91304
+          }
+        }
+      ]
+    },
+    {
       "id": "beep",
       "seek": "0x1071",
       "fields": [
@@ -11117,6 +11489,381 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 93600
+          }
+        }
+      ]
+    },
+    {
+      "id": "pf1Key",
+      "seek": "0x107A",
+      "fields": [
+        {
+          "id": "function",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Recording",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4",
+              "Reserved (0x05)",
+              "Voice Guidance",
+              "Battery Level",
+              "VOX",
+              "Group Name",
+              "Balance",
+              "GPS",
+              "Track Log",
+              "SQL",
+              "SHIFT",
+              "STEP",
+              "LOW",
+              "Key Lock",
+              "Lockout",
+              "M>V",
+              "T.SEL",
+              "NEW",
+              "Voice Alert",
+              "Reserved (0x17)",
+              "LCD Brightness",
+              "Reserved (0x19)",
+              "Reserved (0x1A)",
+              "DTMF CH0",
+              "EchoLink CH0",
+              "1750Hz Tone",
+              "M.IN"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "PF1 Key",
+            "widget": "select",
+            "menu": {
+              "number": 940,
+              "code": "PF1 Key"
+            },
+            "description": "Function assigned to the transceiver PF1 key. The five PF keys share one unified function-code table. Unused slots have no item in the radio list; they are labeled Reserved (0xNN) so the enum stays in byte order. The radio skips those codes when stepping the list. This menu offers the transceiver list through M.IN (0 through 30) and does not offer the microphone-only functions (Screen Capture through DOWN). Measured on the 1 Dec 2026 Menu 942 walk for the shared codes, and on session 9D for this key: baseline is Balance (10); M.IN is 30.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94000
+          }
+        }
+      ]
+    },
+    {
+      "id": "pf2Key",
+      "seek": "0x107B",
+      "fields": [
+        {
+          "id": "function",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Recording",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4",
+              "Reserved (0x05)",
+              "Voice Guidance",
+              "Battery Level",
+              "VOX",
+              "Group Name",
+              "Balance",
+              "GPS",
+              "Track Log",
+              "SQL",
+              "SHIFT",
+              "STEP",
+              "LOW",
+              "Key Lock",
+              "Lockout",
+              "M>V",
+              "T.SEL",
+              "NEW",
+              "Voice Alert",
+              "Reserved (0x17)",
+              "LCD Brightness",
+              "Reserved (0x19)",
+              "Reserved (0x1A)",
+              "DTMF CH0",
+              "EchoLink CH0",
+              "1750Hz Tone",
+              "M.IN"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "PF2 Key",
+            "widget": "select",
+            "menu": {
+              "number": 941,
+              "code": "PF2 Key"
+            },
+            "description": "Function assigned to the transceiver PF2 key. The five PF keys share one unified function-code table. Unused slots have no item in the radio list; they are labeled Reserved (0xNN) so the enum stays in byte order. The radio skips those codes when stepping the list. This menu offers the transceiver list through M.IN (0 through 30) and does not offer the microphone-only functions (Screen Capture through DOWN). Measured on the 1 Dec 2026 Menu 942 walk for the shared codes, and on session 9D for this key: baseline is GPS (11); Recording is 0 and M.IN is 30.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94100
+          }
+        }
+      ]
+    },
+    {
+      "id": "pf1Mic",
+      "seek": "0x107C",
+      "fields": [
+        {
+          "id": "function",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Recording",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4",
+              "Reserved (0x05)",
+              "Voice Guidance",
+              "Battery Level",
+              "VOX",
+              "Group Name",
+              "Balance",
+              "GPS",
+              "Track Log",
+              "SQL",
+              "SHIFT",
+              "STEP",
+              "LOW",
+              "Key Lock",
+              "Lockout",
+              "M>V",
+              "T.SEL",
+              "NEW",
+              "Voice Alert",
+              "Reserved (0x17)",
+              "LCD Brightness",
+              "Reserved (0x19)",
+              "Reserved (0x1A)",
+              "DTMF CH0",
+              "EchoLink CH0",
+              "1750Hz Tone",
+              "Reserved (0x1E)",
+              "Screen Capture",
+              "MODE",
+              "MENU",
+              "A/B",
+              "VFO",
+              "MR",
+              "CALL",
+              "MSG",
+              "LIST",
+              "BCON",
+              "REV",
+              "TONE",
+              "Reserved (0x2B)",
+              "MHz",
+              "MARK",
+              "DUAL",
+              "APRS",
+              "OBJ",
+              "ATT",
+              "FINE",
+              "POS",
+              "BAND",
+              "MONI",
+              "UP",
+              "DOWN"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "PF1 (Mic)",
+            "widget": "select",
+            "menu": {
+              "number": 942,
+              "code": "PF1 (Mic)"
+            },
+            "description": "Function assigned to microphone PF1. The five PF keys share one unified function-code table. Unused slots have no item in the radio list; they are labeled Reserved (0xNN) so the enum stays in byte order. The radio skips those codes when stepping the list. This menu offers the shared functions plus the microphone-only suffix through DOWN (0 through 55) and does not offer M.IN (30 is Reserved). Measured on the 1 Dec 2026 Menu 942 walk. Baseline is A/B (34).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94200
+          }
+        }
+      ]
+    },
+    {
+      "id": "pf2Mic",
+      "seek": "0x107D",
+      "fields": [
+        {
+          "id": "function",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Recording",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4",
+              "Reserved (0x05)",
+              "Voice Guidance",
+              "Battery Level",
+              "VOX",
+              "Group Name",
+              "Balance",
+              "GPS",
+              "Track Log",
+              "SQL",
+              "SHIFT",
+              "STEP",
+              "LOW",
+              "Key Lock",
+              "Lockout",
+              "M>V",
+              "T.SEL",
+              "NEW",
+              "Voice Alert",
+              "Reserved (0x17)",
+              "LCD Brightness",
+              "Reserved (0x19)",
+              "Reserved (0x1A)",
+              "DTMF CH0",
+              "EchoLink CH0",
+              "1750Hz Tone",
+              "Reserved (0x1E)",
+              "Screen Capture",
+              "MODE",
+              "MENU",
+              "A/B",
+              "VFO",
+              "MR",
+              "CALL",
+              "MSG",
+              "LIST",
+              "BCON",
+              "REV",
+              "TONE",
+              "Reserved (0x2B)",
+              "MHz",
+              "MARK",
+              "DUAL",
+              "APRS",
+              "OBJ",
+              "ATT",
+              "FINE",
+              "POS",
+              "BAND",
+              "MONI",
+              "UP",
+              "DOWN"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "PF2 (Mic)",
+            "widget": "select",
+            "menu": {
+              "number": 943,
+              "code": "PF2 (Mic)"
+            },
+            "description": "Function assigned to microphone PF2. The five PF keys share one unified function-code table. Unused slots have no item in the radio list; they are labeled Reserved (0xNN) so the enum stays in byte order. The radio skips those codes when stepping the list. This menu offers the shared functions plus the microphone-only suffix through DOWN (0 through 55) and does not offer M.IN (30 is Reserved). Measured on the 1 Dec 2026 Menu 942 walk. Session 9D baseline for this key is VFO (35).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94300
+          }
+        }
+      ]
+    },
+    {
+      "id": "pf3Mic",
+      "seek": "0x107E",
+      "fields": [
+        {
+          "id": "function",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Recording",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4",
+              "Reserved (0x05)",
+              "Voice Guidance",
+              "Battery Level",
+              "VOX",
+              "Group Name",
+              "Balance",
+              "GPS",
+              "Track Log",
+              "SQL",
+              "SHIFT",
+              "STEP",
+              "LOW",
+              "Key Lock",
+              "Lockout",
+              "M>V",
+              "T.SEL",
+              "NEW",
+              "Voice Alert",
+              "Reserved (0x17)",
+              "LCD Brightness",
+              "Reserved (0x19)",
+              "Reserved (0x1A)",
+              "DTMF CH0",
+              "EchoLink CH0",
+              "1750Hz Tone",
+              "Reserved (0x1E)",
+              "Screen Capture",
+              "MODE",
+              "MENU",
+              "A/B",
+              "VFO",
+              "MR",
+              "CALL",
+              "MSG",
+              "LIST",
+              "BCON",
+              "REV",
+              "TONE",
+              "Reserved (0x2B)",
+              "MHz",
+              "MARK",
+              "DUAL",
+              "APRS",
+              "OBJ",
+              "ATT",
+              "FINE",
+              "POS",
+              "BAND",
+              "MONI",
+              "UP",
+              "DOWN"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "PF3 (Mic)",
+            "widget": "select",
+            "menu": {
+              "number": 944,
+              "code": "PF3 (Mic)"
+            },
+            "description": "Function assigned to microphone PF3. The five PF keys share one unified function-code table. Unused slots have no item in the radio list; they are labeled Reserved (0xNN) so the enum stays in byte order. The radio skips those codes when stepping the list. This menu offers the shared functions plus the microphone-only suffix through DOWN (0 through 55) and does not offer M.IN (30 is Reserved). Measured on the 1 Dec 2026 Menu 942 walk. Session 9D baseline for this key is MR (36).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94400
           }
         }
       ]
@@ -11568,6 +12315,38 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 98400
+          }
+        }
+      ]
+    }
+    ,
+    {
+      "id": "language",
+      "seek": "0x1092",
+      "fields": [
+        {
+          "id": "language",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "English",
+              "Japanese"
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "system",
+            "label": "Language",
+            "widget": "select",
+            "menu": {
+              "number": 990,
+              "code": "Language"
+            },
+            "description": "Front-panel UI language. Measured on the radio: 0 is English (baseline) and 1 is Japanese.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 99000
           }
         }
       ]
