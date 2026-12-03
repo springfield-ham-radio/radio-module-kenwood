@@ -257,6 +257,16 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(700)).toBe('FM Broadcasting / Basic Settings');
     expect(seen.get(701)).toBe('FM Broadcasting / Basic Settings');
     expect(seen.get(710)).toBe('FM Broadcasting / Memory');
+
+    const fmRadioList = memoryMap.structs.find((struct) => struct.id === 'fmRadioList');
+    const fmFreq = fmRadioList?.fields.find((field) => field.id === 'freq');
+    expect(fmFreq?.value).toMatchObject({ kind: 'integer', min: 76_000_000, max: 108_000_000 });
+    expect(fmFreq?.ui).toMatchObject({
+      scale: 1_000_000,
+      unit: 'MHz',
+      step: 0.1,
+    });
+    expect(fmFreq?.ui?.description ?? '').not.toMatch(/type.*Hz|enter.*Hz|88100000/i);
     expect(seen.size).toBe(155);
   });
 
