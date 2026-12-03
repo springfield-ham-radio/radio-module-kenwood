@@ -48,6 +48,17 @@ function parseSeek(seek: string | number): number {
   return Number.parseInt(seek, seek.trim().toLowerCase().startsWith('0x') ? 16 : 10);
 }
 
+function bufferSize(memoryConfig: RadioMemoryConfig): number {
+  return Math.max(...Object.values(memoryConfig.segments).map((segment) => segment.endAddress)) + 1;
+}
+
+function writeLittleEndian32(contents: Uint8Array, offset: number, hz: number): void {
+  contents[offset] = hz & 0xff;
+  contents[offset + 1] = (hz >> 8) & 0xff;
+  contents[offset + 2] = (hz >> 16) & 0xff;
+  contents[offset + 3] = (hz >> 24) & 0xff;
+}
+
 const DIGITAL_SCALAR_SEEDS = [
   0x02b0, 0x1a00, 0x1a01, 0x1a02, 0x1a03, 0x1a04, 0x1a05, 0x1a06, 0x1a0a, 0x1a0b, 0x1a0c, 0x1a0d, 0x1a0e, 0x1a0f,
   0x1a10, 0x1a11, 0x1a12, 0x1a60,
@@ -65,8 +76,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.40.0');
-    expect(memoryMap.version).toBe('1.24.0');
+    expect(version).toBe('1.41.0');
+    expect(memoryMap.version).toBe('1.25.0');
   });
 
   it('names each menu setting with the radio category and group', () => {
@@ -267,7 +278,7 @@ describe('TH-D74 menu settings', () => {
       step: 0.1,
     });
     expect(fmFreq?.ui?.description ?? '').not.toMatch(/type.*Hz|enter.*Hz|88100000/i);
-    expect(seen.size).toBe(155);
+    expect(seen.size).toBe(158);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -373,12 +384,14 @@ describe('TH-D74 menu settings', () => {
 
     const lowStructs = memoryMap.structs.filter((struct) => parseSeek(struct.seek) < 0x1000);
     expect(lowStructs.map((struct) => struct.id).sort()).toEqual([
+      'bandOffsetTable',
       'dstarMyCall',
       'dstarMyCallSelect',
       'dtmfMemoryCodes',
       'dtmfMemoryNames',
       'echoLinkMemoryCodes',
       'echoLinkMemoryNames',
+      'programmableVfoLimits',
     ]);
     expect(lowStructs.find((struct) => struct.id === 'dstarMyCall')?.seek).toBe('0x02B1');
   });
@@ -3171,6 +3184,124 @@ describe('TH-D74 menu settings', () => {
     expect(pcOn.contents[0x1102]).toBe(0x01);
     expect(pcOn.contents[0x1103]).toBe(0x05);
     expectHolesUnchanged(pcOn.contents);
+  });
+
+  it('encodes and decodes measured menus 100, 140, and 203', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(bufferSize(memoryConfig)).fill(0xff);
+    contents.fill(0xa5, 0x0600, 0x0600 + 0xc0);
+    contents.fill(0xa5, 0x0768, 0x0770);
+
+    writeLittleEndian32(contents, 0x0750, 136_000_000);
+    writeLittleEndian32(contents, 0x0754, 173_000_000);
+    writeLittleEndian32(contents, 0x0758, 216_000_000);
+    writeLittleEndian32(contents, 0x075c, 260_000_000);
+    writeLittleEndian32(contents, 0x0760, 410_000_000);
+    writeLittleEndian32(contents, 0x0764, 469_000_000);
+
+    writeLittleEndian32(contents, 0x0600, 223_000_000);
+    writeLittleEndian32(contents, 0x0604, 1_600_000);
+    writeLittleEndian32(contents, 0x0630, 442_525_000);
+    writeLittleEndian32(contents, 0x0634, 5_000_000);
+    writeLittleEndian32(contents, 0x0660, 475_750_000);
+    contents[0x0664] = 0x00;
+    contents[0x0665] = 0x00;
+    contents[0x0666] = 0x00;
+    contents[0x0667] = 0x00;
+    writeLittleEndian32(contents, 0x0690, 145_470_000);
+    writeLittleEndian32(contents, 0x0694, 600_000);
+
+    const limitsDecoded = codec.decode({ contents, radioModel: modelId });
+    const limits = asList(limitsDecoded.settings.programmableVfoLimits);
+    expect(asRecord(limits[0]).lowerLimitHz).toBe(136_000_000);
+    expect(asRecord(limits[0]).upperLimitHz).toBe(173_000_000);
+    expect(asRecord(limits[1]).lowerLimitHz).toBe(216_000_000);
+    expect(asRecord(limits[1]).upperLimitHz).toBe(260_000_000);
+    expect(asRecord(limits[2]).lowerLimitHz).toBe(410_000_000);
+    expect(asRecord(limits[2]).upperLimitHz).toBe(469_000_000);
+
+    limitsDecoded.settings.programmableVfoLimits = [
+      { lowerLimitHz: 137_000_000, upperLimitHz: 172_000_000 },
+      { lowerLimitHz: 216_000_000, upperLimitHz: 260_000_000 },
+      { lowerLimitHz: 411_000_000, upperLimitHz: 468_000_000 },
+    ];
+    const limitsEncoded = codec.encode(limitsDecoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+    expect(limitsEncoded.contents[0x0750]).toBe(0x40);
+    expect(limitsEncoded.contents[0x0751]).toBe(0x74);
+    expect(limitsEncoded.contents[0x0752]).toBe(0x2a);
+    expect(limitsEncoded.contents[0x0753]).toBe(0x08);
+    expect(limitsEncoded.contents[0x0754]).toBe(0x00);
+    expect(limitsEncoded.contents[0x0755]).toBe(0x83);
+    expect(limitsEncoded.contents[0x0756]).toBe(0x40);
+    expect(limitsEncoded.contents[0x0757]).toBe(0x0a);
+    expect(limitsEncoded.contents.subarray(0x0758, 0x0760)).toEqual(contents.subarray(0x0758, 0x0760));
+    expect(limitsEncoded.contents[0x0760]).toBe(0xc0);
+    expect(limitsEncoded.contents[0x0761]).toBe(0x5c);
+    expect(limitsEncoded.contents[0x0762]).toBe(0x7f);
+    expect(limitsEncoded.contents[0x0763]).toBe(0x18);
+    expect(limitsEncoded.contents[0x0764]).toBe(0x00);
+    expect(limitsEncoded.contents[0x0765]).toBe(0x1d);
+    expect(limitsEncoded.contents[0x0766]).toBe(0xe5);
+    expect(limitsEncoded.contents[0x0767]).toBe(0x1b);
+    expect(limitsEncoded.contents.subarray(0x0768, 0x0770)).toEqual(contents.subarray(0x0768, 0x0770));
+
+    const offsets = asList(codec.decode({ contents: limitsEncoded.contents, radioModel: modelId }).settings.bandOffsetTable);
+    expect(asRecord(offsets[0]).offset).toBe(1_600_000);
+    expect(asRecord(offsets[1]).offset).toBe(5_000_000);
+    expect(asRecord(offsets[2]).offset).toBe(0);
+    expect(asRecord(offsets[3]).offset).toBe(600_000);
+    expect(limitsEncoded.contents.subarray(0x0600, 0x0604)).toEqual(contents.subarray(0x0600, 0x0604));
+    expect(limitsEncoded.contents.subarray(0x0630, 0x0634)).toEqual(contents.subarray(0x0630, 0x0634));
+
+    const offsetEdited = codec.encode(
+      {
+        ...codec.decode({ contents: limitsEncoded.contents, radioModel: modelId }),
+        settings: {
+          ...codec.decode({ contents: limitsEncoded.contents, radioModel: modelId }).settings,
+          bandOffsetTable: offsets.map((row, index) =>
+            index === 1 ? { offset: 2_000_000 } : row,
+          ),
+        },
+      },
+      { contents: Uint8Array.from(limitsEncoded.contents), radioModel: modelId },
+    );
+    expect(offsetEdited.contents[0x0634]).toBe(0x80);
+    expect(offsetEdited.contents[0x0635]).toBe(0x84);
+    expect(offsetEdited.contents[0x0636]).toBe(0x1e);
+    expect(offsetEdited.contents[0x0637]).toBe(0x00);
+    expect(offsetEdited.contents.subarray(0x0600, 0x0604)).toEqual(contents.subarray(0x0600, 0x0604));
+    expect(offsetEdited.contents.subarray(0x0604, 0x0608)).toEqual(contents.subarray(0x0604, 0x0608));
+    expect(offsetEdited.contents.subarray(0x0664, 0x0668)).toEqual(contents.subarray(0x0664, 0x0668));
+    expect(offsetEdited.contents.subarray(0x0694, 0x0698)).toEqual(contents.subarray(0x0694, 0x0698));
+
+    const linkContents = Uint8Array.from(offsetEdited.contents);
+    linkContents[0x10a0] = 0x01;
+    linkContents[0x10a1] = 0x05;
+    const linkDecoded = codec.decode({ contents: linkContents, radioModel: modelId });
+    const links = asList(linkDecoded.settings.groupLink);
+    expect(asRecord(links[0]).group).toBe(1);
+    expect(asRecord(links[1]).group).toBe(5);
+    expect(links[2]).toBeNull();
+
+    const clearedLink = codec.encode(
+      {
+        ...linkDecoded,
+        settings: {
+          ...linkDecoded.settings,
+          groupLink: links.map((item, index) => (index === 0 ? null : item)),
+        },
+      },
+      { contents: Uint8Array.from(linkContents), radioModel: modelId },
+    );
+    expect(clearedLink.contents[0x10a0]).toBe(0xff);
+    expect(clearedLink.contents[0x10a1]).toBe(0x05);
+    expect(clearedLink.contents[0x10be]).toBe(0xff);
+    expect(codec.decode({ contents: clearedLink.contents, radioModel: modelId }).settings.groupLink[0]).toBeNull();
   });
 
   it('encodes and decodes measured FM menus 700, 701, and 710', () => {

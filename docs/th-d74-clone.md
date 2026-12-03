@@ -96,6 +96,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 643 Display Hold Time | Digital - RX Notification | `0x1A10` | `0` 0 sec, `1` 3 sec, `2` 5 sec, `3` 10 sec, `4` 20 sec, `5` 30 sec, `6` 60 sec, `7` Infinite. Measured `3` = 10 sec and `5` = 30 sec |
 | 644 Callsign Announce | Digital - RX Notification | `0x1A11` | `0` Off, `1` Kerchunk, `2` Except Kerchunk, `3` My Station Only, `4` All. Measured `0` and `4` |
 | 645 Standby Beep | Digital - RX Notification | `0x1A12` | `0` Off, `1` On |
+| 100 Programmable VFO | TX/RX - RX | `0x0750` | Three 8-byte band rows: lower u32 LE Hz, then upper u32 LE Hz. Index 0 is 144 MHz (measured edits 136→137 lower, 173→172 upper), index 1 is 220 MHz (factory pair at `0x0758`; not edited 3 Dec 2026), index 2 is 430 MHz (measured 410→411 lower, 469→468 upper). `0x0768`–`0x076F` is `0xFF` filler |
 | 101 Beat Shift | TX/RX - RX | `0x1000` | index `0..7` = Type 1 through Type 8 |
 | 102 Detect Out Select | TX/RX - RX | `0x1002` | `0` Off (AF), `1` IF, `2` Detect. `0` and `2` measured; `1` follows manual order. IF and Detect are only selectable and functional in Single Band mode with Band B as the operating band |
 | 105 WX Alert | TX/RX - RX | `0x1007` | `0` Off, `1` On. TH-D74A only (USA/Canada). Measured on hardware |
@@ -112,6 +113,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 134 Priority Scan | TX/RX - Scan | `0x1011` | `0` Off, `1` On. Measured on K5FAR's TH-D74A (Nov 27, 2026): `0x00` → `0x01`. Restore verified. The radio only allows On when Pri holds a Band B RX frequency (manual p. 9-4); not selectable in Single band A, with FM radio mode (Menu 700) On, or with WX alert (Menu 105) On |
 | 135 Scan Auto Backlight | TX/RX - Scan | `0x1012` | `0` Off, `1` On |
 | 136 Auto Weather Scan | TX/RX - Scan | `0x1013` | `0` Off, `1` 15 min, `2` 30 min, `3` 60 min. TH-D74A only (USA/Canada). Hardware read diff on K5FAR's TH-D74A (Nov 23, 2026): `0x00` → `0x02` when set from Off to 30 min. Manual p. 24-1 matches the radio; the p. 6-2 menu table erroneously lists Off/On |
+| 140 Offset Frequency | TX/RX - Repeater | `0x0604`, `0x0634`, `0x0664`, `0x0694` | Per-band stored offset u32 LE Hz at byte +4 of each 48-byte record starting at `0x0600` (stride `0x30`). EEPROM order: index 0 → 220 MHz segment (`0x0604`, baseline 1.60 MHz), 1 → 430 MHz (`0x0634`, measured 5.00↔2.00 MHz), 2 → 475 MHz segment (`0x0664`, baseline 0), 3 → 144 MHz (`0x0694`, baseline 0.60 MHz; not edited 3 Dec 2026). Frequency at +0 is last tuned for that segment and is not this menu. Live offsets at `0x0304` / `0x032C` mirror the table |
 | 141 Auto Offset | TX/RX - Repeater | `0x1018` | `0` Off, `1` On. Measured by switching the menu from On to Off |
 | 142 CALL Key | TX/RX - Repeater | `0x1019` | `0` CALL, `1` 1750 Hz |
 | 143 1750Hz TX Hold | TX/RX - Repeater | `0x101A` | `0` Off, `1` On |
@@ -129,6 +131,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 180 QSO Log | TX/RX - Others | `0x1027` | `0` Off, `1` On |
 | 181 LED Control | TX/RX - Others | `0x1028` | Bitfield. Bit 0 (0x01) RX, bit 1 (0x02) FM Radio. Measured on K5FAR's TH-D74A (Nov 24, 2026): `0x01` default (RX on), `0x03` both on, `0x02` FM Radio only. Bits 2–7 unknown; left unchanged on write |
 | 202 Recall Method | Memory - Memory Channel | `0x1030` | `0` All Bands, `1` Current Band |
+| 203 Group Link | Memory - Memory Channel | `0x10A0`–`0x10BD` | 30 slots, one byte each. `0xFF` unused; measured `0x01` = GRP-1, `0x05` = GRP-5 (group number, not one-based index). HamBench cannot yet clear an integer field back to `0xFF` from the UI |
 | 311 TX Monitor | Audio File - Voice Message | `0x1032` | `1` On, `0` Off |
 | 700 FM Radio Mode | FM Broadcasting - Basic Settings | `0x1040` | `0` Off, `1` On. Both measured. Menu 710 is only available when this is On (manual p. 21-2) |
 | 701 Auto Mute RET. Time | FM Broadcasting - Basic Settings | `0x1041` | Raw seconds 1–10. Measured 1=`0x01`, 3=`0x03` (default), 10=`0x0A`. Values 2–9 inferred |
@@ -252,6 +255,8 @@ Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `
 Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, ending immediately before bulletin group at `0x183B`. The width is inferred from that adjacency. Factory text is `ALL,QST,CQ,KWD`.
 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
+
+Menus **100**, **140**, and **203** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **December 3, 2026**. Clean steps isolated each menu aside from the ignored counter at `0x038C`. Menu **100** edits only the 8-byte rows at `0x0750`, `0x0758`, and `0x0760`; collateral changes in `0x0300`–`0x03FF` are live VFO mirrors and stay unmapped. Menu **140** persisted offsets in the per-band table at `0x0600`; measured Band B 430 MHz offset 5.00↔2.00 MHz at `0x0634` (and live `0x032C`). Band A 1.00 MHz touched `0x0304` while the VFO frequency moved; whether `0x0694` updates when Band A stays on 144 MHz was not settled. Menu **203** wrote `0x01` and `0x05` at `0x10A0` and `0x10A1`.
 
 FM menus **700**, **701**, and **710** were measured on a TH-D74A with HamBench's menu capture wizard on **December 1, 2026** (session **H**). Baseline and steps 1–5 used map 1.22.0; step 6 and restore used 1.23.0; the 700/701/710 regions were unmapped in both. The restore verified `matchesBaseline`. Steps 1–2 isolated menu **701** and menu **700** respectively; step 3 turned **700** On and also moved `0x1041` from `0x0A` (10 sec) back to `0x03` (3 sec), aside from the ignored counter at `0x038C`. That `0x1041` change may be a radio side effect or a snapshot coincidence. Later steps mapped **710** aside from the counter. Byte `0x1042`, filler `0x1033`–`0x103F`, and bytes `0x1043`–`0x105F` stay unmapped.
 
@@ -449,9 +454,6 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
 | 621 | — | Per-band | Same operating-state window as menu 620 |
 | 946 | — | Per manual | Model-specific; not mapped in this driver |
-| 100 | — | Per manual | No measured clone byte in this repo |
-| 140 | — | Per manual | No measured clone byte in this repo |
-| 203 | — | Per manual | No measured clone byte in this repo |
 | 301 | — | Per manual | No measured clone byte in this repo |
 | 302 | — | Per manual | No measured clone byte in this repo |
 | 312 | — | Per manual | No measured clone byte in this repo |

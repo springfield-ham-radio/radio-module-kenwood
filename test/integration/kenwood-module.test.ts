@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.40.0');
+    expect(radioConfig.version).toBe('1.41.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -502,6 +502,8 @@ describe('Kenwood TH-D74 module', () => {
       [0x0100, 0xa0],
       [0x0200, 0x50],
       [0x0250, 0x50],
+      [0x0600, 0xc0],
+      [0x0750, 24],
       [0x02b0, 73],
       [0x1a00, 7],
       [0x1a0a, 9],
@@ -526,6 +528,7 @@ describe('Kenwood TH-D74 module', () => {
       [0x1028, 1],
       [0x1024, 1],
       [0x1030, 1],
+      [0x10a0, 30],
       [0x1032, 1],
       [0x1040, 1],
       [0x1041, 1],
