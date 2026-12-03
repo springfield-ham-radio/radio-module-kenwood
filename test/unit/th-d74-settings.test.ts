@@ -197,7 +197,10 @@ describe('TH-D74 menu settings', () => {
       }
     }
 
+    expect(seen.get(100)).toBe('TX/RX / RX');
     expect(seen.get(101)).toBe('TX/RX / RX');
+    expect(seen.get(140)).toBe('TX/RX / Repeater');
+    expect(seen.get(203)).toBe('Memory / Memory Channel');
     expect(seen.get(141)).toBe('TX/RX / Repeater');
     expect(seen.get(180)).toBe('TX/RX / Others');
     expect(seen.get(500)).toBe('APRS / Basic Settings');
@@ -3205,6 +3208,10 @@ describe('TH-D74 menu settings', () => {
     writeLittleEndian32(contents, 0x0764, 469_000_000);
 
     writeLittleEndian32(contents, 0x0600, 223_000_000);
+    expect(contents[0x0600]).toBe(0xc0);
+    expect(contents[0x0601]).toBe(0xb5);
+    expect(contents[0x0602]).toBe(0x4a);
+    expect(contents[0x0603]).toBe(0x0d);
     writeLittleEndian32(contents, 0x0604, 1_600_000);
     writeLittleEndian32(contents, 0x0630, 442_525_000);
     writeLittleEndian32(contents, 0x0634, 5_000_000);
@@ -3274,9 +3281,14 @@ describe('TH-D74 menu settings', () => {
     expect(offsetEdited.contents[0x0635]).toBe(0x84);
     expect(offsetEdited.contents[0x0636]).toBe(0x1e);
     expect(offsetEdited.contents[0x0637]).toBe(0x00);
-    expect(offsetEdited.contents.subarray(0x0600, 0x0604)).toEqual(contents.subarray(0x0600, 0x0604));
+    expect(offsetEdited.contents[0x0600]).toBe(0xc0);
+    expect(offsetEdited.contents[0x0601]).toBe(0xb5);
+    expect(offsetEdited.contents[0x0602]).toBe(0x4a);
+    expect(offsetEdited.contents[0x0603]).toBe(0x0d);
     expect(offsetEdited.contents.subarray(0x0604, 0x0608)).toEqual(contents.subarray(0x0604, 0x0608));
+    expect(offsetEdited.contents.subarray(0x0660, 0x0664)).toEqual(contents.subarray(0x0660, 0x0664));
     expect(offsetEdited.contents.subarray(0x0664, 0x0668)).toEqual(contents.subarray(0x0664, 0x0668));
+    expect(offsetEdited.contents.subarray(0x0690, 0x0694)).toEqual(contents.subarray(0x0690, 0x0694));
     expect(offsetEdited.contents.subarray(0x0694, 0x0698)).toEqual(contents.subarray(0x0694, 0x0698));
 
     const linkContents = Uint8Array.from(offsetEdited.contents);
