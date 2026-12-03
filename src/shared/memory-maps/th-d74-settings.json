@@ -1,5 +1,5 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -153,6 +153,23 @@
           "id": "rx-notification",
           "label": "RX Notification",
           "description": "Menus 640 through 645 at 0x1A0D through 0x1A12."
+        }
+      ]
+    },
+    {
+      "id": "fm-broadcasting",
+      "label": "FM Broadcasting",
+      "icon": "i-lucide-radio",
+      "groups": [
+        {
+          "id": "basic-settings",
+          "label": "Basic Settings",
+          "description": "Menus 700 and 701 from the 1 Dec 2026 session H capture. Menu 710 is only available when menu 700 FM Radio Mode is On (manual p. 21-2). Byte 0x1042 and filler 0x1033-0x103F stay unmapped."
+        },
+        {
+          "id": "memory",
+          "label": "Memory",
+          "description": "Menu 710 FM Radio List: ten 24-byte records FM0-FM9 at 0x04CD00. The three bytes at record +0x15 stay unmapped."
         }
       ]
     },
@@ -10560,6 +10577,149 @@
             "sectionOrder": 6,
             "order": 64500
           }
+        }
+      ]
+    },
+
+    {
+      "id": "fmRadioMode",
+      "seek": "0x1040",
+      "fields": [
+        {
+          "id": "enabled",
+          "type": "u8",
+          "value": {
+            "kind": "boolean"
+          },
+          "ui": {
+            "group": "fm-broadcasting",
+            "subgroup": "basic-settings",
+            "label": "FM Radio Mode",
+            "widget": "switch",
+            "menu": {
+              "number": 700,
+              "code": "FM Radio Mode"
+            },
+            "description": "Turns FM radio mode on. 0 is Off and 1 is On. Both were measured on the radio (baseline Off). Menu 710 FM Radio List is only available when this is On (manual p. 21-2). In session H step 3, turning this On also changed 0x1041 from 0x0A (10 sec) back to 0x03 (3 sec); that may be a radio side effect or a snapshot coincidence and is not written by this field alone.",
+            "section": "FM Broadcasting",
+            "sectionOrder": 7,
+            "order": 70000
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "fmAutoMuteReturnTime",
+      "seek": "0x1041",
+      "fields": [
+        {
+          "id": "seconds",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 1,
+            "max": 10
+          },
+          "ui": {
+            "group": "fm-broadcasting",
+            "subgroup": "basic-settings",
+            "label": "Auto Mute RET. Time",
+            "widget": "integer",
+            "menu": {
+              "number": 701,
+              "code": "Auto Mute RET. Time"
+            },
+            "description": "How long before the radio unmutes after FM reception, in seconds. The radio stores the number itself, 1 through 10. Manual default is 3. Measured on the radio: 1 sec is 0x01, 3 sec is 0x03, and 10 sec is 0x0A. Values 2 through 9 were not measured on their own.",
+            "section": "FM Broadcasting",
+            "sectionOrder": 7,
+            "order": 70100
+          }
+        }
+      ]
+    },
+
+    {
+      "id": "fmRadioList",
+      "seek": "0x04CD00",
+      "count": 10,
+      "stride": 24,
+      "emptyWhen": {
+        "equals": 255
+      },
+      "fields": [
+        {
+          "id": "freq",
+          "type": "u32",
+          "value": {
+            "kind": "integer",
+            "min": 76000000,
+            "max": 108000000
+          },
+          "ui": {
+            "group": "fm-broadcasting",
+            "subgroup": "memory",
+            "label": "Frequency",
+            "widget": "integer",
+            "scale": 1000000,
+            "unit": "MHz",
+            "step": 0.1,
+            "menu": {
+              "number": 710,
+              "code": "FM Radio List"
+            },
+            "description": "FM broadcast station frequency in MHz on the HamBench form (for example 88.1 for 88.1 MHz). Radio form index 1 is FM0 and index 10 is FM9. EEPROM stores Hz as a little-endian uint32 (same encoding as a memory channel receive frequency). FM broadcast band is 76–108 MHz in the UI. Measured FM0 88.1 MHz is 88,100,000 (A0 4C 40 05). Measured FM1 101.1 MHz is 101,100,000 (E0 A9 06 06). Measured FM9 107.9 MHz is 107,900,000 (60 6C 6E 06). An empty slot starts with 0xFFFFFFFF at +0x00; FM2-FM8 were not edited in session H.",
+            "section": "FM Broadcasting",
+            "sectionOrder": 7,
+            "order": 71000
+          }
+        },
+        {
+          "id": "used",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 255
+          }
+        },
+        {
+          "id": "name",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 16,
+            "pad": 0
+          },
+          "ui": {
+            "group": "fm-broadcasting",
+            "subgroup": "memory",
+            "label": "Name",
+            "widget": "text",
+            "menu": {
+              "number": 710,
+              "code": "FM Radio List"
+            },
+            "description": "FM broadcast list name, up to 16 ASCII characters (A-Z and 0-9 measured). NUL-padded; a full 16-character name has no NUL terminator (measured ABCDEFGHIJKLMNOP on FM9). Empty name storage is 16 zero bytes. Measured FM0 is TEST0 and FM1 is TEST1.",
+            "section": "FM Broadcasting",
+            "sectionOrder": 7,
+            "order": 71000
+          }
+        },
+        {
+          "id": "_pad0",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "_pad1",
+          "type": "u8",
+          "reserved": true
+        },
+        {
+          "id": "_pad2",
+          "type": "u8",
+          "reserved": true
         }
       ]
     },

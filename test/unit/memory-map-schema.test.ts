@@ -10,7 +10,8 @@ const rootDirectory = join(dirname(fileURLToPath(import.meta.url)), '../..');
 /**
  * The published memory-map schema rejects unknown `ui` keys.
  * Menu 516 uses `ui.record` and `ui.composite` (including `part: hemisphere`), which ham-radio-ui is adding.
- * Validate against that schema plus those two keys so the rest of the map still has to match.
+ * Menu 710 uses `ui.scale`, `ui.unit`, and `ui.step` for MHz display (ham-radio-ui PR #271).
+ * Validate against that schema plus those keys so the rest of the map still has to match.
  */
 function schemaWithLayoutKeys(): AnySchema {
   const schema = JSON.parse(
@@ -48,6 +49,9 @@ function schemaWithLayoutKeys(): AnySchema {
       label: { type: 'string', minLength: 1 },
     },
   };
+  schema.definitions.ui.properties.scale = { type: 'number', exclusiveMinimum: 0 };
+  schema.definitions.ui.properties.unit = { type: 'string', minLength: 1 };
+  schema.definitions.ui.properties.step = { type: 'number', exclusiveMinimum: 0 };
   return schema;
 }
 
