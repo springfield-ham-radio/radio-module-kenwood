@@ -52,6 +52,7 @@ function schemaWithLayoutKeys(): AnySchema {
   schema.definitions.ui.properties.scale = { type: 'number', exclusiveMinimum: 0 };
   schema.definitions.ui.properties.unit = { type: 'string', minLength: 1 };
   schema.definitions.ui.properties.step = { type: 'number', exclusiveMinimum: 0 };
+  schema.definitions.ui.properties.storageOffset = { type: 'number' };
   return schema;
 }
 

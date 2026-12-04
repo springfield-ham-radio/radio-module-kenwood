@@ -273,6 +273,15 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(701)).toBe('FM Broadcasting / Basic Settings');
     expect(seen.get(710)).toBe('FM Broadcasting / Memory');
 
+    const programmableVfoLimits = memoryMap.structs.find((struct) => struct.id === 'programmableVfoLimits');
+    const upperLimitHz = programmableVfoLimits?.fields.find((field) => field.id === 'upperLimitHz');
+    expect(upperLimitHz?.ui).toMatchObject({
+      scale: 1_000_000,
+      storageOffset: -1_000_000,
+    });
+    const lowerLimitHz = programmableVfoLimits?.fields.find((field) => field.id === 'lowerLimitHz');
+    expect(lowerLimitHz?.ui?.storageOffset).toBeUndefined();
+
     const fmRadioList = memoryMap.structs.find((struct) => struct.id === 'fmRadioList');
     const fmFreq = fmRadioList?.fields.find((field) => field.id === 'freq');
     expect(fmFreq?.value).toMatchObject({ kind: 'integer', min: 76_000_000, max: 108_000_000 });
