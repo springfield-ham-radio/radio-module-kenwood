@@ -1425,54 +1425,6 @@
       ]
     },
     {
-      "id": "bandOffsetTable",
-      "seek": "0x0600",
-      "count": 4,
-      "stride": 48,
-      "fields": [
-        {
-          "id": "_lastFrequency",
-          "type": "u32",
-          "reserved": true
-        },
-        {
-          "id": "offset",
-          "type": "u32",
-          "value": {
-            "kind": "integer",
-            "min": 0,
-            "max": 59950000
-          },
-          "ui": {
-            "group": "tx-rx",
-            "subgroup": "repeater",
-            "label": "Offset",
-            "widget": "integer",
-            "scale": 1000000,
-            "unit": "MHz",
-            "step": 0.05,
-            "menu": {
-              "number": 140,
-              "code": "Offset Frequency"
-            },
-            "description": "Stored repeater offset for this band segment in MHz on the HamBench form (EEPROM stores Hz at record offset +4). Four 48-byte records start at 0x0600 with stride 0x30. EEPROM order is not band order: form index 1 is the 220 MHz segment (offset at 0x0604), 2 is 430 MHz (0x0634), 3 is the UHF segment row (offset at 0x0664; not edited on hardware in the 3 Dec 2026 session), and 4 is 144 MHz (0x0694). The frequency u32 at +0 in each record is the last tuned frequency for that segment and is not written by this menu; it stays unmapped. Live copies at 0x0304 and 0x032C in operating state 0x0300-0x03FF are mirrors the radio rewrites and are not mapped here. Measured on Bryan's TH-D74A (3 Dec 2026): Band B offset 5.00 to 2.00 to 5.00 MHz moved 0x0634 and the live 0x032C between 40 4B 4C 00 and 80 84 1E 00; Band A offset set to 1.00 MHz changed 0x0304 while the VFO frequency also moved. Offsets at 0x0604 (1.60 MHz), 0x0664 (0), and 0x0694 (0.60 MHz) are baseline-only and were not edited. The 59.95 MHz UI ceiling follows common Kenwood practice and is not proven on this radio.",
-            "section": "TX/RX",
-            "sectionOrder": 1,
-            "order": 14000
-          }
-        },
-        {
-          "id": "_recordTail",
-          "type": "u8",
-          "value": {
-            "kind": "ascii",
-            "length": 40
-          },
-          "reserved": true
-        }
-      ]
-    },
-    {
       "id": "autoOffset",
       "seek": "0x1018",
       "fields": [
