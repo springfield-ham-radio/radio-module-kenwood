@@ -1,3 +1,9 @@
+## [2.35.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.34.0...v2.35.0) (2026-12-04)
+
+### Features
+
+* map TH-D74 menus 302 and 312 ([#81](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/81)) ([d949a1e](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/d949a1e757cfbebf91b65ee5191efad1c0f1a4c7))
+
 ## [2.34.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.33.0...v2.34.0) (2026-12-04)
 
 ### Features
