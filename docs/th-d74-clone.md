@@ -162,6 +162,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 943 PF2 (Mic) | Configuration - Auxiliary | `0x107D` | Same table. Baseline VFO=`35` |
 | 944 PF3 (Mic) | Configuration - Auxiliary | `0x107E` | Same table. Baseline MR=`36` |
 | 945 Cursor Shift | Configuration - Auxiliary | `0x107F` | `0x00` Off, `0x01` 1.0 s, `0x02` 1.5 s, `0x03` 2.0 s |
+| 946 Secret Access Code | Configuration - Auxiliary | `0x1080`–`0x1082` | Three ASCII digit fields (`0`–`9` each): hundreds at `0x1080`, tens at `0x1081`, ones at `0x1082` (factory `000`). TH-D74A only; DTMF prefix for wireless control. Byte `0x1083` stays `0x24` and is not part of this menu |
 | 960 Keys Lock Type | Configuration - Lock | `0x1084` | Key Lock `0x01`, Frequency Lock `0x02`, both `0x03`. Bits 2–7 (`0xFC`) stay as they were. See the bit table below. Value `0` was not measured |
 | 961 DTMF Keys Lock | Configuration - Lock | `0x1085` | `0` Off, `1` On |
 | 962 Mic Keys Lock | Configuration - Lock | `0x1086` | `0` Off, `1` On |
@@ -267,7 +268,9 @@ Menu 710 FM Radio List is ten records of 24 bytes at `0x04CD00`, stride `0x18`. 
 
 Configuration menus **901**, **904**, **911**, **915**, and **971** through **973** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (driver 1.34.0, map 1.18.0 at capture time). Each step changed one byte aside from the ignored counter at `0x038C`. Menu 970 stays one byte at `0x1088`; **971** through **973** occupy `0x1089` through `0x108B`, each its own menu byte.
 
-Configuration menus **905**, **906**, **910**, **916** through **918**, **930**, **936**, **960**, **962**, **963**, **974**, and **981** through **984** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (sessions 9A and 9B). Each step changed mapped bytes aside from the ignored counter at `0x038C`. Turning menu **963** Volume Lock On also changed unmapped `0x000B` (`00` to `1F` in session 9B). Bytes `0x1080` through `0x1083` and `0x108D` stay unmapped; `0x108D` is not menu 980. Menu **980** USB Function is not mapped because Mass Storage drops the clone COM port.
+Configuration menus **905**, **906**, **910**, **916** through **918**, **930**, **936**, **960**, **962**, **963**, **974**, and **981** through **984** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29, 2026** (sessions 9A and 9B). Each step changed mapped bytes aside from the ignored counter at `0x038C`. Turning menu **963** Volume Lock On also changed unmapped `0x000B` (`00` to `1F` in session 9B). Bytes `0x1083` and `0x108D` stay unmapped; `0x108D` is not menu 980. Menu **980** USB Function is not mapped because Mass Storage drops the clone COM port.
+
+Menu **946** Secret Access Code was measured on K5FAR's TH-D74A with HamBench's menu capture wizard on **December 4, 2026** (3:33–3:37 PM America/Chicago; HamBench 3.31.2, driver 1.41.0 / map 1.25.0 at capture time). Baseline bytes `0x1078`–`0x1083` were `00 01 0A 0B 22 23 24 00 30 30 30 24` (code `000`). Setting **946** to `100` changed only `0x1080` from `0x30` to `0x31`; `010` changed `0x1080` from `0x31` to `0x30` and `0x1081` from `0x30` to `0x31`; `001` changed `0x1081` from `0x31` to `0x30` and `0x1082` from `0x30` to `0x31`. PF-key bytes `0x107A`–`0x107F` did not change. The restore verified `matchesBaseline`. Only `0x038C` was ignored.
 
 Configuration menus **912**, **913**, **940** through **944**, and **990** were measured on a TH-D74A with HamBench's menu capture wizard on **November 29 through December 1, 2026** (sessions 9C, 9D, and 9F). Menu **911** TX/RX EQ enable bits were left off and were not changed. Menu **942** was walked on **December 1, 2026** to label every selectable PF function code shared by menus **940** through **944**. The five PF keys share one unified code table at `0x107A` through `0x107E`.
 
@@ -456,7 +459,6 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 619 | Break Call | Per manual | Volatile; does not persist in the clone image |
 | 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
 | 621 | — | Per-band | Same operating-state window as menu 620 |
-| 946 | — | Per manual | Model-specific; not mapped in this driver |
 | 140 | Offset Frequency | Per manual | Not mappable via clone: session I edits hit live VFO/working-copy offsets (`0x0304`, `0x032C`, `0x0404`; 430 MHz also `0x0634`), not a durable setting at `0x0694`. The `0x0600` table is radio working state (overwritten when leaving clone mode). HamBench wrote 700000 Hz at `0x0694` and the radio reverted to 600000 after clone exit (Bryan, 3 Dec 2026, America/Chicago) |
 | 301 | Recording | Per manual | Does not persist in the clone image (measured 4 Dec 2026: Off→On changed no bytes) |
 | 980 | — | Per manual | No measured clone byte in this repo; Mass Storage drops the clone COM port |
