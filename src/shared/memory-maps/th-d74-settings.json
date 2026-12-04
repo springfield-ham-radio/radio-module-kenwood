@@ -1,5 +1,5 @@
 {
-  "version": "1.25.0",
+  "version": "1.26.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -62,6 +62,10 @@
       "label": "Audio File",
       "icon": "i-lucide-audio-lines",
       "groups": [
+        {
+          "id": "recording-file",
+          "label": "Recording File"
+        },
         {
           "id": "voice-message",
           "label": "Voice Message"
@@ -2089,6 +2093,37 @@
       ]
     },
     {
+      "id": "recordingBand",
+      "seek": "0x1031",
+      "fields": [
+        {
+          "id": "band",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "A Band",
+              "B Band"
+            ]
+          },
+          "ui": {
+            "group": "audio-file",
+            "subgroup": "recording-file",
+            "label": "Recording Band",
+            "widget": "select",
+            "menu": {
+              "number": 302,
+              "code": "Recording Band"
+            },
+            "description": "Selects which receiver band is recorded to the microSD card when menu 301 Recording is On. Factory A Band. Measured on Bryan's TH-D74A on 4 Dec 2026: 0 is A Band and 1 is B Band at 0x1031.",
+            "section": "Audio File",
+            "sectionOrder": 3,
+            "order": 30200
+          }
+        }
+      ]
+    },
+    {
       "id": "txMonitor",
       "seek": "0x1032",
       "fields": [
@@ -2111,6 +2146,40 @@
             "section": "Audio File",
             "sectionOrder": 3,
             "order": 31100
+          }
+        }
+      ]
+    },
+    {
+      "id": "digitalAutoReply",
+      "seek": "0x1A21",
+      "fields": [
+        {
+          "id": "message",
+          "type": "u8",
+          "value": {
+            "kind": "enum",
+            "values": [
+              "Off",
+              "Voice Message 1",
+              "Voice Message 2",
+              "Voice Message 3",
+              "Voice Message 4"
+            ]
+          },
+          "ui": {
+            "group": "audio-file",
+            "subgroup": "voice-message",
+            "label": "Digital Auto Reply",
+            "widget": "select",
+            "menu": {
+              "number": 312,
+              "code": "Digital Auto Reply"
+            },
+            "description": "Voice message used when DV Auto Reply is On(Voice). Factory Off. Measured on Bryan's TH-D74A on 4 Dec 2026: plain index 0 Off through 4 Voice Message 4 at 0x1A21.",
+            "section": "Audio File",
+            "sectionOrder": 3,
+            "order": 31200
           }
         }
       ]

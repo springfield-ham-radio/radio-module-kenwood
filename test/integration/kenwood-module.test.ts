@@ -95,7 +95,7 @@ describe('Kenwood TH-D74 module', () => {
       };
     };
 
-    expect(radioConfig.version).toBe('1.41.0');
+    expect(radioConfig.version).toBe('1.42.0');
     expect(radioConfig.minApiVersion).toBe('18.6.0');
     expect(radioConfig.onError).toEqual({
       readMemory: [{ setBaudRate: 57600 }, { send: ['E'] }],
@@ -294,6 +294,7 @@ describe('Kenwood TH-D74 module', () => {
     writeAscii(contents, 0x1400, 'TSTP3', 29, 0);
     writeAscii(contents, 0x183b, 'CQ,BLN1', 35, 0);
     contents[0x1030] = 0;
+    contents[0x1031] = 0;
     contents[0x1032] = 1;
     contents[0x1060] = 3;
     contents[0x1061] = 0x0a;
@@ -360,7 +361,7 @@ describe('Kenwood TH-D74 module', () => {
     contents.fill(0, 0x02bd, 0x02f9);
     for (const offset of [
       0x1a00, 0x1a01, 0x1a02, 0x1a03, 0x1a04, 0x1a05, 0x1a06, 0x1a0a, 0x1a0b, 0x1a0c, 0x1a0d, 0x1a0e, 0x1a0f, 0x1a10, 0x1a11,
-      0x1a12, 0x1a60,
+      0x1a12, 0x1a21, 0x1a60,
     ]) {
       contents[offset] = offset === 0x1a03 ? 0x19 : 0;
     }
@@ -527,8 +528,10 @@ describe('Kenwood TH-D74 module', () => {
       [0x1028, 1],
       [0x1024, 1],
       [0x1030, 1],
+      [0x1031, 1],
       [0x10a0, 30],
       [0x1032, 1],
+      [0x1a21, 1],
       [0x1040, 1],
       [0x1041, 1],
       [0x04cd00, 240],
@@ -638,8 +641,12 @@ describe('Kenwood TH-D74 module', () => {
       { offset: 0x1024, raw: 0x06, structId: 'cwPitch', field: 'pitch', expected: '1000Hz' },
       { offset: 0x1030, raw: 0, structId: 'recallMethod', field: 'method', expected: 'All Bands' },
       { offset: 0x1030, raw: 1, structId: 'recallMethod', field: 'method', expected: 'Current Band' },
+      { offset: 0x1031, raw: 0, structId: 'recordingBand', field: 'band', expected: 'A Band' },
+      { offset: 0x1031, raw: 1, structId: 'recordingBand', field: 'band', expected: 'B Band' },
       { offset: 0x1032, raw: 1, structId: 'txMonitor', field: 'monitor', expected: 'true' },
       { offset: 0x1032, raw: 0, structId: 'txMonitor', field: 'monitor', expected: 'false' },
+      { offset: 0x1a21, raw: 0, structId: 'digitalAutoReply', field: 'message', expected: 'Off' },
+      { offset: 0x1a21, raw: 3, structId: 'digitalAutoReply', field: 'message', expected: 'Voice Message 3' },
       { offset: 0x1062, raw: 0x00, structId: 'lcdBrightness', field: 'brightness', expected: 'Low' },
       { offset: 0x1062, raw: 0x01, structId: 'lcdBrightness', field: 'brightness', expected: 'Medium' },
       { offset: 0x1062, raw: 0x02, structId: 'lcdBrightness', field: 'brightness', expected: 'High' },
