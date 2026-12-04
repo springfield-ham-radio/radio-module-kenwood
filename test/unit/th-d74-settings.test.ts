@@ -1,5 +1,6 @@
 import { type RadioModelId, type RadioMemoryConfig, type RadioMemoryMap } from '@springfield/ham-radio-api';
 import { createMemoryMapCodec } from '@springfield/ham-radio-utils';
+import { collectMemoryMapUiGroups } from '@springfield/ham-radio-utils/dist/memory/memory-map-ui.js';
 import { MockLogLayer } from 'loglayer';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -282,6 +283,20 @@ describe('TH-D74 menu settings', () => {
     });
     expect(fmFreq?.ui?.description ?? '').not.toMatch(/type.*Hz|enter.*Hz|88100000/i);
     expect(seen.size).toBe(158);
+
+    const txRx = collectMemoryMapUiGroups(memoryMap).find((group) => group.id === 'tx-rx');
+    const rxPanel = txRx?.groups.find((group) => group.id === 'rx');
+    const vfoLabels =
+      rxPanel?.fields.filter((field) => field.structId === 'programmableVfoLimits').map((field) => field.ui.label) ??
+      [];
+    expect(vfoLabels).toEqual([
+      'Lower limit 1',
+      'Upper limit 1',
+      'Lower limit 2',
+      'Upper limit 2',
+      'Lower limit 3',
+      'Upper limit 3',
+    ]);
   });
 
   it('decodes and encodes hardware-captured DTMF and EchoLink memory bytes at menu 163 and 164', () => {
@@ -3201,11 +3216,11 @@ describe('TH-D74 menu settings', () => {
     contents.fill(0xa5, 0x0768, 0x0770);
 
     writeLittleEndian32(contents, 0x0750, 136_000_000);
-    writeLittleEndian32(contents, 0x0754, 173_000_000);
+    writeLittleEndian32(contents, 0x0754, 174_000_000);
     writeLittleEndian32(contents, 0x0758, 216_000_000);
     writeLittleEndian32(contents, 0x075c, 260_000_000);
     writeLittleEndian32(contents, 0x0760, 410_000_000);
-    writeLittleEndian32(contents, 0x0764, 469_000_000);
+    writeLittleEndian32(contents, 0x0764, 470_000_000);
 
     writeLittleEndian32(contents, 0x0600, 223_000_000);
     expect(contents[0x0600]).toBe(0xc0);
@@ -3226,34 +3241,34 @@ describe('TH-D74 menu settings', () => {
     const limitsDecoded = codec.decode({ contents, radioModel: modelId });
     const limits = asList(limitsDecoded.settings.programmableVfoLimits);
     expect(asRecord(limits[0]).lowerLimitHz).toBe(136_000_000);
-    expect(asRecord(limits[0]).upperLimitHz).toBe(173_000_000);
+    expect(asRecord(limits[0]).upperLimitHz).toBe(174_000_000);
     expect(asRecord(limits[1]).lowerLimitHz).toBe(216_000_000);
     expect(asRecord(limits[1]).upperLimitHz).toBe(260_000_000);
     expect(asRecord(limits[2]).lowerLimitHz).toBe(410_000_000);
-    expect(asRecord(limits[2]).upperLimitHz).toBe(469_000_000);
+    expect(asRecord(limits[2]).upperLimitHz).toBe(470_000_000);
 
     limitsDecoded.settings.programmableVfoLimits = [
-      { lowerLimitHz: 137_000_000, upperLimitHz: 172_000_000 },
+      { lowerLimitHz: 137_000_000, upperLimitHz: 173_000_000 },
       { lowerLimitHz: 216_000_000, upperLimitHz: 260_000_000 },
-      { lowerLimitHz: 411_000_000, upperLimitHz: 468_000_000 },
+      { lowerLimitHz: 411_000_000, upperLimitHz: 469_000_000 },
     ];
     const limitsEncoded = codec.encode(limitsDecoded, { contents: Uint8Array.from(contents), radioModel: modelId });
     expect(limitsEncoded.contents[0x0750]).toBe(0x40);
     expect(limitsEncoded.contents[0x0751]).toBe(0x74);
     expect(limitsEncoded.contents[0x0752]).toBe(0x2a);
     expect(limitsEncoded.contents[0x0753]).toBe(0x08);
-    expect(limitsEncoded.contents[0x0754]).toBe(0x00);
-    expect(limitsEncoded.contents[0x0755]).toBe(0x83);
-    expect(limitsEncoded.contents[0x0756]).toBe(0x40);
+    expect(limitsEncoded.contents[0x0754]).toBe(0x40);
+    expect(limitsEncoded.contents[0x0755]).toBe(0xc5);
+    expect(limitsEncoded.contents[0x0756]).toBe(0x4f);
     expect(limitsEncoded.contents[0x0757]).toBe(0x0a);
     expect(limitsEncoded.contents.subarray(0x0758, 0x0760)).toEqual(contents.subarray(0x0758, 0x0760));
     expect(limitsEncoded.contents[0x0760]).toBe(0xc0);
     expect(limitsEncoded.contents[0x0761]).toBe(0x5c);
     expect(limitsEncoded.contents[0x0762]).toBe(0x7f);
     expect(limitsEncoded.contents[0x0763]).toBe(0x18);
-    expect(limitsEncoded.contents[0x0764]).toBe(0x00);
-    expect(limitsEncoded.contents[0x0765]).toBe(0x1d);
-    expect(limitsEncoded.contents[0x0766]).toBe(0xe5);
+    expect(limitsEncoded.contents[0x0764]).toBe(0x40);
+    expect(limitsEncoded.contents[0x0765]).toBe(0x5f);
+    expect(limitsEncoded.contents[0x0766]).toBe(0xf4);
     expect(limitsEncoded.contents[0x0767]).toBe(0x1b);
     expect(limitsEncoded.contents.subarray(0x0768, 0x0770)).toEqual(contents.subarray(0x0768, 0x0770));
 

@@ -910,10 +910,10 @@
               "number": 100,
               "code": "Programmable VFO"
             },
-            "description": "Upper edge of the programmable VFO range for this band, in MHz on the HamBench form (EEPROM stores Hz). Measured on Bryan's TH-D74A (3 Dec 2026): lowering the 144-band upper limit 173 to 172 MHz changed 0x0754 through 0x0756; lowering the 430-band upper limit 469 to 468 MHz changed 0x0764 through 0x0766. Bytes from 0x0768 through 0x076F are 0xFF filler and are not part of this table.",
+            "description": "Upper edge of the programmable VFO range for this band. The radio menu shows the highest usable frequency; EEPROM stores an exclusive end one MHz higher in Hz (radio 173 MHz is stored 174 MHz). Lower limits store the displayed value. HamBench currently shows the stored MHz on this field until a storage offset can be applied in ham-radio-utils / ham-radio-ui. Measured on Bryan's TH-D74A (3 Dec 2026): on the radio, lowering the 144-band upper 173 to 172 MHz wrote 174 to 173 MHz at 0x0754; lowering the 430-band upper 469 to 468 MHz wrote 470 to 469 MHz at 0x0764. The 220 MHz row at 0x075C was not edited; factory stored 260 MHz implies a radio display of 259 MHz by the same rule. Bytes from 0x0768 through 0x076F are 0xFF filler and are not part of this table.",
             "section": "TX/RX",
             "sectionOrder": 1,
-            "order": 10001
+            "order": 10000
           }
         }
       ]
