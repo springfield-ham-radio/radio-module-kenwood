@@ -1,5 +1,5 @@
 {
-  "version": "1.24.0",
+  "version": "1.25.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -858,6 +858,63 @@
             "kind": "ascii",
             "length": 16,
             "pad": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "programmableVfoLimits",
+      "seek": "0x0750",
+      "count": 3,
+      "stride": 8,
+      "fields": [
+        {
+          "id": "lowerLimitHz",
+          "type": "u32",
+          "value": {
+            "kind": "integer"
+          },
+          "ui": {
+            "group": "tx-rx",
+            "subgroup": "rx",
+            "label": "Lower limit",
+            "widget": "integer",
+            "scale": 1000000,
+            "unit": "MHz",
+            "step": 1,
+            "menu": {
+              "number": 100,
+              "code": "Programmable VFO"
+            },
+            "description": "Lower edge of the programmable VFO range for this band, in MHz on the HamBench form (EEPROM stores Hz). Menu 100 is Band A only; form index 1 is the 144 MHz band, 2 is 220 MHz (TH-D74A), and 3 is the 430 MHz band. Measured on Bryan's TH-D74A (3 Dec 2026): raising the 144-band lower limit 136 to 137 MHz changed only bytes at 0x0750 through 0x0752; raising the 430-band lower limit 410 to 411 MHz changed 0x0760 through 0x0762. The 220 MHz row at 0x0758 was not edited in that session; limits are inferred from factory bytes and the same 8-byte layout. The manual says the 100 kHz and lower digits of the upper limit can follow the tuning step; HamBench uses a 1 MHz step, which is not proven for sub-megahertz edges. Per-band legal ranges are not modeled as min/max clamp values.",
+            "section": "TX/RX",
+            "sectionOrder": 1,
+            "order": 10000
+          }
+        },
+        {
+          "id": "upperLimitHz",
+          "type": "u32",
+          "value": {
+            "kind": "integer"
+          },
+          "ui": {
+            "group": "tx-rx",
+            "subgroup": "rx",
+            "label": "Upper limit",
+            "widget": "integer",
+            "scale": 1000000,
+            "storageOffset": -1000000,
+            "unit": "MHz",
+            "step": 1,
+            "menu": {
+              "number": 100,
+              "code": "Programmable VFO"
+            },
+            "description": "Upper edge of the programmable VFO range for this band, matching the radio menu (MHz on the HamBench form). EEPROM stores an exclusive end one MHz higher in Hz; ui.storageOffset -1000000 shows stored minus 1 MHz (radio 173 MHz with 174 MHz stored). Lower limits store the displayed value with no offset. Measured on Bryan's TH-D74A (3 Dec 2026): on the radio, lowering the 144-band upper 173 to 172 MHz wrote 174 to 173 MHz at 0x0754; lowering the 430-band upper 469 to 468 MHz wrote 470 to 469 MHz at 0x0764. The 220 MHz row at 0x075C was not edited; factory stored 260 MHz displays as 259 MHz by the same rule. Bytes from 0x0768 through 0x076F are 0xFF filler and are not part of this table.",
+            "section": "TX/RX",
+            "sectionOrder": 1,
+            "order": 10000
           }
         }
       ]
@@ -1992,6 +2049,41 @@
             "section": "Memory",
             "sectionOrder": 2,
             "order": 20200
+          }
+        }
+      ]
+    },
+    {
+      "id": "groupLink",
+      "seek": "0x10A0",
+      "count": 30,
+      "stride": 1,
+      "emptyWhen": {
+        "equals": 255
+      },
+      "clearEmpty": true,
+      "fields": [
+        {
+          "id": "group",
+          "type": "u8",
+          "value": {
+            "kind": "integer",
+            "min": 0,
+            "max": 29
+          },
+          "ui": {
+            "group": "memory",
+            "subgroup": "memory-channel",
+            "label": "Group link",
+            "widget": "integer",
+            "menu": {
+              "number": 203,
+              "code": "Group Link"
+            },
+            "description": "Memory group number to include in a group-link scan for this slot (0 through 29), matching the channel Memory group field and the name stored at 0x14800 for that index. 0xFF is an unused slot. Measured on Bryan's TH-D74A (3 Dec 2026): slot 0 set to GRP-1 wrote 0x01 at 0x10A0; slot 1 set to GRP-5 wrote 0x05 at 0x10A1; baseline was all 0xFF. The value is the group number (GRP-1 is 1), not a one-based list index. HamBench cannot yet clear an integer field back to blank; clearing the control stores 0 (group 0) instead of restoring 0xFF unless the slot is set to null in the program model.",
+            "section": "Memory",
+            "sectionOrder": 2,
+            "order": 20300
           }
         }
       ]

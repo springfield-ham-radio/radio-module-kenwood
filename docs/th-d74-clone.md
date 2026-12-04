@@ -96,6 +96,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 643 Display Hold Time | Digital - RX Notification | `0x1A10` | `0` 0 sec, `1` 3 sec, `2` 5 sec, `3` 10 sec, `4` 20 sec, `5` 30 sec, `6` 60 sec, `7` Infinite. Measured `3` = 10 sec and `5` = 30 sec |
 | 644 Callsign Announce | Digital - RX Notification | `0x1A11` | `0` Off, `1` Kerchunk, `2` Except Kerchunk, `3` My Station Only, `4` All. Measured `0` and `4` |
 | 645 Standby Beep | Digital - RX Notification | `0x1A12` | `0` Off, `1` On |
+| 100 Programmable VFO | TX/RX - RX | `0x0750` | Three 8-byte band rows: lower u32 LE Hz, then upper u32 LE Hz. Lower words store the radio-displayed MHz; upper words store exclusive end (displayed upper + 1 MHz). HamBench upper fields use `ui.storageOffset` −1 MHz so the form matches the radio (stored 174/260/470 displays as 173/259/469). Session I baseline stored 136/174, 216/260, 410/470 MHz. Measured edits: 144 lower 136→137 stored 137; 144 upper radio 173→172 stored 174→173; 430 lower 410→411 stored 411; 430 upper radio 469→468 stored 470→469. `0x0758` (220 lower/upper) not edited 3 Dec 2026. `0x0768`–`0x076F` is `0xFF` filler |
 | 101 Beat Shift | TX/RX - RX | `0x1000` | index `0..7` = Type 1 through Type 8 |
 | 102 Detect Out Select | TX/RX - RX | `0x1002` | `0` Off (AF), `1` IF, `2` Detect. `0` and `2` measured; `1` follows manual order. IF and Detect are only selectable and functional in Single Band mode with Band B as the operating band |
 | 105 WX Alert | TX/RX - RX | `0x1007` | `0` Off, `1` On. TH-D74A only (USA/Canada). Measured on hardware |
@@ -129,6 +130,7 @@ Each settings field has `section`, `sectionOrder`, and `subgroup`. `section` is 
 | 180 QSO Log | TX/RX - Others | `0x1027` | `0` Off, `1` On |
 | 181 LED Control | TX/RX - Others | `0x1028` | Bitfield. Bit 0 (0x01) RX, bit 1 (0x02) FM Radio. Measured on K5FAR's TH-D74A (Nov 24, 2026): `0x01` default (RX on), `0x03` both on, `0x02` FM Radio only. Bits 2–7 unknown; left unchanged on write |
 | 202 Recall Method | Memory - Memory Channel | `0x1030` | `0` All Bands, `1` Current Band |
+| 203 Group Link | Memory - Memory Channel | `0x10A0`–`0x10BD` | 30 slots, one byte each. `0xFF` unused; measured `0x01` = GRP-1, `0x05` = GRP-5 (group number, not one-based index). HamBench cannot yet clear an integer field back to `0xFF` from the UI |
 | 311 TX Monitor | Audio File - Voice Message | `0x1032` | `1` On, `0` Off |
 | 700 FM Radio Mode | FM Broadcasting - Basic Settings | `0x1040` | `0` Off, `1` On. Both measured. Menu 710 is only available when this is On (manual p. 21-2) |
 | 701 Auto Mute RET. Time | FM Broadcasting - Basic Settings | `0x1041` | Raw seconds 1–10. Measured 1=`0x01`, 3=`0x03` (default), 10=`0x0A`. Values 2–9 inferred |
@@ -252,6 +254,8 @@ Menu 581 Network type is `0x1460`. Altnet text is a separate six-byte field at `
 Menu 584 Message Group Code is mapped as 59 bytes at `0x1800` through `0x183A`, ending immediately before bulletin group at `0x183B`. The width is inferred from that adjacency. Factory text is `ALL,QST,CQ,KWD`.
 
 Digital menus **610** through **618**, **630** through **632**, and **640** through **645** were measured on a borrowed TH-D74 with HamBench's menu capture wizard on **November 27–28, 2026**. Each step changed one byte aside from the ignored counter at `0x038C`.
+
+Menus **100** and **203** were measured on Bryan's TH-D74A with HamBench's menu capture wizard on **December 3, 2026**. Clean steps isolated each menu aside from the ignored counter at `0x038C`. Menu **100** edits touched only the 8-byte rows at `0x0750` (144 MHz band) and `0x0760` (430 MHz band); the `0x0758` row (220 MHz) was inferred from factory bytes, not edited. Collateral changes in `0x0300`–`0x03FF` are live VFO mirrors and stay unmapped. Menu **203** wrote `0x01` and `0x05` at `0x10A0` and `0x10A1`. Menu **140** (session I, same day) moved live VFO and working-copy offsets only: on 145 MHz, edits changed `0x0304` (VFO A live) and `0x0404` (working copy) and did not touch `0x0694`; on the 430 MHz VFO, edits changed `0x0634` and `0x032C` (VFO B live). The four-record table at `0x0600` is radio-owned working state. Follow-up on **3 Dec 2026** (America/Chicago) showed HamBench clone writes there (e.g. 700000 Hz at `0x0694`) revert on exit from clone mode; the front-panel menu follows those live offsets, not durable bytes in the `0x0600` table.
 
 FM menus **700**, **701**, and **710** were measured on a TH-D74A with HamBench's menu capture wizard on **December 1, 2026** (session **H**). Baseline and steps 1–5 used map 1.22.0; step 6 and restore used 1.23.0; the 700/701/710 regions were unmapped in both. The restore verified `matchesBaseline`. Steps 1–2 isolated menu **701** and menu **700** respectively; step 3 turned **700** On and also moved `0x1041` from `0x0A` (10 sec) back to `0x03` (3 sec), aside from the ignored counter at `0x038C`. That `0x1041` change may be a radio side effect or a snapshot coincidence. Later steps mapped **710** aside from the counter. Byte `0x1042`, filler `0x1033`–`0x103F`, and bytes `0x1043`–`0x105F` stay unmapped.
 
@@ -449,9 +453,7 @@ The following menus are in the TH-D74A/E manual and are not mapped. No clone ima
 | 620 | — | Per-band | Lives in operating state `0x0300`–`0x03FF`; resets after reads |
 | 621 | — | Per-band | Same operating-state window as menu 620 |
 | 946 | — | Per manual | Model-specific; not mapped in this driver |
-| 100 | — | Per manual | No measured clone byte in this repo |
-| 140 | — | Per manual | No measured clone byte in this repo |
-| 203 | — | Per manual | No measured clone byte in this repo |
+| 140 | Offset Frequency | Per manual | Not mappable via clone: session I edits hit live VFO/working-copy offsets (`0x0304`, `0x032C`, `0x0404`; 430 MHz also `0x0634`), not a durable setting at `0x0694`. The `0x0600` table is radio working state (overwritten when leaving clone mode). HamBench wrote 700000 Hz at `0x0694` and the radio reverted to 600000 after clone exit (Bryan, 3 Dec 2026, America/Chicago) |
 | 301 | — | Per manual | No measured clone byte in this repo |
 | 302 | — | Per manual | No measured clone byte in this repo |
 | 312 | — | Per manual | No measured clone byte in this repo |

@@ -83,9 +83,9 @@ describe('TH-D74 special channels', () => {
   const { memoryMap, memoryConfig, modelId, version, minApiVersion } = loadThD74();
 
   it('bumps the map and driver for special channel metadata', () => {
-    expect(version).toBe('1.40.0');
+    expect(version).toBe('1.41.0');
     expect(minApiVersion).toBe('18.6.0');
-    expect(memoryMap.version).toBe('1.24.0');
+    expect(memoryMap.version).toBe('1.25.0');
   });
 
   it('validates specials metadata against ham-radio-utils', () => {
