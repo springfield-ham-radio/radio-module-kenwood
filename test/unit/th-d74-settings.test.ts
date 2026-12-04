@@ -77,8 +77,8 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.42.0');
-    expect(memoryMap.version).toBe('1.26.0');
+    expect(version).toBe('1.43.0');
+    expect(memoryMap.version).toBe('1.27.0');
   });
 
   it('round-trips menus 302 and 312 from the 4 Dec 2026 Bryan capture bytes', () => {
@@ -133,6 +133,64 @@ describe('TH-D74 menu settings', () => {
       expect(codec.decode({ contents: encoded.contents, radioModel: modelId }).settings.digitalAutoReply.message).toBe(
         sample.message,
       );
+      contents.set(encoded.contents);
+    }
+  });
+
+  it('round-trips menu 946 Secret Access Code ASCII digits from the 4 Dec 2026 capture', () => {
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const secretStruct = memoryMap.structs.find((struct) => struct.id === 'secretAccessCode');
+    const digitChoices = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'] as const;
+    for (const field of secretStruct?.fields ?? []) {
+      const choices =
+        (field.value as { choices?: Array<{ label: string; value: string }> } | undefined)?.choices ?? [];
+      expect(field.ui?.widget).toBe('select');
+      expect(choices.map((choice) => choice.value)).toEqual([...digitChoices]);
+      expect(choices.map((choice) => choice.label)).toEqual([...digitChoices]);
+    }
+
+    const contents = new Uint8Array(500480).fill(0xff);
+    const baseline = [
+      0x00, 0x01, 0x0a, 0x0b, 0x22, 0x23, 0x24, 0x00, 0x30, 0x30, 0x30, 0x24,
+    ] as const;
+    for (let index = 0; index < baseline.length; index += 1) {
+      contents[0x1078 + index] = baseline[index];
+    }
+
+    const decodedBaseline = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(asRecord(decodedBaseline.settings).secretAccessCode)).toMatchObject({
+      hundreds: '0',
+      tens: '0',
+      ones: '0',
+    });
+
+    const samples = [
+      { code: '100', bytes: [0x31, 0x30, 0x30] as const },
+      { code: '010', bytes: [0x30, 0x31, 0x30] as const },
+      { code: '001', bytes: [0x30, 0x30, 0x31] as const },
+      { code: '000', bytes: [0x30, 0x30, 0x30] as const },
+    ] as const;
+
+    for (const sample of samples) {
+      const decoded = codec.decode({ contents, radioModel: modelId });
+      const settings = asRecord(decoded.settings);
+      const secret = asRecord(settings.secretAccessCode);
+      secret.hundreds = sample.code[0];
+      secret.tens = sample.code[1];
+      secret.ones = sample.code[2];
+      const encoded = codec.encode(decoded, { contents: Uint8Array.from(contents), radioModel: modelId });
+      expect(encoded.contents[0x1080]).toBe(sample.bytes[0]);
+      expect(encoded.contents[0x1081]).toBe(sample.bytes[1]);
+      expect(encoded.contents[0x1082]).toBe(sample.bytes[2]);
+      expect(encoded.contents[0x1083]).toBe(0x24);
+      const roundTrip = codec.decode({ contents: encoded.contents, radioModel: modelId });
+      const roundSecret = asRecord(asRecord(roundTrip.settings).secretAccessCode);
+      expect(`${roundSecret.hundreds}${roundSecret.tens}${roundSecret.ones}`).toBe(sample.code);
       contents.set(encoded.contents);
     }
   });
@@ -319,6 +377,7 @@ describe('TH-D74 menu settings', () => {
     expect(seen.get(942)).toBe('Configuration / Auxiliary');
     expect(seen.get(943)).toBe('Configuration / Auxiliary');
     expect(seen.get(944)).toBe('Configuration / Auxiliary');
+    expect(seen.get(946)).toBe('Configuration / Auxiliary');
     expect(seen.get(990)).toBe('Configuration / System');
     expect(seen.get(400)).toBe('GPS / Basic Settings');
     expect(seen.get(401)).toBe('GPS / Basic Settings');
@@ -350,7 +409,7 @@ describe('TH-D74 menu settings', () => {
       step: 0.1,
     });
     expect(fmFreq?.ui?.description ?? '').not.toMatch(/type.*Hz|enter.*Hz|88100000/i);
-    expect(seen.size).toBe(159);
+    expect(seen.size).toBe(160);
 
     const txRx = collectMemoryMapUiGroups(memoryMap).find((group) => group.id === 'tx-rx');
     const rxPanel = txRx?.groups.find((group) => group.id === 'rx');
@@ -2212,7 +2271,7 @@ describe('TH-D74 menu settings', () => {
     ]) {
       contents[offset] = 0;
     }
-    const holeOffsets = [0x1080, 0x1081, 0x1082, 0x1083, 0x108d, 0x1093, 0x000b, 0x038c] as const;
+    const holeOffsets = [0x1083, 0x108d, 0x1093, 0x000b, 0x038c] as const;
     for (const offset of holeOffsets) {
       contents[offset] = 0xa5;
     }
@@ -2563,7 +2622,7 @@ describe('TH-D74 menu settings', () => {
     contents[0x107e] = 36;
     contents[0x1092] = 0;
 
-    const holeOffsets = [0x000b, 0x038c, 0x1080, 0x1081, 0x1082, 0x1083, 0x108d, 0x1093] as const;
+    const holeOffsets = [0x000b, 0x038c, 0x1083, 0x108d, 0x1093] as const;
     for (const hole of holeOffsets) {
       contents[hole] = 0xa5;
     }

@@ -1,5 +1,5 @@
 {
-  "version": "1.26.0",
+  "version": "1.27.0",
   "description": "Kenwood TH-D74 clone image: 1000 regular memories plus 101 special channel slots (scan-edge L/U pairs and Pri), flags, names, and menu settings",
   "groups": [
     {
@@ -12278,6 +12278,114 @@
             "section": "Configuration",
             "sectionOrder": 9,
             "order": 94500
+          }
+        }
+      ]
+    },
+    {
+      "id": "secretAccessCode",
+      "seek": "0x1080",
+      "fields": [
+        {
+          "id": "hundreds",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 1,
+            "choices": [
+              { "label": "0", "value": "0" },
+              { "label": "1", "value": "1" },
+              { "label": "2", "value": "2" },
+              { "label": "3", "value": "3" },
+              { "label": "4", "value": "4" },
+              { "label": "5", "value": "5" },
+              { "label": "6", "value": "6" },
+              { "label": "7", "value": "7" },
+              { "label": "8", "value": "8" },
+              { "label": "9", "value": "9" }
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "Secret Access Code (hundreds)",
+            "widget": "select",
+            "menu": {
+              "number": 946,
+              "code": "Secret Access Code"
+            },
+            "description": "TH-D74A only. Three-digit code from 000 through 999; factory and measured default is 000. DTMF prefix used for wireless radio control. Each digit is one ASCII byte at 0x1080 (hundreds), 0x1081 (tens), and 0x1082 (ones). Measured on K5FAR's TH-D74A on 4 Dec 2026 with HamBench 3.31.2; only those bytes changed for codes 100, 010, and 001, and byte 0x1083 stayed 0x24 and is not part of this menu.",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94600
+          }
+        },
+        {
+          "id": "tens",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 1,
+            "choices": [
+              { "label": "0", "value": "0" },
+              { "label": "1", "value": "1" },
+              { "label": "2", "value": "2" },
+              { "label": "3", "value": "3" },
+              { "label": "4", "value": "4" },
+              { "label": "5", "value": "5" },
+              { "label": "6", "value": "6" },
+              { "label": "7", "value": "7" },
+              { "label": "8", "value": "8" },
+              { "label": "9", "value": "9" }
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "Secret Access Code (tens)",
+            "widget": "select",
+            "menu": {
+              "number": 946,
+              "code": "Secret Access Code"
+            },
+            "description": "Tens digit of menu 946 Secret Access Code (ASCII at 0x1081).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94601
+          }
+        },
+        {
+          "id": "ones",
+          "type": "u8",
+          "value": {
+            "kind": "ascii",
+            "length": 1,
+            "choices": [
+              { "label": "0", "value": "0" },
+              { "label": "1", "value": "1" },
+              { "label": "2", "value": "2" },
+              { "label": "3", "value": "3" },
+              { "label": "4", "value": "4" },
+              { "label": "5", "value": "5" },
+              { "label": "6", "value": "6" },
+              { "label": "7", "value": "7" },
+              { "label": "8", "value": "8" },
+              { "label": "9", "value": "9" }
+            ]
+          },
+          "ui": {
+            "group": "configuration",
+            "subgroup": "auxiliary",
+            "label": "Secret Access Code (ones)",
+            "widget": "select",
+            "menu": {
+              "number": 946,
+              "code": "Secret Access Code"
+            },
+            "description": "Ones digit of menu 946 Secret Access Code (ASCII at 0x1082).",
+            "section": "Configuration",
+            "sectionOrder": 9,
+            "order": 94602
           }
         }
       ]
