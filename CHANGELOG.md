@@ -1,3 +1,9 @@
+## [2.34.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.33.0...v2.34.0) (2026-12-04)
+
+### Features
+
+* map TH-D74 programmable VFO and group link ([#79](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/79)) ([2df7951](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/2df795111cf4f2849017ffc4e15ea7458cac7c18))
+
 ## [2.33.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.32.0...v2.33.0) (2026-12-03)
 
 ### Features
