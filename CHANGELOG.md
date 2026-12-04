@@ -1,3 +1,9 @@
+## [2.36.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.35.0...v2.36.0) (2026-12-04)
+
+### Features
+
+* map TH-D74 menu 946 Secret Access Code ([#80](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/80)) ([1e28591](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/1e28591159f67c40edd01072503df00de58720b7))
+
 ## [2.35.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.34.0...v2.35.0) (2026-12-04)
 
 ### Features
