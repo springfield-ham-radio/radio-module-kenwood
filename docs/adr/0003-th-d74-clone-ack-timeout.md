@@ -21,4 +21,4 @@ On Windows, Read from Radio failed mid-image while macOS succeeded. A serial log
 
 - Fast hosts still proceed as soon as the ready byte arrives; 250 ms is a maximum wait, not a per-block delay.
 - A ready arriving after 250 ms can still hit the `prefixNext` path; further increases would be driver-only if field logs show that edge.
-- Operators on slow Windows CDC paths should see reliable full-image reads without changing cable or menu settings.
+- Operators on slow Windows CDC paths are expected to complete full-image reads without changing cable or menu settings, pending a Windows hardware read.
