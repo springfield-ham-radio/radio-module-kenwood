@@ -77,7 +77,7 @@ describe('TH-D74 menu settings', () => {
   const { memoryMap, memoryConfig, modelId, version } = loadThD74();
 
   it('bumps the driver config for the added menus', () => {
-    expect(version).toBe('1.43.0');
+    expect(version).toBe('1.43.1');
     expect(memoryMap.version).toBe('1.27.0');
   });
 

@@ -113,6 +113,19 @@ describe('Kenwood radio configs (schema)', () => {
     });
   });
 
+  it('gives TH-D74 clone read a 250 ms pipelined ack wait and leaves write without ack', () => {
+    const thD74 = loadConfig('kenwood-th-d74.json') as KenwoodConfig & {
+      readMemory?: Array<{ read?: { ack?: { timeout?: number }; ready?: string } }>;
+      writeMemory?: Array<{ write?: { ack?: unknown } }>;
+    };
+    const readStep = thD74.readMemory?.find((step) => step.read);
+    const writeStep = thD74.writeMemory?.find((step) => step.write);
+
+    expect(readStep?.read?.ack?.timeout).toBeGreaterThanOrEqual(250);
+    expect(readStep?.read?.ready).toBe('0x06');
+    expect(writeStep?.write?.ack).toBeUndefined();
+  });
+
   it('declares menu-capture ignore ranges for TH-D74 volatile bytes', () => {
     const thD74 = loadConfig('kenwood-th-d74.json') as KenwoodConfig & {
       capture?: { ignore: Array<{ address: string; length: number; reason: string }> };
@@ -213,7 +226,7 @@ describe('Kenwood radio configs (schema)', () => {
 
   it('publishes the TH-D74 kiss-only APRS block on the USB port', () => {
     const thD74 = loadConfig('kenwood-th-d74.json');
-    expect(thD74.version).toBe('1.43.0');
+    expect(thD74.version).toBe('1.43.1');
     expect(thD74.capabilities?.aprsReceive).toBe(true);
     expect(aprsReceiveValidator(thD74.aprs), JSON.stringify(aprsReceiveValidator.errors)).toBe(true);
     expect(thD74.aprs).toEqual({
