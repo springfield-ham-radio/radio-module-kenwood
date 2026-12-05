@@ -1,3 +1,9 @@
+## [2.36.1](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.36.0...v2.36.1) (2026-12-05)
+
+### Bug Fixes
+
+* raise TH-D74 clone ack timeout to 250 ms for Windows ([#82](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/82)) ([caa0eca](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/caa0eca1a3e3dbd9d7727ef6cdc290fe96ac5f7e))
+
 ## [2.36.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.35.0...v2.36.0) (2026-12-04)
 
 ### Features
