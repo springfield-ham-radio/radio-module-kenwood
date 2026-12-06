@@ -169,8 +169,6 @@
         },
         "help": { "type": "string", "minLength": 1, "maxLength": 700 },
         "monitorNote": { "type": "string", "minLength": 1, "maxLength": 700 },
-        "dtr": { "$ref": "#/definitions/monitorLineEnum" },
-        "rts": { "$ref": "#/definitions/monitorLineEnum" },
         "host": { "$ref": "#/definitions/kissHost" }
       }
     }
