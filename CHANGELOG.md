@@ -1,3 +1,9 @@
+## [2.37.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.36.1...v2.37.0) (2026-12-06)
+
+### Features
+
+* **th-d74:** passive APRS monitor on menu 580 ([#83](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/83)) ([99533fd](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/99533fd7b2a81fbd92f7950ac1bae1d8a091eeba))
+
 ## [2.36.1](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.36.0...v2.36.1) (2026-12-05)
 
 ### Bug Fixes
