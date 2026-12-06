@@ -83,7 +83,7 @@ describe('TH-D74 special channels', () => {
   const { memoryMap, memoryConfig, modelId, version, minApiVersion } = loadThD74();
 
   it('bumps the map and driver for special channel metadata', () => {
-    expect(version).toBe('1.43.1');
+    expect(version).toBe('1.44.0');
     expect(minApiVersion).toBe('18.6.0');
     expect(memoryMap.version).toBe('1.27.0');
   });

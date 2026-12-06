@@ -5,7 +5,7 @@
     "name": "Kenwood TH-D74",
     "manufacturer": "Kenwood"
   },
-  "version": "1.43.1",
+  "version": "1.44.0",
   "minApiVersion": "18.6.0",
   "description": "TH-D74 clone-mode programming (256-byte blocks after 0M PROGRAM)",
   "readMessage": {
@@ -77,11 +77,11 @@
     "rts": true
   },
   "aprs": {
-    "mode": "kiss",
+    "mode": "monitor",
     "baudRate": 9600,
     "baudRates": [9600],
-    "help": "Same USB port as clone and CAT. Menu 983 PC Input/Output (KISS) = USB. Press [F], then [LIST] until the display shows KISS ON. Connect writes nothing. Disconnect sends the KISS exit so CAT and Read work again.",
-    "monitorNote": "This radio has no passive monitor. KISS frames only.",
+    "help": "Same micro-USB port as clone and CAT. Monitor only: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets (not Waypoints). APRS (KISS): menu 983 PC Input/Output (KISS) = USB, then press [F] and [LIST] until the display shows KISS ON. Only one of these paths runs at a time. KISS Connect writes nothing until Disconnect sends the KISS exit.",
+    "monitorNote": "Passive monitor: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets. APRS text pauses while KISS or DV/DR mode is on and resumes when that mode ends. HamBench does not change radio menus. If KISS is still on at the radio, turn it off first ([F], [LIST]) before Monitor only or CAT.",
     "host": {
       "entry": "manual",
       "kissExit": [192, 255, 192],

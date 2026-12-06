@@ -143,7 +143,9 @@
         },
         "help": { "type": "string", "minLength": 1, "maxLength": 700 },
         "monitorNote": { "type": "string", "minLength": 1, "maxLength": 700 },
-        "host": { "$ref": "#/definitions/monitorHost" }
+        "host": {
+          "oneOf": [{ "$ref": "#/definitions/monitorHost" }, { "$ref": "#/definitions/kissHost" }]
+        }
       }
     },
     "kissMode": {
