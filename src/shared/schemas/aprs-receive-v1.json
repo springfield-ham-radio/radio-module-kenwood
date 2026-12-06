@@ -16,8 +16,8 @@
       "enum": ["hardware", "none"]
     },
     "monitorLineEnum": {
-      "description": "DTR or RTS while the passive monitor is connected. Omitted means deasserted. Host KISS line state uses aprs.host.dtr and aprs.host.rts instead.",
-      "enum": ["asserted", "deasserted"]
+      "description": "Omitted means low.",
+      "enum": ["asserted", "low"]
     },
     "setupRecoveryStrings": {
       "type": "array",

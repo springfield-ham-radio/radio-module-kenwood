@@ -283,7 +283,7 @@ describe('Kenwood radio configs (schema)', () => {
     expect(aprsReceiveValidator(monitorKissWithSoftwareFlow), JSON.stringify(aprsReceiveValidator.errors)).toBe(false);
 
     const monitorWithInvalidLine = structuredClone(thD74.aprs) as { dtr: string };
-    monitorWithInvalidLine.dtr = 'low';
+    monitorWithInvalidLine.dtr = 'deasserted';
     expect(aprsReceiveValidator(monitorWithInvalidLine)).toBe(false);
 
     const monitorWithoutLineState = structuredClone(loadConfig('kenwood-tm-d710a.json').aprs);
