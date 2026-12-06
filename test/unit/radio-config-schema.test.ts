@@ -32,6 +32,8 @@ type AprsReceive = {
   mode: string;
   baudRate: number;
   baudRates: number[];
+  dtr?: string;
+  rts?: string;
   help: string;
   monitorNote: string;
   host: AprsHost;
@@ -232,6 +234,8 @@ describe('Kenwood radio configs (schema)', () => {
     expect(thD74.aprs?.mode).toBe('monitor');
     expect(thD74.aprs?.baudRate).toBe(9600);
     expect(thD74.aprs?.baudRates).toEqual([9600]);
+    expect(thD74.aprs?.dtr).toBe('asserted');
+    expect(thD74.aprs?.rts).toBe('asserted');
     expect(thD74.aprs?.host).toEqual({
       entry: 'manual',
       kissExit: [192, 255, 192],
@@ -278,7 +282,16 @@ describe('Kenwood radio configs (schema)', () => {
     monitorKissWithSoftwareFlow.host.flowControl = 'software';
     expect(aprsReceiveValidator(monitorKissWithSoftwareFlow), JSON.stringify(aprsReceiveValidator.errors)).toBe(false);
 
+    const monitorWithInvalidLine = structuredClone(thD74.aprs) as { dtr: string };
+    monitorWithInvalidLine.dtr = 'low';
+    expect(aprsReceiveValidator(monitorWithInvalidLine)).toBe(false);
+
+    const monitorWithoutLineState = structuredClone(loadConfig('kenwood-tm-d710a.json').aprs);
+    expect(aprsReceiveValidator(monitorWithoutLineState)).toBe(true);
+
     const kissOnly = structuredClone(thD74.aprs) as { mode: string };
+    delete (kissOnly as { dtr?: string; rts?: string }).dtr;
+    delete (kissOnly as { dtr?: string; rts?: string }).rts;
     kissOnly.mode = 'kiss';
     expect(aprsReceiveValidator(kissOnly)).toBe(true);
 

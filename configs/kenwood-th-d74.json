@@ -80,8 +80,10 @@
     "mode": "monitor",
     "baudRate": 9600,
     "baudRates": [9600],
-    "help": "Same micro-USB port as clone and CAT. Monitor only: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets (not Waypoints). APRS (KISS): menu 983 PC Input/Output (KISS) = USB, then press [F] and [LIST] until the display shows KISS ON. Only one of these paths runs at a time. KISS Connect writes nothing until Disconnect sends the KISS exit.",
-    "monitorNote": "Passive monitor: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets. APRS text pauses while KISS or DV/DR mode is on and resumes when that mode ends. HamBench does not change radio menus. If KISS is still on at the radio, turn it off first ([F], [LIST]) before Monitor only or CAT.",
+    "dtr": "asserted",
+    "rts": "asserted",
+    "help": "Same micro-USB port as clone and CAT. Monitor only: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets (not Waypoints). Monitor only asserts DTR and RTS on this radio. APRS (KISS): menu 983 PC Input/Output (KISS) = USB, then press [F] and [LIST] until the display shows KISS ON. Only one of these paths runs at a time. KISS Connect writes nothing until Disconnect sends the KISS exit.",
+    "monitorNote": "Passive monitor: menu 980 USB Function = COM + AF/IF Output, menu 982 PC Output (APRS) = USB, menu 580 PC Output = Raw Packets. Raw Packets output needs DTR and RTS asserted on the USB port. APRS text pauses while KISS or DV/DR mode is on and resumes when that mode ends. HamBench does not change radio menus. If KISS is still on at the radio, turn it off first ([F], [LIST]) before Monitor only or CAT.",
     "host": {
       "entry": "manual",
       "kissExit": [192, 255, 192],
