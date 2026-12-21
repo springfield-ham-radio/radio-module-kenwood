@@ -208,6 +208,20 @@
       "icon": "i-lucide-cloud"
     }
   ],
+  "profiles": [
+    {
+      "id": "pm",
+      "label": "Programmable Memory",
+      "structs": ["pm0A", "pm0B", "pm0Control", "powerOn", "pm0Memory", "pm0", "pm0Bands"],
+      "slots": ["PM0 (OFF)", "PM1", "PM2", "PM3", "PM4", "PM5"],
+      "activeField": "block1.pmrecall",
+      "nameSource": {
+        "struct": "pmNames",
+        "field": "pmname",
+        "startIndex": 1
+      }
+    }
+  ],
   "structs": [
     {
       "id": "flags",
@@ -679,14 +693,20 @@
           "id": "pmrecall",
           "type": "u8",
           "value": {
-            "kind": "integer",
-            "min": 0,
-            "max": 5
+            "kind": "enum",
+            "values": [
+              "PM0 (OFF)",
+              "PM1",
+              "PM2",
+              "PM3",
+              "PM4",
+              "PM5"
+            ]
           },
           "ui": {
             "group": "basic",
             "label": "Current PM select",
-            "widget": "integer",
+            "widget": "select",
             "subgroup": "profiles",
             "description": "Programmable memory (PM) recalled at power-on. 0 is PM0, the profile you are editing. 1 through 5 are the other stored profiles."
           }

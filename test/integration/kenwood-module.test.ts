@@ -1050,7 +1050,7 @@ describe('Kenwood TM-D710A module', () => {
     const decodedProgram = codec.decode({ contents, radioModel: modelId });
     const { settings } = decodedProgram;
 
-    expect(asRecord(settings.block1).pmrecall).toBe(2);
+    expect(asRecord(settings.block1).pmrecall).toBe('PM2');
     expect(asRecord(settings.block1).pcbaud).toBe('57600');
     expect(asRecord(settings.block1).pwdon).toBe(true);
     expect(asRecord(settings.block1).pswd).toBe('12345');

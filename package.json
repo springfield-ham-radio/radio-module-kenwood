@@ -67,7 +67,7 @@
     "@semantic-release/npm": "14.0.0",
     "@springfield/ham-radio-api": "18.12.0",
     "@springfield/ham-radio-registry": "^2.3.2",
-    "@springfield/ham-radio-utils": "^4.25.1",
+    "@springfield/ham-radio-utils": "^4.28.0",
     "@types/node": "26.6.12",
     "ajv": "8.20.0",
     "husky": "9.1.7",
