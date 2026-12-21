@@ -33,6 +33,11 @@ const TH_D74_WRITE_MESSAGE = {
   severity: 'warning',
 } as const;
 
+const TM_D710A_PORT_MESSAGE = {
+  title: 'Use the body PC port.',
+  severity: 'info',
+} as const;
+
 function loadConfig(fileName: string): Record<string, unknown> {
   return JSON.parse(readFileSync(join(rootDirectory, 'configs', fileName), 'utf8')) as Record<string, unknown>;
 }
@@ -82,7 +87,7 @@ function documentsByRefForConfig(fileName: string): Record<string, unknown> {
 }
 
 describe('Kenwood radio dialog messages', () => {
-  it('ships setup text on TH-F6 and TH-D74 only', () => {
+  it('ships expected dialog messages on each Kenwood config', () => {
     const thF6 = loadConfig('kenwood-th-f6.json');
     const thD74 = loadConfig('kenwood-th-d74.json');
     const tmD710a = loadConfig('kenwood-tm-d710a.json');
@@ -91,8 +96,17 @@ describe('Kenwood radio dialog messages', () => {
     expect(thF6.writeMessage).toEqual(TH_F6_MESSAGE);
     expect(thD74.readMessage).toEqual(TH_D74_MESSAGE);
     expect(thD74.writeMessage).toEqual(TH_D74_WRITE_MESSAGE);
-    expect(tmD710a.readMessage).toBeUndefined();
-    expect(tmD710a.writeMessage).toBeUndefined();
+    expect(tmD710a.readMessage).toEqual(TM_D710A_PORT_MESSAGE);
+    expect(tmD710a.writeMessage).toEqual(TM_D710A_PORT_MESSAGE);
+    expect(tmD710a.catMessage).toBeUndefined();
+    expect(
+      (tmD710a.readMessage as { body?: string }).body,
+      'readMessage body',
+    ).toBeUndefined();
+    expect(
+      (tmD710a.writeMessage as { body?: string }).body,
+      'writeMessage body',
+    ).toBeUndefined();
   });
 
   it('passes registry validation for every shipping config', () => {
@@ -103,6 +117,17 @@ describe('Kenwood radio dialog messages', () => {
 
       expect(result.isValid, `${fileName}: ${result.errors?.join(', ')}`).toBe(true);
     }
+  });
+
+  it('validates title-only dialog messages on TM-D710A', () => {
+    const raw = loadConfig('kenwood-tm-d710a.json');
+    const hydrated = hydrateRadioConfig(raw, documentsByRefForConfig('kenwood-tm-d710a.json'));
+    const result = validateConfiguration(hydrated);
+
+    expect(result.isValid, result.errors?.join(', ')).toBe(true);
+    const readMessage = (hydrated as { readMessage?: typeof TM_D710A_PORT_MESSAGE }).readMessage;
+
+    expect(readMessage).toEqual(TM_D710A_PORT_MESSAGE);
   });
 
   it('preserves readMessage through hydration on TH-F6', () => {
