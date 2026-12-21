@@ -1463,23 +1463,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@springfield/ham-radio-api@npm:18.9.1, @springfield/ham-radio-api@npm:^18.9.0":
-  version: 18.9.1
-  resolution: "@springfield/ham-radio-api@npm:18.9.1"
+"@springfield/ham-radio-api@npm:18.12.0, @springfield/ham-radio-api@npm:^18.9.0, @springfield/ham-radio-api@npm:^18.9.1":
+  version: 18.12.0
+  resolution: "@springfield/ham-radio-api@npm:18.12.0"
   dependencies:
     loglayer: "npm:^9.4.0"
     ts-brand: "npm:^0.2.0"
-  checksum: 10c0/2ce9ea2288ec6daf472e29c53e5227f83a324ce70697960b18213a75405ee53b6ed2f7ff72ed8e8700830eea4972bb51c14b9f20e1fcdca38800749a74fd317a
-  languageName: node
-  linkType: hard
-
-"@springfield/ham-radio-api@npm:^18.9.1":
-  version: 18.11.0
-  resolution: "@springfield/ham-radio-api@npm:18.11.0"
-  dependencies:
-    loglayer: "npm:^9.4.0"
-    ts-brand: "npm:^0.2.0"
-  checksum: 10c0/739903d8f09a14a94a5c4a99eea74c67ed64fd83a37c2455864346343c78c7fd737075679a92b3d4e3eb7bf5a7b58aeaa4eec18c00efe49924d7ccecf73ad117
+  checksum: 10c0/908c38d1dcd6d683ec2d7a8ab6766c21d59b3a6e46cc51ab14da4b1168f2758f75d504e8164cf542dc3a4438cc4d2ee35fe7180b7f0483e7e99c6f76f82df498
   languageName: node
   linkType: hard
 
@@ -1537,7 +1527,7 @@ __metadata:
     "@semantic-release/git": "npm:12.0.0"
     "@semantic-release/github": "npm:13.0.0"
     "@semantic-release/npm": "npm:14.0.0"
-    "@springfield/ham-radio-api": "npm:18.9.1"
+    "@springfield/ham-radio-api": "npm:18.12.0"
     "@springfield/ham-radio-registry": "npm:^2.3.2"
     "@springfield/ham-radio-utils": "npm:^4.25.1"
     "@types/node": "npm:26.6.12"
