@@ -64,7 +64,7 @@
     "@semantic-release/exec": "7.1.0",
     "@semantic-release/git": "11.0.1",
     "@semantic-release/github": "12.0.11",
-    "@semantic-release/npm": "13.2.0",
+    "@semantic-release/npm": "14.0.0",
     "@springfield/ham-radio-api": "18.9.1",
     "@springfield/ham-radio-registry": "^2.3.2",
     "@springfield/ham-radio-utils": "^4.25.1",
