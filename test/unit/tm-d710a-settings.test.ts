@@ -1,5 +1,5 @@
 import { type RadioMemoryConfig, type RadioMemoryMap, type RadioModelId } from '@springfield/ham-radio-api';
-import { collectMemoryMapUiFields, createMemoryMapCodec, SchemaValidator } from '@springfield/ham-radio-utils';
+import { collectMemoryMapUiFields, collectMemoryMapUiGroups, createMemoryMapCodec, SchemaValidator } from '@springfield/ham-radio-utils';
 import { MockLogLayer } from 'loglayer';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -83,5 +83,41 @@ describe('TM-D710A settings memory map', () => {
 
       expect(encoded.contents[0x0016]).toBe(index);
     }
+  });
+
+  it('groups PF keys and key locks into separate subgroups in menu order', () => {
+    const { memoryMap } = loadTmD710a();
+    const keys = collectMemoryMapUiGroups(memoryMap).find((group) => group.id === 'keys');
+    const pfKeys = keys?.groups.find((group) => group.id === 'pf-keys');
+    const locks = keys?.groups.find((group) => group.id === 'locks');
+
+    expect(keys?.groups.map((group) => ({ id: group.id, label: group.label }))).toEqual([
+      { id: 'pf-keys', label: 'PF Keys' },
+      { id: 'locks', label: 'Key Locks' },
+    ]);
+    expect([...new Set(pfKeys?.fields.map((field) => field.fieldId))]).toEqual(['pf1key', 'pf2key', 'micpf1', 'micpf2', 'micpf3', 'micpf4']);
+    expect(pfKeys?.fields.filter((field) => field.arrayIndex === 0).map((field) => field.ui.menu?.number)).toEqual([507, 508, 509, 510, 511, 512]);
+    expect([...new Set(locks?.fields.map((field) => field.fieldId))]).toEqual(['pnlklk', 'miclck']);
+    expect(locks?.fields.filter((field) => field.fieldId === 'pnlklk' || field.arrayIndex === 0).map((field) => field.path)).toEqual(['block1.pnlklk', 'pm0.0.miclck']);
+  });
+
+  it('splits programmable memory fields into three basic subgroups', () => {
+    const { memoryMap } = loadTmD710a();
+    const basic = collectMemoryMapUiGroups(memoryMap).find((group) => group.id === 'basic');
+    const profiles = basic?.groups.find((group) => group.id === 'profiles');
+    const pmGroupNames = basic?.groups.find((group) => group.id === 'pm-group-names');
+    const pmListNames = basic?.groups.find((group) => group.id === 'pm-list-names');
+
+    expect(basic?.groups.map((group) => ({ id: group.id, label: group.label }))).toEqual([
+      { id: 'password', label: 'Password' },
+      { id: 'profiles', label: 'Programmable Memories' },
+      { id: 'pm-group-names', label: 'PM Group Names' },
+      { id: 'pm-list-names', label: 'PM List Names' },
+    ]);
+    expect(profiles?.fields.map((field) => field.path)).toEqual(['block1.pmrecall', 'mcpComment.comment']);
+    expect(pmGroupNames?.fields.map((field) => field.path)).toEqual(['pmNames.0.pmname', 'pmNames.1.pmname', 'pmNames.2.pmname', 'pmNames.3.pmname', 'pmNames.4.pmname']);
+    expect(pmGroupNames?.fields.map((field) => field.ui.label)).toEqual(['PM group name 1', 'PM group name 2', 'PM group name 3', 'PM group name 4', 'PM group name 5']);
+    expect(pmListNames?.fields.map((field) => field.path)).toEqual(['pmListNames.0.name', 'pmListNames.1.name', 'pmListNames.2.name', 'pmListNames.3.name', 'pmListNames.4.name']);
+    expect(pmListNames?.fields.map((field) => field.ui.label)).toEqual(['PM list name 1', 'PM list name 2', 'PM list name 3', 'PM list name 4', 'PM list name 5']);
   });
 });

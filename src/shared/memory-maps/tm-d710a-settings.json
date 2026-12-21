@@ -14,6 +14,14 @@
         {
           "id": "profiles",
           "label": "Programmable Memories"
+        },
+        {
+          "id": "pm-group-names",
+          "label": "PM Group Names"
+        },
+        {
+          "id": "pm-list-names",
+          "label": "PM List Names"
         }
       ]
     },
@@ -148,12 +156,12 @@
       "icon": "i-lucide-keyboard",
       "groups": [
         {
-          "id": "panel",
-          "label": "Front Panel"
+          "id": "pf-keys",
+          "label": "PF Keys"
         },
         {
-          "id": "microphone",
-          "label": "Microphone"
+          "id": "locks",
+          "label": "Key Locks"
         }
       ]
     },
@@ -721,7 +729,7 @@
             "group": "keys",
             "label": "Panel lock",
             "widget": "switch",
-            "subgroup": "panel",
+            "subgroup": "locks",
             "description": "Locks the front-panel keys. The microphone PTT still works. This is the panel key-lock state, separate from microphone key lock (menu 513)."
           }
         },
@@ -1876,7 +1884,7 @@
             "group": "keys",
             "label": "Front panel PF1",
             "widget": "select",
-            "subgroup": "panel",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 507,
               "code": "PF1"
@@ -1909,7 +1917,7 @@
             "group": "keys",
             "label": "Front panel PF2",
             "widget": "select",
-            "subgroup": "panel",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 508,
               "code": "PF2"
@@ -1961,7 +1969,7 @@
             "group": "keys",
             "label": "Microphone PF1",
             "widget": "select",
-            "subgroup": "microphone",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 509,
               "code": "MIC PF1"
@@ -2013,7 +2021,7 @@
             "group": "keys",
             "label": "Microphone PF2",
             "widget": "select",
-            "subgroup": "microphone",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 510,
               "code": "MIC PF2"
@@ -2065,7 +2073,7 @@
             "group": "keys",
             "label": "Microphone PF3",
             "widget": "select",
-            "subgroup": "microphone",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 511,
               "code": "MIC PF3"
@@ -2117,7 +2125,7 @@
             "group": "keys",
             "label": "Microphone PF4",
             "widget": "select",
-            "subgroup": "microphone",
+            "subgroup": "pf-keys",
             "menu": {
               "number": 512,
               "code": "MIC PF4"
@@ -2135,7 +2143,7 @@
             "group": "keys",
             "label": "Microphone key lock",
             "widget": "switch",
-            "subgroup": "microphone",
+            "subgroup": "locks",
             "menu": {
               "number": 513,
               "code": "MIC LOCK"
@@ -3158,7 +3166,7 @@
             "label": "PM group name",
             "widget": "text",
             "description": "Name of this programmable memory. PM 1 through PM 5 are the stored profiles.",
-            "subgroup": "profiles"
+            "subgroup": "pm-group-names"
           }
         }
       ]
@@ -3182,7 +3190,7 @@
             "label": "PM list name",
             "widget": "text",
             "description": "Name shown in the programmable-memory list for PM 1 through PM 5.",
-            "subgroup": "profiles"
+            "subgroup": "pm-list-names"
           }
         }
       ]
