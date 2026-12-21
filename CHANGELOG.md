@@ -1,3 +1,9 @@
+## [2.38.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.37.0...v2.38.0) (2026-12-21)
+
+### Features
+
+* TM-D710A body PC port hints for read/write dialogs ([#94](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/94)) ([263243f](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/263243f846691d466214cb0af0ff7f52eff55d6b))
+
 ## [2.37.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.36.1...v2.37.0) (2026-12-06)
 
 ### Features
