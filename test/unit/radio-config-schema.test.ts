@@ -152,7 +152,7 @@ describe('Kenwood radio configs (schema)', () => {
 
   it('publishes the tested TM-D710A APRS host procedure and leaves TH-F6 without it', () => {
     const tmD710a = loadConfig('kenwood-tm-d710a.json');
-    expect(tmD710a.version).toBe('1.18.0');
+    expect(tmD710a.version).toBe('1.19.0');
     expect(tmD710a.capabilities?.aprsReceive).toBe(true);
     expect(tmD710a.serialConfig?.rtscts).toBe(false);
     expect(aprsReceiveValidator(tmD710a.aprs), JSON.stringify(aprsReceiveValidator.errors)).toBe(true);

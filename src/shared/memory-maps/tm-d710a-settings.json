@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "Kenwood TM-D710A clone image: 1032 memories, radio-wide / PM0–PM5 settings, VFOs, APRS, and tail PM names",
+  "description": "Kenwood TM-D710A clone image: 1030 memories, radio-wide / PM0–PM5 settings, VFOs, APRS, and tail PM names",
   "groups": [
     {
       "id": "basic",
@@ -234,7 +234,7 @@
     {
       "id": "flags",
       "seek": "0x0e00",
-      "count": 1032,
+      "count": 1030,
       "stride": 2,
       "emptyWhen": {
         "equals": 255
@@ -278,7 +278,7 @@
     {
       "id": "channels",
       "seek": "0x1700",
-      "count": 1032,
+      "count": 1030,
       "stride": 16,
       "emptyWhen": {
         "equals": 255
@@ -657,7 +657,7 @@
     {
       "id": "names",
       "seek": "0x5800",
-      "count": 1032,
+      "count": 1030,
       "stride": 8,
       "emptyWhen": {
         "equals": 255
@@ -3498,6 +3498,41 @@
     "receiveFrequency": "freq",
     "transmitFrequency": "offset",
     "receiveTone": "ctone",
-    "transmitTone": "rtone"
+    "transmitTone": "rtone",
+    "specials": {
+      "start": 1000,
+      "labels": [
+        "L0",
+        "U0",
+        "L1",
+        "U1",
+        "L2",
+        "U2",
+        "L3",
+        "U3",
+        "L4",
+        "U4",
+        "L5",
+        "U5",
+        "L6",
+        "U6",
+        "L7",
+        "U7",
+        "L8",
+        "U8",
+        "L9",
+        "U9",
+        "WX1",
+        "WX2",
+        "WX3",
+        "WX4",
+        "WX5",
+        "WX6",
+        "WX7",
+        "WX8",
+        "WX9",
+        "WX10"
+      ]
+    }
   }
 }
