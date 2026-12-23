@@ -108,7 +108,7 @@ describe('Kenwood radio configs (schema)', () => {
     });
 
     const tmD710a = loadConfig('kenwood-tm-d710a.json');
-    expect(tmD710a.minApiVersion).toBe('18.3.0');
+    expect(tmD710a.minApiVersion).toBe('18.11.0');
     expect(tmD710a.onError).toEqual({
       readMemory: [{ send: ['E'] }],
       writeMemory: [{ send: ['E'] }],
