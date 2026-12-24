@@ -79,7 +79,7 @@ describe('pack-release-zip', () => {
 
     expect(configs.map((config) => config.modelId)).toEqual(['kenwood-th-d74', 'kenwood-th-f6', 'kenwood-tm-d710a']);
     expect(configs.find((config) => config.modelId === 'kenwood-th-d74')?.minApiVersion).toBe('18.6.0');
-    expect(configs.find((config) => config.modelId === 'kenwood-tm-d710a')?.minApiVersion).toBe('18.3.0');
+    expect(configs.find((config) => config.modelId === 'kenwood-tm-d710a')?.minApiVersion).toBe('18.11.0');
     expect(configs.find((config) => config.modelId === 'kenwood-th-f6')?.minApiVersion).toBe('18.0.1');
   });
 
@@ -101,7 +101,7 @@ describe('pack-release-zip', () => {
     expect(packed.map((item) => item.zipName).sort()).toEqual([
       expectedZipName('kenwood-th-d74', '1.44.0'),
       expectedZipName('kenwood-th-f6', '1.14.0'),
-      expectedZipName('kenwood-tm-d710a', '1.17.0'),
+      expectedZipName('kenwood-tm-d710a', '1.18.0'),
     ]);
 
     const catalogEntries = JSON.parse(readFileSync(catalogEntriesPath, 'utf8')) as unknown[];
@@ -138,7 +138,7 @@ describe('pack-release-zip', () => {
     const published = new Map([
       ['kenwood-th-d74', '1.44.0'],
       ['kenwood-th-f6', '1.14.0'],
-      ['kenwood-tm-d710a', '1.17.0'],
+      ['kenwood-tm-d710a', '1.18.0'],
     ]);
     const configs = listConfigDescriptors(rootDirectory);
 
@@ -168,7 +168,7 @@ describe('pack-release-zip', () => {
     expect(packed.map((item) => item.zipName).sort()).toEqual([
       'radio-module-kenwood-th-d74-1.44.0.zip',
       'radio-module-kenwood-th-f6-1.14.0.zip',
-      'radio-module-kenwood-tm-d710a-1.17.0.zip',
+      'radio-module-kenwood-tm-d710a-1.18.0.zip',
     ]);
 
     const validation = validateModuleCatalog({ schemaVersion: 3, modules: entries });

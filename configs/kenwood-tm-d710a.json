@@ -5,8 +5,8 @@
     "name": "Kenwood TM-D710A",
     "manufacturer": "Kenwood"
   },
-  "version": "1.17.0",
-  "minApiVersion": "18.3.0",
+  "version": "1.18.0",
+  "minApiVersion": "18.11.0",
   "description": "TM-D710A clone-mode programming (256-byte R/W blocks after 0M PROGRAM; skips radio block 0x7F)",
   "readMessage": {
     "title": "Use the body PC port.",
