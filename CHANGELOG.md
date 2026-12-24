@@ -1,3 +1,9 @@
+## [2.39.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.38.0...v2.39.0) (2026-12-24)
+
+### Features
+
+* add TM-D710A programmable memory profile metadata ([#86](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/86)) ([9ce1c9a](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/9ce1c9a0db2101704b200214f6a48a74702e1eb6))
+
 ## [2.38.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.37.0...v2.38.0) (2026-12-21)
 
 ### Features
