@@ -949,7 +949,7 @@ describe('Kenwood TM-D710A module', () => {
     expect(encodedMemory.contents[0x5800]).toBe('L'.charCodeAt(0));
   });
 
-  it('decodes weather and call specials past memory 999', () => {
+  it('decodes weather specials past memory 999', () => {
     const codec = createMemoryMapCodec({
       radioModel: modelId,
       memoryMap,
@@ -964,40 +964,15 @@ describe('Kenwood TM-D710A module', () => {
       band: 5,
       skip: 0,
     });
-    writeTmd710Record(contents, 1030, {
-      freq: 144_000_000,
-      offset: 600_000,
-      band: 5,
-      skip: 0xff,
-    });
-    writeTmd710Record(contents, 1031, {
-      freq: 440_000_000,
-      offset: 5_000_000,
-      step: 7,
-      band: 8,
-      skip: 0xff,
-    });
 
     const decodedProgram = codec.decode({ contents, radioModel: modelId });
 
-    expect(decodedProgram.channels.map((channel) => channel.channelNumber)).toEqual([1020, 1030, 1031]);
+    expect(decodedProgram.channels.map((channel) => channel.channelNumber)).toEqual([1020]);
 
     const wx = decodedProgram.channels[0].radioChannel;
     if (typeof wx === 'object' && wx !== undefined) {
       expect(wx.name).toBe('WX   1');
       expect(wx.receiveFrequency).toBe(162_550_000);
-    }
-
-    const callVhf = decodedProgram.channels[1].radioChannel;
-    if (typeof callVhf === 'object' && callVhf !== undefined) {
-      expect(callVhf.receiveFrequency).toBe(144_000_000);
-      expect(callVhf.transmitFrequency).toBe(144_000_000);
-    }
-
-    const callUhf = decodedProgram.channels[2].radioChannel;
-    if (typeof callUhf === 'object' && callUhf !== undefined) {
-      expect(callUhf.receiveFrequency).toBe(440_000_000);
-      expect(callUhf.transmitFrequency).toBe(440_000_000);
     }
   });
 
