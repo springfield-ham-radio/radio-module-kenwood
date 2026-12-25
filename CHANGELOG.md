@@ -1,3 +1,9 @@
+## [2.40.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.39.0...v2.40.0) (2026-12-25)
+
+### Features
+
+* map TM-D710A scan and weather special channels ([#101](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/101)) ([2a26141](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/2a26141370ff45c60b68db45524982e4ddac4a4e))
+
 ## [2.39.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.38.0...v2.39.0) (2026-12-24)
 
 ### Features
