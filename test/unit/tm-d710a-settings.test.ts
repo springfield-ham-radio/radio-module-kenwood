@@ -32,6 +32,12 @@ function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
+function writeAscii(contents: Uint8Array, offset: number, text: string, length: number, pad = 0xff): void {
+  for (let index = 0; index < length; index += 1) {
+    contents[offset + index] = index < text.length ? (text.codePointAt(index) ?? pad) : pad;
+  }
+}
+
 describe('TM-D710A settings memory map', () => {
   it('passes validateMemoryMap', () => {
     const { memoryMap } = loadTmD710a();
@@ -143,12 +149,11 @@ describe('TM-D710A settings memory map', () => {
       aprs: 'APRS · my callsign',
       aprsStatus: 'APRS · status text',
       aprsMsgGroup: 'APRS · message groups',
-      aprsComment: 'APRS comment',
       skyCommand: 'Sky Command',
     } as const;
     const structs = Object.fromEntries(memoryMap.structs.map((struct) => [struct.id, struct]));
 
-    expect(Object.keys(expectedLabels)).toHaveLength(21);
+    expect(Object.keys(expectedLabels)).toHaveLength(20);
     for (const [id, label] of Object.entries(expectedLabels)) {
       expect(structs[id]?.ui?.label).toBe(label);
     }
@@ -160,5 +165,65 @@ describe('TM-D710A settings memory map', () => {
     const result = new SchemaValidator().validateMemoryMap(memoryMap);
     expect(result.valid, result.errors?.join('; ')).toBe(true);
     expect(result.errors).toBeUndefined();
+  });
+
+  it('maps Menu 600 callsign-with-SSID, Menu 601 TX DELAY at 0x810F, and Menu 608 status text', () => {
+    const { memoryMap, memoryConfig, modelId } = loadTmD710a();
+    const aprs = memoryMap.structs.find((struct) => struct.id === 'aprs');
+    const mycall = aprs?.fields.find((field) => field.id === 'mycall');
+    const txdelay = aprs?.fields.find((field) => field.id === 'txdelay');
+    const reserved8109 = aprs?.fields.find((field) => field.id === '_unk8109');
+    const aprsStatus = memoryMap.structs.find((struct) => struct.id === 'aprsStatus');
+    const uiFields = collectMemoryMapUiFields(memoryMap);
+
+    expect(aprs?.seek).toBe('0x8100');
+    expect(mycall?.value).toMatchObject({ kind: 'ascii', length: 9, pad: 0 });
+    expect(mycall?.ui?.menu).toEqual({ number: 600, code: 'MY CALL' });
+    expect(mycall?.ui?.description).toMatch(/-SSID/);
+    expect(mycall?.ui?.description).toMatch(/KF5UFJ-1/);
+    expect(reserved8109).toMatchObject({ reserved: true, value: { kind: 'ascii', length: 6 } });
+    expect(aprs?.fields.some((field) => field.id === 'ssid')).toBe(false);
+    expect(txdelay?.value).toEqual({
+      kind: 'enum',
+      values: ['100 ms', '150 ms', '200 ms', '300 ms', '400 ms', '500 ms', '750 ms', '1000 ms'],
+    });
+    expect(txdelay?.ui?.menu).toEqual({ number: 601, code: 'TX DELAY' });
+    expect(aprsStatus?.seek).toBe('0x8314');
+    expect(aprsStatus?.fields.find((field) => field.id === 'enabled')?.ui?.menu).toEqual({ number: 608, code: 'STATUS TEXT' });
+    expect(aprsStatus?.fields.find((field) => field.id === 'text')?.ui?.menu).toEqual({ number: 608, code: 'STATUS TEXT' });
+    expect(uiFields.some((field) => field.structId === 'aprsComment' || field.path.includes('aprsComment'))).toBe(false);
+
+    const codec = createMemoryMapCodec({
+      radioModel: modelId,
+      memoryMap,
+      memoryConfig,
+      logger: new MockLogLayer(),
+    });
+    const contents = new Uint8Array(bufferSize(memoryConfig)).fill(0xff);
+    writeAscii(contents, 0x8100, 'KF5UFJ-1', 9, 0);
+    contents[0x810f] = 2;
+    writeAscii(contents, 0x8540, 'HELLO !!', 8, 0);
+
+    const decoded200 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(decoded200.settings.aprs).mycall).toBe('KF5UFJ-1');
+    expect(asRecord(decoded200.settings.aprs).txdelay).toBe('200 ms');
+    expect(asRecord(decoded200.settings.aprs).ssid).toBeUndefined();
+    expect(asRecord(decoded200.settings.aprsComment).comment).toBeUndefined();
+
+    contents[0x810f] = 5;
+    const decoded500 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(decoded500.settings.aprs).txdelay).toBe('500 ms');
+
+    const encoded = codec.encode(
+      {
+        channels: decoded500.channels,
+        settings: {
+          ...decoded500.settings,
+          aprsComment: { comment: 'CLOBBER!' },
+        },
+      },
+      { contents, radioModel: modelId },
+    );
+    expect(String.fromCharCode(...encoded.contents.slice(0x8540, 0x8548))).toBe('HELLO !!');
   });
 });
