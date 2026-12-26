@@ -3290,7 +3290,7 @@
               "number": 600,
               "code": "MY CALL"
             },
-            "description": "Callsign used for APRS beacons and messages. This is menu 600 in the APRS basic settings."
+            "description": "Callsign used for APRS beacons and messages. This is menu 600 in the APRS basic settings. The -SSID is stored inside the callsign (for example KF5UFJ-1)."
           }
         },
         {
@@ -3303,39 +3303,31 @@
           }
         },
         {
-          "id": "ssid",
+          "id": "txdelay",
           "type": "u8",
           "value": {
             "kind": "enum",
             "values": [
-              "None",
-              "-1",
-              "-2",
-              "-3",
-              "-4",
-              "-5",
-              "-6",
-              "-7",
-              "-8",
-              "-9",
-              "-10",
-              "-11",
-              "-12",
-              "-13",
-              "-14",
-              "-15"
+              "100 ms",
+              "150 ms",
+              "200 ms",
+              "300 ms",
+              "400 ms",
+              "500 ms",
+              "750 ms",
+              "1000 ms"
             ]
           },
           "ui": {
             "group": "aprs",
-            "label": "My SSID",
+            "label": "TX delay",
             "widget": "select",
             "subgroup": "identity",
             "menu": {
-              "number": 600,
-              "code": "MY CALL"
+              "number": 601,
+              "code": "TX DELAY"
             },
-            "description": "SSID added to the APRS callsign so this radio is distinct from your other stations. None sends the callsign alone."
+            "description": "How long the radio waits after PTT before sending APRS data. This is menu 601 TX DELAY."
           }
         }
       ]
@@ -3359,8 +3351,8 @@
             "widget": "switch",
             "subgroup": "status",
             "menu": {
-              "number": 607,
-              "code": "STATUS"
+              "number": 608,
+              "code": "STATUS TEXT"
             },
             "description": "Sends the APRS status text. Off beacons position without that text."
           }
@@ -3379,8 +3371,8 @@
             "widget": "text",
             "subgroup": "status",
             "menu": {
-              "number": 607,
-              "code": "STATUS"
+              "number": 608,
+              "code": "STATUS TEXT"
             },
             "description": "Status text included with APRS beacons, such as a route or operating note."
           }
@@ -3418,29 +3410,15 @@
     },
     {
       "id": "aprsComment",
-      "ui": {
-        "label": "APRS comment"
-      },
       "seek": "0x8540",
       "fields": [
         {
-          "id": "comment",
+          "id": "_unk8540",
           "type": "u8",
+          "reserved": true,
           "value": {
             "kind": "ascii",
-            "length": 8,
-            "pad": 0
-          },
-          "ui": {
-            "group": "aprs",
-            "label": "APRS comment",
-            "widget": "text",
-            "subgroup": "status",
-            "menu": {
-              "number": 607,
-              "code": "COMMENT"
-            },
-            "description": "Position comment sent with the APRS beacon, such as Off Duty or En Route."
+            "length": 8
           }
         }
       ]

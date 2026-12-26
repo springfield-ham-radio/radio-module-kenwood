@@ -49,7 +49,7 @@ TH-F6 does not set `aprsReceive`. TH-D74 sets passive monitor (menu 580) and man
 | PM names | `0x7DA0` | 5 × 16 ASCII (PM 1–5, MCP) |
 | PM list names | `0xFF00` | 5 × 16 ASCII in the tail packet (`PM 1`–`PM 5` on a stock radio) |
 | MCP comment | `0x7DF0` | 32 ASCII |
-| APRS | `0x8100` | My callsign / SSID, status text, message group, comment |
+| APRS | `0x8100` | Menu 600 my callsign (the `-SSID` is stored inside the callsign, for example `KF5UFJ-1`), 6 reserved bytes at `0x8109–0x810E`, Menu 601 `txdelay` at `0x810F` (`100 ms`…`1000 ms`, indices `0..7`). Menu 608 status text is at `0x8314`. Message group is at `0x83f6`. `0x8540` (8 bytes) is reserved/unverified and is not an editable field. |
 | Sky Command | `0x8660` | Commander / transporter call signs and CTCSS |
 | Hole | `0x7F00–0x7FFF` | Not cloned |
 | Tail | `0xFEF0`, `0xFF00` | Trailing image |
@@ -58,7 +58,7 @@ Empty memory: first frequency byte `0xFF` (`ul32` `0xFFFFFFFF`). Occupied `band`
 
 Tone flags live in the high nibble of the duplex byte: bit 2 = encode CTCSS, bit 1 = TSQL, bit 0 = DTCS. Kenwood CTCSS list omits 159.8, 165.5, 171.3, 177.3, 183.5, 189.9, 196.6, and 199.5 Hz.
 
-This module maps memories **0–1029** (regular 0–999, scan 1000–1019, weather 1020–1029). Radio-wide settings, **PM0–PM5**, PM0 VFOs and band limits, APRS callsign/status/message-group, and tail PM names appear on the Settings tab. Unmapped remainder is padding, unknown flags, APRS list buffers, and the call channels.
+This module maps memories **0–1029** (regular 0–999, scan 1000–1019, weather 1020–1029). Radio-wide settings, **PM0–PM5**, PM0 VFOs and band limits, APRS callsign (SSID stored in the callsign), Menu 601 TX DELAY, Menu 608 status text, message-group, and tail PM names appear on the Settings tab. Unmapped remainder is padding, unknown flags, APRS list buffers, reserved `0x8540`, and the call channels.
 
 ### Special channels (indices 1000–1029)
 

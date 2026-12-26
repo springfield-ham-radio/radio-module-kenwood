@@ -359,7 +359,7 @@ const tmd710TncBand = ['A-Band', 'B-Band', 'TX-A / RX-B', 'RX-A / TX-B'];
 const tmd710Power = ['High (50W)', 'Medium (10W)', 'Low (5W)'];
 const tmd710VfoMr = ['VFO', 'Mem Recall', 'Call', 'WX'];
 const tmd710PmGroups = { count: 6, stride: 512 };
-const tmd710Ssid = ['None', '-1', '-2', '-3', '-4', '-5', '-6', '-7', '-8', '-9', '-10', '-11', '-12', '-13', '-14', '-15'];
+const tmd710TxDelay = ['100 ms', '150 ms', '200 ms', '300 ms', '400 ms', '500 ms', '750 ms', '1000 ms'];
 
 const tmd710Map = {
   version: '1.0.0',
@@ -1032,10 +1032,10 @@ const tmd710Map = {
         },
         tmd710Pad('_unk8109', 6),
         {
-          id: 'ssid',
+          id: 'txdelay',
           type: 'u8',
-          value: { kind: 'enum', values: tmd710Ssid },
-          ...ui('aprs', 'My SSID', 'select'),
+          value: { kind: 'enum', values: tmd710TxDelay },
+          ...ui('aprs', 'TX delay', 'select'),
         },
       ],
     },
@@ -1068,16 +1068,8 @@ const tmd710Map = {
     },
     {
       id: 'aprsComment',
-      ui: { label: 'APRS comment' },
       seek: '0x8540',
-      fields: [
-        {
-          id: 'comment',
-          type: 'u8',
-          value: { kind: 'ascii', length: 8, pad: 0 },
-          ...ui('aprs', 'APRS comment', 'text'),
-        },
-      ],
+      fields: [tmd710Pad('_unk8540', 8)],
     },
     {
       id: 'skyCommand',

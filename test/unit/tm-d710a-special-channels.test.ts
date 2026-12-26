@@ -116,7 +116,7 @@ describe('TM-D710A special channels', () => {
   const { memoryMap, memoryConfig, modelId, version, minApiVersion } = loadTmD710a();
 
   it('bumps the driver for special channel metadata', () => {
-    expect(version).toBe('1.20.0');
+    expect(version).toBe('1.21.0');
     expect(minApiVersion).toBe('18.13.0');
   });
 

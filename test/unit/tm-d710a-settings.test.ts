@@ -149,12 +149,11 @@ describe('TM-D710A settings memory map', () => {
       aprs: 'APRS · my callsign',
       aprsStatus: 'APRS · status text',
       aprsMsgGroup: 'APRS · message groups',
-      aprsComment: 'APRS comment',
       skyCommand: 'Sky Command',
     } as const;
     const structs = Object.fromEntries(memoryMap.structs.map((struct) => [struct.id, struct]));
 
-    expect(Object.keys(expectedLabels)).toHaveLength(21);
+    expect(Object.keys(expectedLabels)).toHaveLength(20);
     for (const [id, label] of Object.entries(expectedLabels)) {
       expect(structs[id]?.ui?.label).toBe(label);
     }
