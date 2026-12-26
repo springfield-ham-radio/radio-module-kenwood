@@ -120,4 +120,45 @@ describe('TM-D710A settings memory map', () => {
     expect(pmListNames?.fields.map((field) => field.path)).toEqual(['pmListNames.0.name', 'pmListNames.1.name', 'pmListNames.2.name', 'pmListNames.3.name', 'pmListNames.4.name']);
     expect(pmListNames?.fields.map((field) => field.ui.label)).toEqual(['PM list name 1', 'PM list name 2', 'PM list name 3', 'PM list name 4', 'PM list name 5']);
   });
+
+  it('labels settings structs for the Driver tab and leaves channel structs unlabeled', () => {
+    const { memoryMap } = loadTmD710a();
+    const expectedLabels = {
+      block1: 'Radio settings',
+      pm0A: 'PM · A side',
+      pm0B: 'PM · B side',
+      pm0Control: 'PM · control',
+      powerOn: 'PM · power-on message',
+      pm0Memory: 'PM · memory group link',
+      pm0: 'PM · programmable-memory settings',
+      pm0Bands: 'PM · band masks',
+      vfos: 'VFOs',
+      progvfo: 'VFO limits',
+      dtmfCodes: 'DTMF codes',
+      dtmfNames: 'DTMF names',
+      repeaterId: 'Repeater ID',
+      pmNames: 'PM names',
+      pmListNames: 'PM list names',
+      mcpComment: 'MCP comment',
+      aprs: 'APRS · my callsign',
+      aprsStatus: 'APRS · status text',
+      aprsMsgGroup: 'APRS · message groups',
+      aprsComment: 'APRS comment',
+      skyCommand: 'Sky Command',
+    } as const;
+    const structs = Object.fromEntries(memoryMap.structs.map((struct) => [struct.id, struct]));
+
+    expect(Object.keys(expectedLabels)).toHaveLength(21);
+    for (const [id, label] of Object.entries(expectedLabels)) {
+      expect(structs[id]?.ui?.label).toBe(label);
+    }
+    expect(structs.pmListNames?.ui?.group).toBe('other');
+    for (const id of ['flags', 'channels', 'names'] as const) {
+      expect(structs[id]?.ui).toBeUndefined();
+    }
+
+    const result = new SchemaValidator().validateMemoryMap(memoryMap);
+    expect(result.valid, result.errors?.join('; ')).toBe(true);
+    expect(result.errors).toBeUndefined();
+  });
 });
