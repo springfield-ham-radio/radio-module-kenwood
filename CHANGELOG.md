@@ -1,3 +1,9 @@
+## [2.41.1](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.41.0...v2.41.1) (2026-12-26)
+
+### Bug Fixes
+
+* **tm-d710a:** map Menu 601 TX DELAY and reserve unverified APRS comment ([#103](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/103)) ([ca2c5f4](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/ca2c5f4eee296a5798aab550df21fc127ed04817)), closes [#87](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/87)
+
 ## [2.41.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.40.0...v2.41.0) (2026-12-26)
 
 ### Features
