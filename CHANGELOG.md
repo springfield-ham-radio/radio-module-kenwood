@@ -1,3 +1,9 @@
+## [2.41.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.40.0...v2.41.0) (2026-12-26)
+
+### Features
+
+* **tm-d710a:** add memory-map struct labels ([#102](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/102)) ([5fb7e7b](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/5fb7e7bfa113f3ea15861c612f734b47d4d4c08b))
+
 ## [2.40.0](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.39.0...v2.40.0) (2026-12-25)
 
 ### Features
