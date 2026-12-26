@@ -1012,7 +1012,7 @@ describe('Kenwood TM-D710A module', () => {
     writeLittleEndian32(contents, 0x0304, 136_000_000);
     writeAscii(contents, 0x7da0, 'TRAVEL', 16);
     writeAscii(contents, 0x7df0, 'MCP comment', 32);
-    writeAscii(contents, 0x8100, 'NOCALL', 9, 0);
+    writeAscii(contents, 0x8100, 'NOCALL-1', 9, 0);
     contents[0x810f] = 2;
     writeAscii(contents, 0x8315, 'TEMP', 42, 0);
     writeAscii(contents, 0x83f6, 'ALL,QST,CQ,KWD', 32, 0);
@@ -1053,14 +1053,41 @@ describe('Kenwood TM-D710A module', () => {
     expect(asRecord(asList(settings.pmNames)[0]).pmname).toBe('TRAVEL');
     expect(asRecord(asList(settings.pmListNames)[0]).name).toBe('PM 1');
     expect(asRecord(settings.mcpComment).comment).toBe('MCP comment');
-    expect(asRecord(settings.aprs).mycall).toBe('NOCALL');
-    expect(asRecord(settings.aprs).ssid).toBe('-2');
+    expect(asRecord(settings.aprs).mycall).toBe('NOCALL-1');
+    expect(asRecord(settings.aprs).txdelay).toBe('200 ms');
+    expect(asRecord(settings.aprs).ssid).toBeUndefined();
     expect(asRecord(settings.aprsStatus).text).toBe('TEMP');
     expect(asRecord(settings.aprsMsgGroup).groups).toBe('ALL,QST,CQ,KWD');
-    expect(asRecord(settings.aprsComment).comment).toBe('HELLO !!');
+    expect(asRecord(settings.aprsComment).comment).toBeUndefined();
     expect(asRecord(settings.skyCommand).cmdr).toBe('N0CMD');
     expect(asRecord(settings.skyCommand).tptr).toBe('N0TPT');
     expect(asRecord(settings.skyCommand).skytone).toBe('88.5');
+
+    contents[0x810f] = 5;
+    const decodedTxDelay500 = codec.decode({ contents, radioModel: modelId });
+    expect(asRecord(decodedTxDelay500.settings.aprs).txdelay).toBe('500 ms');
+
+    const aprsStatus = memoryMap.structs.find((struct) => struct.id === 'aprsStatus');
+    expect(aprsStatus?.fields.find((field) => field.id === 'enabled')?.ui?.menu?.number).toBe(608);
+    expect(aprsStatus?.fields.find((field) => field.id === 'text')?.ui?.menu?.number).toBe(608);
+
+    const editableAprsComment = memoryMap.structs
+      .find((struct) => struct.id === 'aprsComment')
+      ?.fields.some((field) => !field.reserved && field.ui);
+    expect(editableAprsComment ?? false).toBe(false);
+
+    const encodedMemory = codec.encode(
+      {
+        channels: decodedProgram.channels,
+        settings: {
+          ...decodedProgram.settings,
+          aprs: { ...asRecord(decodedProgram.settings.aprs), mycall: 'NOCALL-1' },
+          aprsComment: { comment: 'CLOBBER!' },
+        },
+      },
+      { contents, radioModel: modelId },
+    );
+    expect(String.fromCharCode(...encodedMemory.contents.slice(0x8540, 0x8548))).toBe('HELLO !!');
   });
 
   it('round-trips mapped TM-D710A settings without moving other bytes', () => {
