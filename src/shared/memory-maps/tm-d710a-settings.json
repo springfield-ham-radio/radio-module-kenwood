@@ -677,6 +677,9 @@
     },
     {
       "id": "block1",
+      "ui": {
+        "label": "Radio settings"
+      },
       "seek": "0x0015",
       "fields": [
         {
@@ -939,6 +942,9 @@
     },
     {
       "id": "pm0A",
+      "ui": {
+        "label": "PM · A side"
+      },
       "seek": "0x0201",
       "count": 6,
       "stride": 512,
@@ -1047,6 +1053,9 @@
     },
     {
       "id": "pm0B",
+      "ui": {
+        "label": "PM · B side"
+      },
       "seek": "0x020d",
       "count": 6,
       "stride": 512,
@@ -1155,6 +1164,9 @@
     },
     {
       "id": "pm0Control",
+      "ui": {
+        "label": "PM · control"
+      },
       "seek": "0x0232",
       "count": 6,
       "stride": 512,
@@ -1232,6 +1244,9 @@
     },
     {
       "id": "powerOn",
+      "ui": {
+        "label": "PM · power-on message"
+      },
       "seek": "0x02e0",
       "count": 6,
       "stride": 512,
@@ -1260,6 +1275,9 @@
     },
     {
       "id": "pm0Memory",
+      "ui": {
+        "label": "PM · memory group link"
+      },
       "seek": "0x02f0",
       "count": 6,
       "stride": 512,
@@ -1288,6 +1306,9 @@
     },
     {
       "id": "pm0",
+      "ui": {
+        "label": "PM · programmable-memory settings"
+      },
       "seek": "0x0350",
       "count": 6,
       "stride": 512,
@@ -2500,6 +2521,9 @@
     },
     {
       "id": "pm0Bands",
+      "ui": {
+        "label": "PM · band masks"
+      },
       "seek": "0x0390",
       "count": 6,
       "stride": 512,
@@ -2648,6 +2672,9 @@
     },
     {
       "id": "vfos",
+      "ui": {
+        "label": "VFOs"
+      },
       "seek": "0x0240",
       "count": 10,
       "stride": 16,
@@ -3023,6 +3050,9 @@
     },
     {
       "id": "progvfo",
+      "ui": {
+        "label": "VFO limits"
+      },
       "seek": "0x0300",
       "count": 10,
       "stride": 8,
@@ -3067,6 +3097,9 @@
     },
     {
       "id": "dtmfCodes",
+      "ui": {
+        "label": "DTMF codes"
+      },
       "seek": "0x0030",
       "count": 10,
       "stride": 16,
@@ -3095,6 +3128,9 @@
     },
     {
       "id": "dtmfNames",
+      "ui": {
+        "label": "DTMF names"
+      },
       "seek": "0x00d0",
       "count": 10,
       "stride": 8,
@@ -3123,6 +3159,9 @@
     },
     {
       "id": "repeaterId",
+      "ui": {
+        "label": "Repeater ID"
+      },
       "seek": "0x0170",
       "fields": [
         {
@@ -3149,6 +3188,9 @@
     },
     {
       "id": "pmNames",
+      "ui": {
+        "label": "PM names"
+      },
       "seek": "0x7da0",
       "count": 5,
       "stride": 16,
@@ -3173,6 +3215,10 @@
     },
     {
       "id": "pmListNames",
+      "ui": {
+        "label": "PM list names",
+        "group": "other"
+      },
       "seek": "0xff00",
       "count": 5,
       "stride": 16,
@@ -3197,6 +3243,9 @@
     },
     {
       "id": "mcpComment",
+      "ui": {
+        "label": "MCP comment"
+      },
       "seek": "0x7df0",
       "fields": [
         {
@@ -3219,6 +3268,9 @@
     },
     {
       "id": "aprs",
+      "ui": {
+        "label": "APRS · my callsign"
+      },
       "seek": "0x8100",
       "fields": [
         {
@@ -3290,6 +3342,9 @@
     },
     {
       "id": "aprsStatus",
+      "ui": {
+        "label": "APRS · status text"
+      },
       "seek": "0x8314",
       "fields": [
         {
@@ -3334,6 +3389,9 @@
     },
     {
       "id": "aprsMsgGroup",
+      "ui": {
+        "label": "APRS · message groups"
+      },
       "seek": "0x83f6",
       "fields": [
         {
@@ -3360,6 +3418,9 @@
     },
     {
       "id": "aprsComment",
+      "ui": {
+        "label": "APRS comment"
+      },
       "seek": "0x8540",
       "fields": [
         {
@@ -3386,6 +3447,9 @@
     },
     {
       "id": "skyCommand",
+      "ui": {
+        "label": "Sky Command"
+      },
       "seek": "0x8660",
       "fields": [
         {

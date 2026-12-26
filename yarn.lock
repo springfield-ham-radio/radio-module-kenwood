@@ -1463,7 +1463,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@springfield/ham-radio-api@npm:18.12.0, @springfield/ham-radio-api@npm:^18.11.0, @springfield/ham-radio-api@npm:^18.9.0, @springfield/ham-radio-api@npm:^18.9.1":
+"@springfield/ham-radio-api@npm:18.13.0, @springfield/ham-radio-api@npm:^18.13.0":
+  version: 18.13.0
+  resolution: "@springfield/ham-radio-api@npm:18.13.0"
+  dependencies:
+    loglayer: "npm:^9.4.0"
+    ts-brand: "npm:^0.2.0"
+  checksum: 10c0/8c0b9647bf03e21917dffdad4ef9adcbd5c6d815f02662106a7c191980bd11f7ddbc00482b33ea23ab314ccd88cdb218a2009f38a302c4a28ed7a7dfd059fce1
+  languageName: node
+  linkType: hard
+
+"@springfield/ham-radio-api@npm:^18.9.0, @springfield/ham-radio-api@npm:^18.9.1":
   version: 18.12.0
   resolution: "@springfield/ham-radio-api@npm:18.12.0"
   dependencies:
@@ -1500,11 +1510,11 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@springfield/ham-radio-utils@npm:^4.28.0":
-  version: 4.28.0
-  resolution: "@springfield/ham-radio-utils@npm:4.28.0"
+"@springfield/ham-radio-utils@npm:^4.29.0":
+  version: 4.29.0
+  resolution: "@springfield/ham-radio-utils@npm:4.29.0"
   dependencies:
-    "@springfield/ham-radio-api": "npm:^18.11.0"
+    "@springfield/ham-radio-api": "npm:^18.13.0"
     ajv: "npm:^8.20.0"
     ajv-formats: "npm:^3.0.1"
     fishery: "npm:^2.4.0"
@@ -1512,7 +1522,7 @@ __metadata:
     sprintf-js: "npm:^1.1.3"
   bin:
     ham-radio-pack-beta: dist/pack/pack-beta-cli.js
-  checksum: 10c0/a01f0a812b4d62edaa0f9ed79f2c97fe93d56b4d383b14b0d15379b2f178d14c0dbd8ddcb4423ec48c55bc9601109195c2f0532cf4ed57e913fe99b4af916f05
+  checksum: 10c0/72f4cfcd1020e9d0677502c44df1bcef3cb2d569112b85f538abf6e45b38e318839daebf83f49bcb160828b5028e80ea7c5b31edfd197798ac71557a33d9804e
   languageName: node
   linkType: hard
 
@@ -1527,9 +1537,9 @@ __metadata:
     "@semantic-release/git": "npm:12.0.0"
     "@semantic-release/github": "npm:13.0.0"
     "@semantic-release/npm": "npm:14.0.0"
-    "@springfield/ham-radio-api": "npm:18.12.0"
+    "@springfield/ham-radio-api": "npm:18.13.0"
     "@springfield/ham-radio-registry": "npm:^2.3.2"
-    "@springfield/ham-radio-utils": "npm:^4.28.0"
+    "@springfield/ham-radio-utils": "npm:^4.29.0"
     "@types/node": "npm:26.6.12"
     ajv: "npm:8.20.0"
     husky: "npm:9.1.7"

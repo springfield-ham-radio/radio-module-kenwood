@@ -450,6 +450,7 @@ const tmd710Map = {
     },
     {
       id: 'block1',
+      ui: { label: 'Radio settings' },
       seek: '0x0015',
       fields: [
         { id: 'ansbck', type: 'u8', value: { kind: 'boolean' }, ...ui('aux', 'Remote control answerback', 'switch') },
@@ -508,6 +509,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0A',
+      ui: { label: 'PM · A side' },
       seek: '0x0201',
       ...tmd710PmGroups,
       fields: [
@@ -536,6 +538,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0B',
+      ui: { label: 'PM · B side' },
       seek: '0x020d',
       ...tmd710PmGroups,
       fields: [
@@ -564,6 +567,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0Control',
+      ui: { label: 'PM · control' },
       seek: '0x0232',
       ...tmd710PmGroups,
       fields: [
@@ -586,6 +590,7 @@ const tmd710Map = {
     },
     {
       id: 'powerOn',
+      ui: { label: 'PM · power-on message' },
       seek: '0x02e0',
       ...tmd710PmGroups,
       fields: [
@@ -601,6 +606,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0Memory',
+      ui: { label: 'PM · memory group link' },
       seek: '0x02f0',
       ...tmd710PmGroups,
       fields: [
@@ -614,6 +620,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0',
+      ui: { label: 'PM · programmable-memory settings' },
       seek: '0x0350',
       ...tmd710PmGroups,
       fields: [
@@ -841,6 +848,7 @@ const tmd710Map = {
     },
     {
       id: 'pm0Bands',
+      ui: { label: 'PM · band masks' },
       seek: '0x0390',
       ...tmd710PmGroups,
       fields: [
@@ -858,6 +866,7 @@ const tmd710Map = {
     },
     {
       id: 'vfos',
+      ui: { label: 'VFOs' },
       seek: '0x0240',
       count: 10,
       stride: 16,
@@ -905,6 +914,7 @@ const tmd710Map = {
     },
     {
       id: 'progvfo',
+      ui: { label: 'VFO limits' },
       seek: '0x0300',
       count: 10,
       stride: 8,
@@ -925,6 +935,7 @@ const tmd710Map = {
     },
     {
       id: 'dtmfCodes',
+      ui: { label: 'DTMF codes' },
       seek: '0x0030',
       count: 10,
       stride: 16,
@@ -939,6 +950,7 @@ const tmd710Map = {
     },
     {
       id: 'dtmfNames',
+      ui: { label: 'DTMF names' },
       seek: '0x00d0',
       count: 10,
       stride: 8,
@@ -953,6 +965,7 @@ const tmd710Map = {
     },
     {
       id: 'repeaterId',
+      ui: { label: 'Repeater ID' },
       seek: '0x0170',
       fields: [
         {
@@ -965,6 +978,7 @@ const tmd710Map = {
     },
     {
       id: 'pmNames',
+      ui: { label: 'PM names' },
       seek: '0x7da0',
       count: 5,
       stride: 16,
@@ -979,6 +993,7 @@ const tmd710Map = {
     },
     {
       id: 'pmListNames',
+      ui: { label: 'PM list names', group: 'other' },
       seek: '0xff00',
       count: 5,
       stride: 16,
@@ -993,6 +1008,7 @@ const tmd710Map = {
     },
     {
       id: 'mcpComment',
+      ui: { label: 'MCP comment' },
       seek: '0x7df0',
       fields: [
         {
@@ -1005,6 +1021,7 @@ const tmd710Map = {
     },
     {
       id: 'aprs',
+      ui: { label: 'APRS · my callsign' },
       seek: '0x8100',
       fields: [
         {
@@ -1024,6 +1041,7 @@ const tmd710Map = {
     },
     {
       id: 'aprsStatus',
+      ui: { label: 'APRS · status text' },
       seek: '0x8314',
       fields: [
         { id: 'enabled', type: 'u8', value: { kind: 'boolean' }, ...ui('aprs', 'Status text enabled', 'switch') },
@@ -1037,6 +1055,7 @@ const tmd710Map = {
     },
     {
       id: 'aprsMsgGroup',
+      ui: { label: 'APRS · message groups' },
       seek: '0x83f6',
       fields: [
         {
@@ -1049,6 +1068,7 @@ const tmd710Map = {
     },
     {
       id: 'aprsComment',
+      ui: { label: 'APRS comment' },
       seek: '0x8540',
       fields: [
         {
@@ -1061,6 +1081,7 @@ const tmd710Map = {
     },
     {
       id: 'skyCommand',
+      ui: { label: 'Sky Command' },
       seek: '0x8660',
       fields: [
         {
