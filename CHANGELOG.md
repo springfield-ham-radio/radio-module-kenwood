@@ -1,3 +1,9 @@
+## [2.41.2](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.41.1...v2.41.2) (2026-12-31)
+
+### Bug Fixes
+
+* **deps:** pin minimatch 11.0.31 for GHSA-p9q2-3w37-w9wr ([#105](https://github.com/springfield-ham-radio/radio-module-kenwood/issues/105)) ([c40ebe7](https://github.com/springfield-ham-radio/radio-module-kenwood/commit/c40ebe7dcd7f07db1122f594b4a8fd70f5e19595))
+
 ## [2.41.1](https://github.com/springfield-ham-radio/radio-module-kenwood/compare/v2.41.0...v2.41.1) (2026-12-26)
 
 ### Bug Fixes
