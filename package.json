@@ -81,7 +81,8 @@
   },
   "resolutions": {
     "conventional-changelog-conventionalcommits": "10.4.1",
-    "loglayer": "9.4.0"
+    "loglayer": "9.4.0",
+    "minimatch": "11.0.31"
   },
   "engines": {
     "node": ">=18.0.0"
